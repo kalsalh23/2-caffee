@@ -1,14 +1,8 @@
-"use client";
-
 import type { Metadata, Viewport } from "next";
-import { useState, useEffect } from "react";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
-import BottomNav from "@/components/BottomNav";
-import SiteFooter from "@/components/SiteFooter";
-import TopBar from "@/components/TopBar";
-import SplashScreen from "@/components/SplashScreen";
+import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
 
 export const metadata: Metadata = {
   title: "قهوة 2 | Twoqahwa — قهوة مختصة",
@@ -27,29 +21,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [showSplash, setShowSplash] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowSplash(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <html lang="ar" dir="rtl">
       <body>
         <AuthProvider>
           <CartProvider>
-            {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-            {!showSplash && (
-              <>
-                <TopBar />
-                <main className="pt-16 pb-20 min-h-screen">{children}</main>
-                <SiteFooter />
-                <BottomNav />
-              </>
-            )}
+            <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
           </CartProvider>
         </AuthProvider>
       </body>
