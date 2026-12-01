@@ -19,6 +19,8 @@ export default function HomePage() {
     cta: "اطلب الآن",
     image: "",
   });
+  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
+  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -37,10 +39,35 @@ export default function HomePage() {
           });
         }
       });
+    supabase
+      .from("ads")
+      .select("title,image_url,link")
+      .eq("active", true)
+      .order("sort_order")
+      .then(({ data }) => {
+        if (!active) return;
+        setAds(
+          ((data as Array<{ title: string | null; image_url: string | null; link: string | null }>) ?? []).map((a) => ({
+            title: a.title ?? "إعلان",
+            subtitle: "",
+            cta: "اكتشف المزيد",
+            image: a.image_url ?? "",
+            link: a.link ?? "/menu",
+          }))
+        );
+      });
     return () => {
       active = false;
     };
   }, []);
+
+  const slides = [{ ...hero, link: "/menu" }, ...ads];
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const t = window.setInterval(() => setSlide((s) => (s + 1) % slides.length), 10000);
+    return () => window.clearInterval(t);
+  }, [slides.length]);
 
   useEffect(() => {
     let active = true;
@@ -74,33 +101,54 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
-      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream p-6 relative overflow-hidden">
-        {hero.image ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={hero.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-bl from-brand-950/85 via-brand-900/70 to-brand-800/60" />
-          </>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={storageImage("cold-brew.jpg")}
-            alt=""
-            className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
-          />
-        )}
-        <div className="relative animate-fade-up">
-          <p className="text-brand-200 text-xs font-bold">قهوة مختصة في حماة</p>
-          <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line">{hero.title}</h1>
-          <p className="text-sm text-brand-100/80 mt-2 font-bold">{hero.subtitle}</p>
-          <Link
-            href="/menu"
-            className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform"
-          >
-            <PlusIcon className="w-4 h-4" />
-            {hero.cta}
-          </Link>
+      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden">
+        <div className="relative h-44">
+          {slides.map((s, i) => (
+            <div
+              key={i}
+              className={`absolute inset-0 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+            >
+              {s.image ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-bl from-brand-950/85 via-brand-900/70 to-brand-800/60" />
+                </>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={storageImage("cold-brew.jpg")}
+                  alt=""
+                  className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
+                />
+              )}
+              <div className="relative h-full p-6 flex flex-col justify-center">
+                <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
+                <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
+                {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-1">{s.subtitle}</p>}
+                <Link
+                  href={s.link}
+                  className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform w-fit"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                  {s.cta}
+                </Link>
+              </div>
+            </div>
+          ))}
         </div>
+        {slides.length > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setSlide(i)}
+                aria-label={`شريحة ${i + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-brand-50" : "w-1.5 bg-brand-50/40"}`}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {loading && (

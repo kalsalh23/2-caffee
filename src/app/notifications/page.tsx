@@ -9,6 +9,33 @@ import { useRouter } from "next/navigation";
 
 type Notif = { id: string; title: string; body: string | null; created_at: string };
 
+function EnableNotifications() {
+  const [perm, setPerm] = useState<string>("default");
+  useEffect(() => {
+    if ("Notification" in window) setPerm(Notification.permission);
+  }, []);
+  if (!("Notification" in window) || perm === "granted") return null;
+  return (
+    <div className="mt-3 flex items-center justify-between gap-3 bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5">
+      <div className="min-w-0">
+        <p className="font-bold text-sm text-brand-900">الإشعارات الخارجية</p>
+        <p className="text-[11px] text-brand-800/60 font-semibold">تفعيل التنبيهات حتى خارج التطبيق</p>
+      </div>
+      <button
+        onClick={async () => {
+          try {
+            const p = await Notification.requestPermission();
+            setPerm(p);
+          } catch {}
+        }}
+        className="shrink-0 rounded-xl bg-brand-900 text-brand-50 font-extrabold text-xs px-4 py-2 active:scale-95 transition-transform"
+      >
+        {perm === "denied" ? "محظور" : "تفعيل"}
+      </button>
+    </div>
+  );
+}
+
 export default function NotificationsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -67,6 +94,8 @@ export default function NotificationsPage() {
         </button>
         <h1 className="text-lg font-extrabold">الإشعارات</h1>
       </div>
+
+      <EnableNotifications />
 
       {rows === null && <p className="mt-6 text-sm text-brand-800/60 font-bold">جاري التحميل...</p>}
 

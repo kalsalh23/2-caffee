@@ -4,6 +4,7 @@ import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
+import NotificationWatcher from "@/components/NotificationWatcher";
 
 export const metadata: Metadata = {
   title: "قهوة 2 | Twoqahwa — قهوة مختصة",
@@ -42,6 +43,7 @@ export default function RootLayout({
           <CartProvider>
             <FavoritesProvider>
               <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+              <NotificationWatcher />
             </FavoritesProvider>
           </CartProvider>
         </AuthProvider>
