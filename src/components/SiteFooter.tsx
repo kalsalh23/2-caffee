@@ -52,12 +52,6 @@ export default function SiteFooter() {
             </span>
           </a>
         </div>
-        <p className="text-center text-[11px] font-bold text-brand-800/60 mt-3">
-          تطوير المنصة: م. قصي مهند الصالح —{" "}
-          <a href="tel:0952639157" dir="ltr" className="text-brand-700">
-            0952639157
-          </a>
-        </p>
       </div>
     </footer>
   );

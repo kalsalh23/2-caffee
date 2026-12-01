@@ -8,6 +8,7 @@ import { CartItem, Product } from "@/lib/types";
 import { extrasFor, formatPrice, sizesFor } from "@/lib/menu-config";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function ProductPage() {
@@ -15,6 +16,7 @@ export default function ProductPage() {
   const router = useRouter();
   const { dispatch, count } = useCart();
   const { user, loading: authLoading } = useAuth();
+  const { isFav, toggle: toggleFav } = useFavorites();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +27,7 @@ export default function ProductPage() {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -102,6 +105,32 @@ export default function ProductPage() {
     router.push("/checkout");
   }
 
+  function showToast(m: string) {
+    setToast(m);
+    window.setTimeout(() => setToast(null), 2000);
+  }
+
+  async function share() {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product?.name_ar ?? "قهوة 2", text: product?.name_ar ?? "", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      showToast("تم نسخ رابط المنتج");
+    } catch {
+      showToast("تعذر المشاركة");
+    }
+  }
+
+  function onFav() {
+    if (!product) return;
+    const wasFav = isFav(product.id);
+    toggleFav(product.id);
+    showToast(wasFav ? "أُزيل من المفضلة" : "أُضيف للمفضلة");
+  }
+
   if (loading) {
     return (
       <main className="mx-auto max-w-lg pb-32">
@@ -168,16 +197,18 @@ export default function ProductPage() {
           </button>
           <div className="flex gap-2">
             <button
+              onClick={share}
               className="w-10 h-10 rounded-2xl bg-white/90 backdrop-blur flex items-center justify-center shadow-lg shadow-brand-950/10 active:scale-95 transition-transform"
               aria-label="مشاركة"
             >
               <ShareIcon className="w-5 h-5 text-brand-900" />
             </button>
             <button
+              onClick={onFav}
               className="w-10 h-10 rounded-2xl bg-white/90 backdrop-blur flex items-center justify-center shadow-lg shadow-brand-950/10 active:scale-95 transition-transform"
               aria-label="إضافة للمفضلة"
             >
-              <HeartIcon className="w-5 h-5 text-brand-900" />
+              <HeartIcon className={`w-5 h-5 ${isFav(product.id) ? "text-red-500 fill-red-500" : "text-brand-900"}`} />
             </button>
           </div>
         </div>
@@ -302,6 +333,12 @@ export default function ProductPage() {
           <CheckIcon className="w-4 h-4" />
           تمت الإضافة للسلة — اضغط للعرض
         </Link>
+      )}
+
+      {toast && (
+        <div className="fixed top-20 inset-x-4 max-w-lg mx-auto z-50 rounded-2xl bg-brand-900 text-brand-50 text-sm font-bold py-3 text-center shadow-xl animate-[fadeUp_.2s_ease-out]">
+          {toast}
+        </div>
       )}
 
       <div className="fixed bottom-0 inset-x-0 z-40">

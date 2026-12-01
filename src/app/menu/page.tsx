@@ -13,6 +13,16 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string>("");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  function toggleExpand(slug: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -54,12 +64,6 @@ export default function MenuPage() {
     () => (activeCat ? grouped.filter((g) => g.category.slug === activeCat) : grouped),
     [grouped, activeCat]
   );
-
-  function chunk<T>(arr: T[], size: number): T[][] {
-    const out: T[][] = [];
-    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-    return out;
-  }
 
   return (
     <main className="mx-auto max-w-lg pb-4">
@@ -130,19 +134,17 @@ export default function MenuPage() {
 
       {!loading && !error && (
         <div className="px-4">
-          {visible.map(({ category, items }) =>
-            chunk(items, 6).map((group, gi) => (
-              <section key={`${category.id}-${gi}`} className="mt-6">
+          {visible.map(({ category, items }) => {
+            const isExpanded = expanded.has(category.slug);
+            const shown = isExpanded ? items : items.slice(0, 6);
+            const hasMore = items.length > 6;
+            return (
+              <section key={category.id} className="mt-6">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full bg-brand-700 text-brand-50 ps-1.5 pe-3.5 py-1 text-xs font-bold shadow-sm shadow-brand-950/10">
                     {categoryImage(category.slug) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={categoryImage(category.slug)}
-                        alt=""
-                        loading="lazy"
-                        className="w-6 h-6 rounded-full object-cover"
-                      />
+                      <img src={categoryImage(category.slug)} alt="" loading="lazy" className="w-6 h-6 rounded-full object-cover" />
                     ) : (
                       <span>{category.emoji}</span>
                     )}
@@ -151,13 +153,21 @@ export default function MenuPage() {
                   <span className="text-[11px] font-bold text-brand-800/50">{items.length} أصناف</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {group.map((p) => (
+                  {shown.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
                 </div>
+                {hasMore && (
+                  <button
+                    onClick={() => toggleExpand(category.slug)}
+                    className="mt-3 w-full rounded-2xl bg-brand-50 border border-brand-100 text-brand-700 font-extrabold text-sm py-3 active:scale-[.99] transition-transform"
+                  >
+                    {isExpanded ? "عرض أقل" : `عرض المزيد (${items.length - 6})`}
+                  </button>
+                )}
               </section>
-            ))
-          )}
+            );
+          })}
         </div>
       )}
     </main>

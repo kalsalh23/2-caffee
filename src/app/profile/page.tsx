@@ -10,7 +10,7 @@ import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
 import {
   LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon,
-  BellIcon, PhoneIcon, InstagramIcon, InfoIcon, GiftIcon,
+  BellIcon, PhoneIcon, InstagramIcon, InfoIcon, GiftIcon, HeartIcon,
 } from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
@@ -134,6 +134,17 @@ export default function ProfilePage() {
           تسجيل الخروج
         </button>
       </section>
+
+      <Link
+        href="/favorites"
+        className="mt-4 flex items-center justify-between bg-white border border-brand-100 rounded-3xl p-4 active:scale-[.99] transition-transform"
+      >
+        <span className="flex items-center gap-3">
+          <HeartIcon className="w-5 h-5 text-brand-700" />
+          <span className="font-bold text-sm text-brand-900">المفضلة</span>
+        </span>
+        <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
+      </Link>
 
       <section className="mt-4 bg-white border border-brand-100 rounded-3xl overflow-hidden">
         <button

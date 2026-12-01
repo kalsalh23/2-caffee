@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { FavoritesProvider } from "@/context/FavoritesContext";
 import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
 
 export const metadata: Metadata = {
@@ -26,7 +27,9 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           <CartProvider>
-            <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+            <FavoritesProvider>
+              <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+            </FavoritesProvider>
           </CartProvider>
         </AuthProvider>
       </body>
