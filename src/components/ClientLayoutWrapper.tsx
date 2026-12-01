@@ -22,12 +22,15 @@ export default function ClientLayoutWrapper({
     return () => clearTimeout(timer);
   }, []);
 
-  const isAdmin = pathname?.startsWith("/admin");
+  const isBare =
+    pathname?.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname === "/signup";
 
   return (
     <>
       {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-      {!showSplash && !isAdmin && (
+      {!showSplash && !isBare && (
         <>
           <TopBar />
           <main className="pt-16 pb-20 min-h-screen">{children}</main>
@@ -35,7 +38,7 @@ export default function ClientLayoutWrapper({
           <BottomNav />
         </>
       )}
-      {!showSplash && isAdmin && children}
+      {!showSplash && isBare && children}
     </>
   );
 }

@@ -43,46 +43,61 @@ export default function TopBar() {
           aria-label={user ? "الملف الشخصي" : "تسجيل الدخول"}
         >
           <Logo size={38} />
-          <span className="font-extrabold text-lg">قهوة 2</span>
+          <span className="font-extrabold text-lg font-display">قهوة 2</span>
         </Link>
 
-        <div className="flex items-center gap-1">
-          <Link
-            href="/notifications"
-            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
-            aria-label="الإشعارات"
-          >
-            <BellIcon className="w-5 h-5" />
-            {notifCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
-                {notifCount}
-              </span>
-            )}
-          </Link>
+        {user ? (
+          <div className="flex items-center gap-1">
+            <Link
+              href="/notifications"
+              className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
+              aria-label="الإشعارات"
+            >
+              <BellIcon className="w-5 h-5" />
+              {notifCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                  {notifCount}
+                </span>
+              )}
+            </Link>
 
-          <Link
-            href="/cart"
-            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
-            aria-label="السلة"
-          >
-            <CartIcon className="w-5 h-5" />
-            {count > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
-                {count}
-              </span>
-            )}
-          </Link>
+            <Link
+              href="/cart"
+              className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
+              aria-label="السلة"
+            >
+              <CartIcon className="w-5 h-5" />
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
+                  {count}
+                </span>
+              )}
+            </Link>
 
-          {user && (
             <Link
               href="/profile"
-              className="p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
+              className="p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
               aria-label="الملف الشخصي"
             >
               <UserIcon className="w-5 h-5" />
             </Link>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="text-sm font-bold text-brand-800 px-3 py-2 rounded-xl hover:bg-brand-200/50 transition-colors press"
+            >
+              دخول
+            </Link>
+            <Link
+              href="/signup"
+              className="text-sm font-extrabold text-brand-50 bg-brand-900 rounded-xl px-4 py-2 shadow-md shadow-brand-950/20 hover:bg-brand-800 transition-colors press"
+            >
+              إنشاء حساب
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   );
