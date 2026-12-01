@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useReducer, ReactNode } from "react";
+import { supabase } from "@/lib/supabase";
 
 export type User = {
   id: string;
@@ -86,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: "هذا الرقم غير مسجل، قم بإنشاء حساب أولاً" };
     }
 
+    supabase.from("customers").upsert({ phone: user.phone, name: user.name }).then(() => {});
+
     dispatch({ type: "SET_USER", user });
     persistUser(user);
     return { success: true };
@@ -114,6 +117,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     existingUsers.push(newUser);
     saveUsers(existingUsers);
+
+    supabase.from("customers").upsert({ phone: newUser.phone, name: newUser.name }).then(() => {});
 
     dispatch({ type: "SET_USER", user: newUser });
     persistUser(newUser);

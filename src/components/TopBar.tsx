@@ -1,14 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { supabase } from "@/lib/supabase";
 import { BellIcon, CartIcon, UserIcon } from "@/components/icons";
 import Logo from "@/components/Logo";
 
 export default function TopBar() {
   const { user, loading } = useAuth();
   const { count } = useCart();
+  const [notifCount, setNotifCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .then(({ count: c }) => {
+        if (active) setNotifCount(c ?? 0);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -37,9 +53,11 @@ export default function TopBar() {
             aria-label="الإشعارات"
           >
             <BellIcon className="w-5 h-5" />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
-              3
-            </span>
+            {notifCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                {notifCount}
+              </span>
+            )}
           </Link>
 
           <Link

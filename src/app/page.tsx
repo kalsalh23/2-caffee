@@ -13,6 +13,32 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string }>({
+    title: "أهلاً بيكم في 2 قهوة",
+    subtitle: "قهوة مختصة في حماة",
+    cta: "اطلب الآن",
+  });
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("settings")
+      .select("value")
+      .eq("key", "hero")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active && data?.value?.title) {
+          setHero({
+            title: data.value.title ?? "",
+            subtitle: data.value.subtitle ?? "",
+            cta: data.value.cta ?? "اطلب الآن",
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -54,20 +80,14 @@ export default function HomePage() {
           className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5"
         />
         <p className="text-brand-200 text-xs font-bold">قهوة مختصة في حماة</p>
-        <h1 className="text-2xl font-extrabold mt-1.5 leading-snug">
-          أهلاً بيكم في
-          <br />
-          2 قهوة
-        </h1>
-        <p className="text-sm text-brand-100/80 mt-2 font-bold">
-          اطلب من المنيو واستلم من الفرع أو نوصلها لباب بيتك
-        </p>
+        <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line">{hero.title}</h1>
+        <p className="text-sm text-brand-100/80 mt-2 font-bold">{hero.subtitle}</p>
         <Link
           href="/menu"
           className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform"
         >
           <PlusIcon className="w-4 h-4" />
-          اطلب الآن
+          {hero.cta}
         </Link>
       </section>
 

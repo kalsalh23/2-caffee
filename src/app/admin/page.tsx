@@ -397,18 +397,21 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
 /* ---------------- Customers + Points ---------------- */
 type Cust = { phone: string; name: string; orders: number; total: number; points: number };
 async function fetchCustomers(): Promise<Cust[]> {
-  const { data: orders } = await supabase.from("orders").select("customer_name,phone,total");
-  const { data: pts } = await supabase.from("customer_points").select("phone,points");
-  const map = new Map<string, Cust>();
-  for (const o of (orders as Array<{ customer_name: string; phone: string; total: number }>) ?? []) {
-    const cur = map.get(o.phone) ?? { phone: o.phone, name: o.customer_name, orders: 0, total: 0, points: 0 };
-    cur.orders++; cur.total += Number(o.total); map.set(o.phone, cur);
+  const { data: custs } = await supabase.from("customers").select("name,phone,points");
+  const { data: orders } = await supabase.from("orders").select("phone,total");
+  const stats = new Map<string, { orders: number; total: number }>();
+  for (const o of (orders as Array<{ phone: string; total: number }>) ?? []) {
+    const cur = stats.get(o.phone) ?? { orders: 0, total: 0 };
+    cur.orders++; cur.total += Number(o.total);
+    stats.set(o.phone, cur);
   }
-  for (const p of (pts as Array<{ phone: string; points: number }>) ?? []) {
-    const cur = map.get(p.phone) ?? { phone: p.phone, name: p.phone, orders: 0, total: 0, points: 0 };
-    cur.points = p.points; map.set(p.phone, cur);
-  }
-  return [...map.values()];
+  return ((custs as Array<{ name: string; phone: string; points: number }>) ?? []).map((c) => ({
+    phone: c.phone,
+    name: c.name,
+    points: c.points ?? 0,
+    orders: stats.get(c.phone)?.orders ?? 0,
+    total: stats.get(c.phone)?.total ?? 0,
+  }));
 }
 
 function Customers() {
@@ -446,7 +449,7 @@ function Points({ notify }: { notify: (m: string) => void }) {
     if (!phone.trim()) return notify("أدخل رقم الجوال");
     const cur = rows?.find((r) => r.phone === phone.trim());
     const next = (cur?.points ?? 0) + amount;
-    const { error } = await supabase.from("customer_points").upsert({ phone: phone.trim(), points: next, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from("customers").upsert({ phone: phone.trim(), name: cur?.name ?? phone.trim(), points: next });
     if (error) return notify("تعذر الحفظ");
     notify("تم تعديل النقاط"); setAmount(0); load();
   }

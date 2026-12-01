@@ -1,13 +1,32 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase";
 import { BellIcon, ArrowLeftIcon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+type Notif = { id: string; title: string; body: string | null; created_at: string };
+
 export default function NotificationsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [rows, setRows] = useState<Notif[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("notifications")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (active) setRows((data as Notif[]) ?? []);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -42,18 +61,44 @@ export default function NotificationsPage() {
         <button
           onClick={() => router.back()}
           className="w-10 h-10 rounded-2xl bg-white shadow-sm shadow-brand-950/5 border border-brand-100 flex items-center justify-center text-brand-800 active:scale-95 transition-transform"
+          aria-label="رجوع"
         >
           <ArrowLeftIcon className="w-5 h-5" />
         </button>
         <h1 className="text-lg font-extrabold">الإشعارات</h1>
       </div>
-      <div className="mt-6 text-center">
-        <div className="w-20 h-20 mx-auto rounded-3xl bg-brand-100 flex items-center justify-center">
-          <BellIcon className="w-8 h-8 text-brand-600" />
+
+      {rows === null && <p className="mt-6 text-sm text-brand-800/60 font-bold">جاري التحميل...</p>}
+
+      {rows?.length === 0 && (
+        <div className="mt-16 text-center">
+          <div className="w-20 h-20 mx-auto rounded-3xl bg-brand-100 flex items-center justify-center">
+            <BellIcon className="w-8 h-8 text-brand-600" />
+          </div>
+          <p className="mt-4 font-bold">لا توجد إشعارات</p>
         </div>
-        <p className="mt-4 font-bold">لا توجد إشعارات جديدة</p>
-        <p className="mt-1 text-sm text-brand-800/70 font-bold">ستظهر هنا تحديثات طلباتك والعروض</p>
-      </div>
+      )}
+
+      {rows && rows.length > 0 && (
+        <div className="mt-4 space-y-2.5">
+          {rows.map((n) => (
+            <div key={n.id} className="bg-white border border-brand-100 rounded-2xl p-4 shadow-sm shadow-brand-950/5">
+              <div className="flex items-start gap-3">
+                <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+                  <BellIcon className="w-4 h-4 text-brand-700" />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-extrabold text-sm text-brand-900">{n.title}</p>
+                  {n.body && <p className="text-xs text-brand-800/70 font-semibold mt-0.5 leading-relaxed">{n.body}</p>}
+                  <p className="text-[10px] text-brand-800/40 font-semibold mt-1">
+                    {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </main>
   );
 }
