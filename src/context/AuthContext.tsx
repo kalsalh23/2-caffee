@@ -80,18 +80,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: "رقم جوال غير صحيح" };
     }
 
-    const existingUsers = getStoredUsers();
-    const user = existingUsers.find((u) => u.phone === cleanPhone);
+    const { data: cust } = await supabase
+      .from("customers")
+      .select("id,name,phone,points,active")
+      .eq("phone", cleanPhone)
+      .maybeSingle();
 
-    if (!user) {
-      return { success: false, error: "هذا الرقم غير مسجل، قم بإنشاء حساب أولاً" };
+    if (cust) {
+      if (cust.active === false) {
+        return { success: false, error: "هذا الحساب موقوف حالياً، تواصل مع الدعم" };
+      }
+      const user: User = {
+        id: cust.id ?? cleanPhone,
+        name: cust.name,
+        phone: cust.phone,
+        points: cust.points ?? 0,
+      };
+      dispatch({ type: "SET_USER", user });
+      persistUser(user);
+      return { success: true };
     }
 
-    supabase.from("customers").upsert({ phone: user.phone, name: user.name }).then(() => {});
-
-    dispatch({ type: "SET_USER", user });
-    persistUser(user);
-    return { success: true };
+    return { success: false, error: "هذا الرقم غير مسجل، قم بإنشاء حساب أولاً" };
   };
 
   const signup = async (name: string, phone: string) => {
@@ -103,8 +113,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: "رقم جوال غير صحيح" };
     }
 
-    const existingUsers = getStoredUsers();
-    if (existingUsers.some((u) => u.phone === cleanPhone)) {
+    const { data: existing } = await supabase
+      .from("customers")
+      .select("phone")
+      .eq("phone", cleanPhone)
+      .maybeSingle();
+
+    if (existing) {
       return { success: false, error: "هذا الرقم مسجل مسبقاً، قم بتسجيل الدخول" };
     }
 
@@ -115,10 +130,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       points: 0,
     };
 
+    const { data: inserted } = await supabase
+      .from("customers")
+      .insert({ name: newUser.name, phone: newUser.phone, points: 0, active: true })
+      .select("id")
+      .maybeSingle();
+
+    if (inserted?.id) newUser.id = inserted.id;
+
+    const existingUsers = getStoredUsers();
     existingUsers.push(newUser);
     saveUsers(existingUsers);
-
-    supabase.from("customers").upsert({ phone: newUser.phone, name: newUser.name }).then(() => {});
 
     dispatch({ type: "SET_USER", user: newUser });
     persistUser(newUser);

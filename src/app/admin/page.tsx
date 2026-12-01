@@ -92,7 +92,7 @@ export default function AdminPage() {
           {tab === "orders" && <Orders notify={notify} />}
           {tab === "products" && <Products notify={notify} />}
           {tab === "rewards" && <Rewards notify={notify} />}
-          {tab === "customers" && <Customers />}
+          {tab === "customers" && <Customers notify={notify} />}
           {tab === "points" && <Points notify={notify} />}
           {tab === "notifications" && <Notifications notify={notify} />}
           {tab === "ads" && <Ads notify={notify} />}
@@ -350,17 +350,21 @@ function Products({ notify }: { notify: (m: string) => void }) {
 type Reward = { id: string; title: string; points: number; active: boolean; sort_order: number };
 function Rewards({ notify }: { notify: (m: string) => void }) {
   const [rows, setRows] = useState<Reward[]>([]);
-  const [title, setTitle] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productId, setProductId] = useState("");
   const [points, setPoints] = useState(0);
   const load = useCallback(async () => {
     const { data } = await supabase.from("rewards").select("*").order("sort_order");
     setRows((data as Reward[]) ?? []);
+    const { data: prods } = await supabase.from("products").select("id,name_ar").order("name_ar");
+    setProducts((prods as Product[]) ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
   async function add() {
-    if (!title.trim()) return notify("العنوان مطلوب");
-    await supabase.from("rewards").insert({ title: title.trim(), points, active: true, sort_order: rows.length });
-    setTitle(""); setPoints(0); notify("تمت الإضافة"); load();
+    const prod = products.find((p) => p.id === productId);
+    if (!prod) return notify("اختر منتجاً");
+    await supabase.from("rewards").insert({ title: prod.name_ar, points, active: true, sort_order: rows.length });
+    setProductId(""); setPoints(0); notify("تمت الإضافة"); load();
   }
   async function toggle(r: Reward) {
     await supabase.from("rewards").update({ active: !r.active }).eq("id", r.id);
@@ -374,7 +378,10 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="المكافآت">
       <div className="flex gap-2 mb-3">
-        <input className={inputCls} placeholder="المكافأة (مثال: خصم 1,000 ل.س)" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <select className={inputCls} value={productId} onChange={(e) => setProductId(e.target.value)}>
+          <option value="">اختر منتجاً</option>
+          {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
+        </select>
         <input className={inputCls + " w-28"} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
         <button className={btnPrimary} onClick={add}>إضافة</button>
       </div>
@@ -397,9 +404,9 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
 }
 
 /* ---------------- Customers + Points ---------------- */
-type Cust = { phone: string; name: string; orders: number; total: number; points: number };
+type Cust = { phone: string; name: string; orders: number; total: number; points: number; active: boolean };
 async function fetchCustomers(): Promise<Cust[]> {
-  const { data: custs } = await supabase.from("customers").select("name,phone,points");
+  const { data: custs } = await supabase.from("customers").select("name,phone,points,active");
   const { data: orders } = await supabase.from("orders").select("phone,total");
   const stats = new Map<string, { orders: number; total: number }>();
   for (const o of (orders as Array<{ phone: string; total: number }>) ?? []) {
@@ -407,32 +414,57 @@ async function fetchCustomers(): Promise<Cust[]> {
     cur.orders++; cur.total += Number(o.total);
     stats.set(o.phone, cur);
   }
-  return ((custs as Array<{ name: string; phone: string; points: number }>) ?? []).map((c) => ({
+  return ((custs as Array<{ name: string; phone: string; points: number; active: boolean }>) ?? []).map((c) => ({
     phone: c.phone,
     name: c.name,
     points: c.points ?? 0,
+    active: c.active ?? true,
     orders: stats.get(c.phone)?.orders ?? 0,
     total: stats.get(c.phone)?.total ?? 0,
   }));
 }
 
-function Customers() {
+function Customers({ notify }: { notify: (m: string) => void }) {
   const [rows, setRows] = useState<Cust[] | null>(null);
   const load = useCallback(async () => setRows(await fetchCustomers()), []);
   useEffect(() => { load(); }, [load]);
+
+  async function toggleActive(c: Cust) {
+    const { error } = await supabase.from("customers").update({ active: !c.active }).eq("phone", c.phone);
+    if (error) return notify("تعذر التحديث");
+    notify(c.active ? "تم إيقاف الحساب" : "تم تفعيل الحساب");
+    load();
+  }
+  async function remove(c: Cust) {
+    if (!confirm(`حذف العميل ${c.name}؟`)) return;
+    const { error } = await supabase.from("customers").delete().eq("phone", c.phone);
+    if (error) return notify("تعذر الحذف");
+    notify("تم الحذف");
+    load();
+  }
+
   return (
     <Card title="العملاء">
       {rows === null && <p className="text-sm text-brand-800/60">جاري التحميل...</p>}
+      {rows?.length === 0 && <p className="text-sm text-brand-800/60">لا يوجد عملاء مسجلون</p>}
       <div className="space-y-2">
         {rows?.map((c) => (
-          <div key={c.phone} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
-            <div>
-              <p className="font-bold text-sm">{c.name}</p>
+          <div key={c.phone} className="flex items-center justify-between gap-2 border border-brand-100 rounded-xl p-3">
+            <div className="min-w-0">
+              <p className="font-bold text-sm truncate">{c.name}</p>
               <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
+              <p className="text-[10px] text-brand-800/50 font-semibold mt-0.5">
+                {c.orders} طلب · {formatPrice(c.total)} · {c.points} نقطة
+              </p>
             </div>
-            <div className="text-end">
-              <p className="text-xs font-bold text-brand-700">{c.orders} طلب</p>
-              <p className="text-[11px] text-brand-800/60">{formatPrice(c.total)}</p>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => toggleActive(c)}
+                className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border ${c.active ? "bg-green-50 border-green-100 text-green-700" : "bg-brand-100 border-brand-200 text-brand-700"}`}
+              >
+                {c.active ? "مفعّل" : "موقوف"}
+              </button>
+              <button className={btnDanger} onClick={() => remove(c)}>حذف</button>
             </div>
           </div>
         ))}
