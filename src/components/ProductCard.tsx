@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/menu-config";
 import { PlusIcon, StarIcon } from "./icons";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const [loaded, setLoaded] = useState(false);
   return (
     <Link
       href={`/product/${product.id}`}
@@ -19,7 +21,8 @@ export default function ProductCard({ product }: { product: Product }) {
             src={product.image_url}
             alt={product.name_ar}
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            onLoad={() => setLoaded(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${loaded ? "opacity-100" : "opacity-0"}`}
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = "none";
             }}

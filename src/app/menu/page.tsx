@@ -72,7 +72,7 @@ export default function MenuPage() {
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
             <button
               onClick={() => setActiveCat("")}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors press ${
                 activeCat === "" ? "bg-brand-700 text-brand-50" : "bg-white border border-brand-100 text-brand-900"
               }`}
             >
@@ -84,7 +84,7 @@ export default function MenuPage() {
                 <button
                   key={category.id}
                   onClick={() => setActiveCat(category.slug)}
-                  className={`shrink-0 inline-flex items-center gap-2 rounded-full ps-1.5 pe-4 py-1.5 text-sm font-bold transition-colors ${
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-full ps-1.5 pe-4 py-1.5 text-sm font-bold transition-colors press ${
                     activeCat === category.slug
                       ? "bg-brand-700 text-brand-50"
                       : "bg-white border border-brand-100 text-brand-900"

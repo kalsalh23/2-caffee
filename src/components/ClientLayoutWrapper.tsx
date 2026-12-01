@@ -33,12 +33,16 @@ export default function ClientLayoutWrapper({
       {!showSplash && !isBare && (
         <>
           <TopBar />
-          <main className="pt-16 pb-20 min-h-screen">{children}</main>
+          <main className="pt-16 pb-20 min-h-screen">
+            <div key={pathname} className="animate-page">
+              {children}
+            </div>
+          </main>
           <SiteFooter />
           <BottomNav />
         </>
       )}
-      {!showSplash && isBare && children}
+      {!showSplash && isBare && <div key={pathname} className="animate-page">{children}</div>}
     </>
   );
 }
