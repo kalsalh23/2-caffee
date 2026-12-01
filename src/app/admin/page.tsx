@@ -1,0 +1,634 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { formatPrice } from "@/lib/menu-config";
+import type { OrderRecord, OrderItemRecord, Product, Category } from "@/lib/types";
+
+const SESSION_KEY = "twoqahwa_admin_session";
+const DEFAULT_USER = "coffee";
+const DEFAULT_PASS = "2coffee";
+
+type Tab =
+  | "orders" | "products" | "rewards" | "customers" | "points"
+  | "notifications" | "ads" | "hero" | "settings" | "security";
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "orders", label: "الطلبات" },
+  { key: "products", label: "المنتجات" },
+  { key: "rewards", label: "المكافأة" },
+  { key: "customers", label: "العملاء" },
+  { key: "points", label: "النقاط" },
+  { key: "notifications", label: "الإشعارات" },
+  { key: "ads", label: "الإعلانات" },
+  { key: "hero", label: "الهيرو" },
+  { key: "settings", label: "الإعدادات" },
+  { key: "security", label: "الأمان" },
+];
+
+const inputCls =
+  "w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm font-semibold placeholder:text-brand-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+const btnPrimary =
+  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-brand-50 font-bold text-sm px-4 py-2 active:scale-95 transition-transform disabled:opacity-50";
+const btnGhost =
+  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-brand-200 text-brand-800 font-bold text-sm px-4 py-2 active:scale-95 transition-transform";
+const btnDanger =
+  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 border border-red-100 text-red-600 font-bold text-sm px-4 py-2 active:scale-95 transition-transform";
+
+export default function AdminPage() {
+  const [authed, setAuthed] = useState(false);
+  const [tab, setTab] = useState<Tab>("orders");
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SESSION_KEY) === "1") setAuthed(true);
+    } catch {}
+  }, []);
+
+  const notify = useCallback((m: string) => {
+    setToast(m);
+    window.setTimeout(() => setToast(null), 2200);
+  }, []);
+
+  if (!authed) {
+    return <Login onSuccess={() => setAuthed(true)} notify={notify} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-brand-50">
+      <header className="sticky top-0 z-30 bg-brand-900 text-brand-50">
+        <div className="mx-auto max-w-3xl px-4 h-14 flex items-center justify-between">
+          <span className="font-extrabold">لوحة التحكم — قهوة 2</span>
+          <button
+            onClick={() => {
+              try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+              setAuthed(false);
+            }}
+            className="text-xs font-bold bg-white/10 rounded-lg px-3 py-1.5"
+          >
+            خروج
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl px-3 py-3">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+                tab === t.key ? "bg-brand-700 text-brand-50" : "bg-white border border-brand-200 text-brand-800"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-2">
+          {tab === "orders" && <Orders notify={notify} />}
+          {tab === "products" && <Products notify={notify} />}
+          {tab === "rewards" && <Rewards notify={notify} />}
+          {tab === "customers" && <Customers notify={notify} />}
+          {tab === "points" && <Points notify={notify} />}
+          {tab === "notifications" && <Notifications notify={notify} />}
+          {tab === "ads" && <Ads notify={notify} />}
+          {tab === "hero" && <Hero notify={notify} />}
+          {tab === "settings" && <Settings notify={notify} />}
+          {tab === "security" && <Security notify={notify} />}
+        </div>
+      </div>
+
+      {toast && (
+        <div className="fixed bottom-4 inset-x-4 max-w-sm mx-auto z-50 rounded-2xl bg-brand-900 text-brand-50 text-sm font-bold py-3 text-center shadow-xl">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Login({ onSuccess, notify }: { onSuccess: () => void; notify: (m: string) => void }) {
+  const [u, setU] = useState("");
+  const [p, setP] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(null);
+    setLoading(true);
+    let username = DEFAULT_USER;
+    let password = DEFAULT_PASS;
+    try {
+      const { data } = await supabase.from("settings").select("value").eq("key", "admin").maybeSingle();
+      if (data?.value?.username) username = data.value.username;
+      if (data?.value?.password) password = data.value.password;
+    } catch {}
+    setLoading(false);
+    if (u.trim() === username && p === password) {
+      try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+      onSuccess();
+    } else {
+      setErr("بيانات الدخول غير صحيحة");
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-brand-900 p-4">
+      <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-3xl p-6 space-y-4">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-brand-900 flex items-center justify-center text-3xl">☕</div>
+          <h1 className="mt-3 text-xl font-extrabold text-brand-900">لوحة التحكم</h1>
+          <p className="text-xs font-bold text-brand-800/60">قهوة 2 — Twoqahwa</p>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">اسم المستخدم</label>
+          <input className={inputCls} value={u} onChange={(e) => setU(e.target.value)} dir="ltr" autoComplete="username" />
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">كلمة السر</label>
+          <input className={inputCls} type="password" value={p} onChange={(e) => setP(e.target.value)} dir="ltr" autoComplete="current-password" />
+        </div>
+        {err && <p className="text-center text-xs font-bold text-red-600 bg-red-50 rounded-lg py-2">{err}</p>}
+        <button className={btnPrimary + " w-full"} disabled={loading}>{loading ? "..." : "دخول"}</button>
+      </form>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="bg-white border border-brand-100 rounded-2xl p-4 mb-3">
+      <h2 className="font-extrabold text-brand-900 mb-3">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/* ---------------- Orders ---------------- */
+function Orders({ notify }: { notify: (m: string) => void }) {
+  const [orders, setOrders] = useState<OrderRecord[] | null>(null);
+  const [items, setItems] = useState<Record<string, OrderItemRecord[]>>({});
+  const [open, setOpen] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+    setOrders((data as OrderRecord[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function toggle(id: string) {
+    if (open === id) { setOpen(null); return; }
+    setOpen(id);
+    if (!items[id]) {
+      const { data } = await supabase.from("order_items").select("*").eq("order_id", id);
+      setItems((p) => ({ ...p, [id]: (data as OrderItemRecord[]) ?? [] }));
+    }
+  }
+
+  async function setStatus(id: string, status: string) {
+    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    if (error) return notify("تعذر التحديث");
+    setOrders((p) => (p ?? []).map((o) => (o.id === id ? { ...o, status: status as OrderRecord["status"] } : o)));
+    notify("تم تحديث الحالة");
+  }
+
+  const STATUSES: OrderRecord["status"][] = ["new", "preparing", "ready", "completed", "cancelled"];
+  const labels: Record<string, string> = { new: "تم الطلب", preparing: "قيد التحضير", ready: "جاهز", completed: "تم التسليم", cancelled: "ملغي" };
+
+  return (
+    <Card title="الطلبات">
+      {orders === null && <p className="text-sm text-brand-800/60">جاري التحميل...</p>}
+      {orders?.length === 0 && <p className="text-sm text-brand-800/60">لا توجد طلبات</p>}
+      <div className="space-y-2">
+        {orders?.map((o) => (
+          <div key={o.id} className="border border-brand-100 rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <button onClick={() => toggle(o.id)} className="text-start">
+                <p className="font-extrabold text-sm" dir="ltr">#{o.id.slice(0, 8).toUpperCase()}</p>
+                <p className="text-xs text-brand-800/60 font-semibold">{o.customer_name} — <span dir="ltr">{o.phone}</span></p>
+              </button>
+              <span className="font-black text-brand-700 text-sm">{formatPrice(Number(o.total))}</span>
+            </div>
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-brand-800/50">{o.order_type === "delivery" ? "توصيل" : "استلام"}</span>
+              <select
+                value={o.status}
+                onChange={(e) => setStatus(o.id, e.target.value)}
+                className="rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs font-bold"
+              >
+                {STATUSES.map((s) => <option key={s} value={s}>{labels[s]}</option>)}
+              </select>
+            </div>
+            {open === o.id && (
+              <div className="mt-2 border-t border-dashed border-brand-200 pt-2 space-y-1">
+                {(items[o.id] ?? []).map((it) => (
+                  <div key={it.id} className="flex justify-between text-xs font-semibold text-brand-900/80">
+                    <span>{it.quantity}× {it.product_name}{it.size ? ` — ${it.size}` : ""}</span>
+                    <span>{formatPrice(Number(it.line_total))}</span>
+                  </div>
+                ))}
+                {o.address && <p className="text-[11px] text-brand-800/60">📍 {o.address}</p>}
+                {o.notes && <p className="text-[11px] text-brand-800/60">📝 {o.notes}</p>}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Products ---------------- */
+function Products({ notify }: { notify: (m: string) => void }) {
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [cats, setCats] = useState<Category[]>([]);
+  const [form, setForm] = useState<Partial<Product>>({ name_ar: "", name_en: "", base_price: 0, category_id: "", image_url: "", is_available: true });
+  const [editing, setEditing] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const [p, c] = await Promise.all([
+      supabase.from("products").select("*, categories(slug)").order("sort_order"),
+      supabase.from("categories").select("*").order("sort_order"),
+    ]);
+    setProducts((p.data as Product[]) ?? []);
+    setCats((c.data as Category[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  function reset() {
+    setForm({ name_ar: "", name_en: "", base_price: 0, category_id: cats[0]?.id ?? "", image_url: "", is_available: true });
+    setEditing(null);
+  }
+
+  async function save() {
+    if (!form.name_ar?.trim()) return notify("اسم المنتج مطلوب");
+    const payload = {
+      name_ar: form.name_ar.trim(),
+      name_en: (form.name_en ?? "").trim(),
+      description_ar: form.description_ar ?? "",
+      base_price: Number(form.base_price) || 0,
+      category_id: form.category_id,
+      image_url: form.image_url || null,
+      is_available: form.is_available ?? true,
+      price_mode: form.price_mode ?? "drink",
+    };
+    const { error } = editing
+      ? await supabase.from("products").update(payload).eq("id", editing)
+      : await supabase.from("products").insert(payload);
+    if (error) return notify("تعذر الحفظ");
+    notify(editing ? "تم التعديل" : "تمت الإضافة");
+    reset();
+    load();
+  }
+
+  async function remove(id: string) {
+    if (!confirm("حذف المنتج؟")) return;
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) return notify("تعذر الحذف");
+    notify("تم الحذف");
+    load();
+  }
+
+  return (
+    <>
+      <Card title={editing ? "تعديل منتج" : "إضافة منتج"}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input className={inputCls} placeholder="الاسم بالعربية" value={form.name_ar ?? ""} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
+          <input className={inputCls} placeholder="الاسم بالإنجليزية" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
+          <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
+          <select className={inputCls} value={form.category_id ?? ""} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
+            {cats.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
+          </select>
+          <input className={inputCls + " sm:col-span-2"} placeholder="رابط الصورة" dir="ltr" value={form.image_url ?? ""} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+          <label className="flex items-center gap-2 text-sm font-bold text-brand-800">
+            <input type="checkbox" checked={form.is_available ?? true} onChange={(e) => setForm({ ...form, is_available: e.target.checked })} />
+            متاح
+          </label>
+        </div>
+        <div className="mt-3 flex gap-2">
+          <button className={btnPrimary} onClick={save}>{editing ? "حفظ" : "إضافة"}</button>
+          {editing && <button className={btnGhost} onClick={reset}>إلغاء</button>}
+        </div>
+      </Card>
+
+      <Card title="المنتجات">
+        {products === null && <p className="text-sm text-brand-800/60">جاري التحميل...</p>}
+        <div className="space-y-2">
+          {products?.map((p) => (
+            <div key={p.id} className="flex items-center gap-3 border border-brand-100 rounded-xl p-2">
+              <div className="w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+                ) : p.emoji}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-extrabold text-sm truncate">{p.name_ar}</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{formatPrice(Number(p.base_price))} · {p.is_available ? "متاح" : "غير متاح"}</p>
+              </div>
+              <button className={btnGhost} onClick={() => { setEditing(p.id); setForm(p); }}>تعديل</button>
+              <button className={btnDanger} onClick={() => remove(p.id)}>حذف</button>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </>
+  );
+}
+
+/* ---------------- Rewards ---------------- */
+type Reward = { id: string; title: string; points: number; active: boolean; sort_order: number };
+function Rewards({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Reward[]>([]);
+  const [title, setTitle] = useState("");
+  const [points, setPoints] = useState(0);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("rewards").select("*").order("sort_order");
+    setRows((data as Reward[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function add() {
+    if (!title.trim()) return notify("العنوان مطلوب");
+    await supabase.from("rewards").insert({ title: title.trim(), points, active: true, sort_order: rows.length });
+    setTitle(""); setPoints(0); notify("تمت الإضافة"); load();
+  }
+  async function toggle(r: Reward) {
+    await supabase.from("rewards").update({ active: !r.active }).eq("id", r.id);
+    load();
+  }
+  async function del(id: string) {
+    if (!confirm("حذف؟")) return;
+    await supabase.from("rewards").delete().eq("id", id);
+    load();
+  }
+  return (
+    <Card title="المكافآت">
+      <div className="flex gap-2 mb-3">
+        <input className={inputCls} placeholder="المكافأة (مثال: خصم 1,000 ل.س)" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className={inputCls + " w-28"} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
+        <button className={btnPrimary} onClick={add}>إضافة</button>
+      </div>
+      <div className="space-y-2">
+        {rows.map((r) => (
+          <div key={r.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{r.title}</p>
+              <p className="text-[11px] text-brand-800/60 font-semibold">{r.points} نقطة</p>
+            </div>
+            <div className="flex gap-2">
+              <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
+              <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Customers + Points ---------------- */
+type Cust = { phone: string; name: string; orders: number; total: number; points: number };
+async function fetchCustomers(): Promise<Cust[]> {
+  const { data: orders } = await supabase.from("orders").select("customer_name,phone,total");
+  const { data: pts } = await supabase.from("customer_points").select("phone,points");
+  const map = new Map<string, Cust>();
+  for (const o of (orders as any[]) ?? []) {
+    const cur = map.get(o.phone) ?? { phone: o.phone, name: o.customer_name, orders: 0, total: 0, points: 0 };
+    cur.orders++; cur.total += Number(o.total); map.set(o.phone, cur);
+  }
+  for (const p of (pts as any[]) ?? []) {
+    const cur = map.get(p.phone) ?? { phone: p.phone, name: p.phone, orders: 0, total: 0, points: 0 };
+    cur.points = p.points; map.set(p.phone, cur);
+  }
+  return [...map.values()];
+}
+
+function Customers({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Cust[] | null>(null);
+  const load = useCallback(async () => setRows(await fetchCustomers()), []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <Card title="العملاء">
+      {rows === null && <p className="text-sm text-brand-800/60">جاري التحميل...</p>}
+      <div className="space-y-2">
+        {rows?.map((c) => (
+          <div key={c.phone} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{c.name}</p>
+              <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
+            </div>
+            <div className="text-end">
+              <p className="text-xs font-bold text-brand-700">{c.orders} طلب</p>
+              <p className="text-[11px] text-brand-800/60">{formatPrice(c.total)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Points({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Cust[] | null>(null);
+  const [phone, setPhone] = useState("");
+  const [amount, setAmount] = useState(0);
+  const load = useCallback(async () => setRows(await fetchCustomers()), []);
+  useEffect(() => { load(); }, [load]);
+  async function apply() {
+    if (!phone.trim()) return notify("أدخل رقم الجوال");
+    const cur = rows?.find((r) => r.phone === phone.trim());
+    const next = (cur?.points ?? 0) + amount;
+    const { error } = await supabase.from("customer_points").upsert({ phone: phone.trim(), points: next, updated_at: new Date().toISOString() });
+    if (error) return notify("تعذر الحفظ");
+    notify("تم تعديل النقاط"); setAmount(0); load();
+  }
+  return (
+    <Card title="النقاط">
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <input className={inputCls + " w-40"} placeholder="رقم الجوال" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <input className={inputCls + " w-28"} type="number" placeholder="النقاط" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+        <button className={btnPrimary} onClick={apply}>تطبيق</button>
+      </div>
+      <div className="space-y-2">
+        {rows?.map((c) => (
+          <div key={c.phone} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{c.name}</p>
+              <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
+            </div>
+            <span className="font-black text-brand-700">{c.points} نقطة</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Notifications ---------------- */
+type Notif = { id: string; title: string; body: string; created_at: string };
+function Notifications({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Notif[]>([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("notifications").select("*").order("created_at", { ascending: false });
+    setRows((data as Notif[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function add() {
+    if (!title.trim()) return notify("العنوان مطلوب");
+    await supabase.from("notifications").insert({ title: title.trim(), body: body.trim() || null });
+    setTitle(""); setBody(""); notify("تمت الإضافة"); load();
+  }
+  async function del(id: string) { await supabase.from("notifications").delete().eq("id", id); load(); }
+  return (
+    <Card title="الإشعارات">
+      <div className="space-y-2 mb-3">
+        <input className={inputCls} placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea className={inputCls} placeholder="النص" value={body} onChange={(e) => setBody(e.target.value)} />
+        <button className={btnPrimary} onClick={add}>إضافة إشعار</button>
+      </div>
+      <div className="space-y-2">
+        {rows.map((n) => (
+          <div key={n.id} className="flex items-start justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{n.title}</p>
+              {n.body && <p className="text-xs text-brand-800/60">{n.body}</p>}
+            </div>
+            <button className={btnDanger} onClick={() => del(n.id)}>حذف</button>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Ads ---------------- */
+type Ad = { id: string; title: string; image_url: string; link: string; active: boolean; sort_order: number };
+function Ads({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Ad[]>([]);
+  const [title, setTitle] = useState("");
+  const [image, setImage] = useState("");
+  const [link, setLink] = useState("");
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("ads").select("*").order("sort_order");
+    setRows((data as Ad[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function add() {
+    await supabase.from("ads").insert({ title: title.trim(), image_url: image.trim(), link: link.trim(), active: true, sort_order: rows.length });
+    setTitle(""); setImage(""); setLink(""); notify("تمت الإضافة"); load();
+  }
+  async function toggle(a: Ad) { await supabase.from("ads").update({ active: !a.active }).eq("id", a.id); load(); }
+  async function del(id: string) { if (!confirm("حذف؟")) return; await supabase.from("ads").delete().eq("id", id); load(); }
+  return (
+    <Card title="الإعلانات">
+      <div className="space-y-2 mb-3">
+        <input className={inputCls} placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className={inputCls} placeholder="رابط الصورة" dir="ltr" value={image} onChange={(e) => setImage(e.target.value)} />
+        <input className={inputCls} placeholder="الرابط (اختياري)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
+        <button className={btnPrimary} onClick={add}>إضافة إعلان</button>
+      </div>
+      <div className="space-y-2">
+        {rows.map((a) => (
+          <div key={a.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{a.title || "إعلان"}</p>
+              <p className="text-[11px] text-brand-800/60 font-semibold">{a.active ? "مفعّل" : "معطّل"}</p>
+            </div>
+            <div className="flex gap-2">
+              <button className={btnGhost} onClick={() => toggle(a)}>{a.active ? "تعطيل" : "تفعيل"}</button>
+              <button className={btnDanger} onClick={() => del(a.id)}>حذف</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Settings (key-value) ---------------- */
+function useSetting(key: string) {
+  const [value, setValue] = useState<any>({});
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("settings").select("value").eq("key", key).maybeSingle();
+    setValue(data?.value ?? {});
+  }, [key]);
+  useEffect(() => { load(); }, [load]);
+  async function save(v: any) {
+    const { error } = await supabase.from("settings").upsert({ key, value: v, updated_at: new Date().toISOString() });
+    return !error;
+  }
+  return { value, setValue, save, reload: load };
+}
+
+function Hero({ notify }: { notify: (m: string) => void }) {
+  const { value, setValue, save } = useSetting("hero");
+  async function submit() {
+    if (await save(value)) notify("تم الحفظ"); else notify("تعذر الحفظ");
+  }
+  return (
+    <Card title="الهيرو (البانر الرئيسي)">
+      <div className="space-y-2">
+        <input className={inputCls} placeholder="العنوان" value={value.title ?? ""} onChange={(e) => setValue({ ...value, title: e.target.value })} />
+        <input className={inputCls} placeholder="العنوان الفرعي" value={value.subtitle ?? ""} onChange={(e) => setValue({ ...value, subtitle: e.target.value })} />
+        <input className={inputCls} placeholder="نص الزر" value={value.cta ?? ""} onChange={(e) => setValue({ ...value, cta: e.target.value })} />
+        <input className={inputCls} placeholder="رابط صورة الخلفية (اختياري)" dir="ltr" value={value.image ?? ""} onChange={(e) => setValue({ ...value, image: e.target.value })} />
+        <button className={btnPrimary} onClick={submit}>حفظ</button>
+      </div>
+    </Card>
+  );
+}
+
+function Settings({ notify }: { notify: (m: string) => void }) {
+  const { value, setValue, save } = useSetting("general");
+  async function submit() {
+    if (await save(value)) notify("تم الحفظ"); else notify("تعذر الحفظ");
+  }
+  const fields: { k: string; label: string }[] = [
+    { k: "name", label: "اسم المحل" },
+    { k: "phone", label: "الهاتف" },
+    { k: "address", label: "العنوان" },
+    { k: "instagram", label: "انستغرام" },
+    { k: "hours", label: "ساعات العمل" },
+  ];
+  return (
+    <Card title="الإعدادات العامة">
+      <div className="space-y-2">
+        {fields.map((f) => (
+          <input key={f.k} className={inputCls} placeholder={f.label} value={value[f.k] ?? ""} onChange={(e) => setValue({ ...value, [f.k]: e.target.value })} />
+        ))}
+        <button className={btnPrimary} onClick={submit}>حفظ</button>
+      </div>
+    </Card>
+  );
+}
+
+function Security({ notify }: { notify: (m: string) => void }) {
+  const { value, save } = useSetting("admin");
+  const [u, setU] = useState(value.username ?? "coffee");
+  const [p, setP] = useState("");
+  const [p2, setP2] = useState("");
+  useEffect(() => { setU(value.username ?? "coffee"); }, [value.username]);
+  async function submit() {
+    if (!u.trim()) return notify("اسم المستخدم مطلوب");
+    if (!p) return notify("أدخل كلمة السر الجديدة");
+    if (p !== p2) return notify("كلمتا السر غير متطابقتين");
+    if (await save({ username: u.trim(), password: p })) { notify("تم التحديث"); setP(""); setP2(""); }
+    else notify("تعذر الحفظ");
+  }
+  return (
+    <Card title="الأمان وتغيير كلمة السر">
+      <div className="space-y-2">
+        <input className={inputCls} placeholder="اسم المستخدم" dir="ltr" value={u} onChange={(e) => setU(e.target.value)} />
+        <input className={inputCls} type="password" placeholder="كلمة السر الجديدة" dir="ltr" value={p} onChange={(e) => setP(e.target.value)} />
+        <input className={inputCls} type="password" placeholder="تأكيد كلمة السر" dir="ltr" value={p2} onChange={(e) => setP2(e.target.value)} />
+        <button className={btnPrimary} onClick={submit}>تحديث</button>
+      </div>
+    </Card>
+  );
+}

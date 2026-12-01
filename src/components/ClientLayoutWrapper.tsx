@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import TopBar from "@/components/TopBar";
@@ -11,6 +12,7 @@ export default function ClientLayoutWrapper({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
@@ -20,10 +22,12 @@ export default function ClientLayoutWrapper({
     return () => clearTimeout(timer);
   }, []);
 
+  const isAdmin = pathname?.startsWith("/admin");
+
   return (
     <>
       {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-      {!showSplash && (
+      {!showSplash && !isAdmin && (
         <>
           <TopBar />
           <main className="pt-16 pb-20 min-h-screen">{children}</main>
@@ -31,6 +35,7 @@ export default function ClientLayoutWrapper({
           <BottomNav />
         </>
       )}
+      {!showSplash && isAdmin && children}
     </>
   );
 }
