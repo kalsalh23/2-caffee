@@ -95,16 +95,6 @@ export default function ProductPage() {
     window.setTimeout(() => setAdded(false), 2500);
   }
 
-  function handleOrderNow() {
-    if (authLoading) return;
-    if (!user) {
-      setShowAuthPrompt(true);
-      return;
-    }
-    addItemToCart();
-    router.push("/checkout");
-  }
-
   function showToast(m: string) {
     setToast(m);
     window.setTimeout(() => setToast(null), 2000);
@@ -133,7 +123,7 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-lg pb-32">
+      <main className="mx-auto max-w-lg pb-24">
         <div className="aspect-[4/3] w-full bg-brand-100 animate-pulse" />
         <div className="px-4 mt-5 space-y-4" aria-busy="true">
           <div className="h-8 w-44 rounded-lg bg-brand-100 animate-pulse" />
@@ -147,7 +137,7 @@ export default function ProductPage() {
 
   if (error || !product) {
     return (
-      <main className="mx-auto max-w-lg px-4 pb-32">
+      <main className="mx-auto max-w-lg px-4 pb-24">
         <div className="mt-16 text-center">
           <div className="w-20 h-20 mx-auto rounded-full bg-brand-100 flex items-center justify-center">
             <BagIcon className="w-9 h-9 text-brand-600" />
@@ -169,7 +159,7 @@ export default function ProductPage() {
   const hasExtras = extras.length > 0;
 
   return (
-    <main className="mx-auto max-w-lg pb-32">
+    <main className="mx-auto max-w-lg pb-24">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-brand-100 via-brand-50 to-brand-200">
         <div className="absolute inset-0 flex items-center justify-center text-[8rem] drop-shadow">
           {product.emoji}
@@ -342,33 +332,24 @@ export default function ProductPage() {
       )}
 
       <div className="fixed bottom-0 inset-x-0 z-40">
-        <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-2">
-          <div className="rounded-3xl bg-brand-900 text-brand-50 shadow-xl shadow-brand-950/25 p-2.5 ps-4 flex items-center justify-between gap-2">
-            <div className="shrink-0">
-              <p className="text-[10px] font-semibold text-brand-300">الإجمالي</p>
+        <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
+          <div className="rounded-2xl bg-brand-950 text-brand-50 shadow-2xl shadow-brand-950/40 p-2 flex items-center gap-3">
+            <div className="ps-2 shrink-0">
+              <p className="text-[10px] font-semibold text-brand-400 leading-none">الإجمالي</p>
               <p className="font-black text-lg leading-tight whitespace-nowrap">{formatPrice(unitPrice * qty)}</p>
             </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <button
-                onClick={handleAddToCart}
-                className="relative inline-flex items-center justify-center gap-1 whitespace-nowrap bg-white text-brand-900 font-extrabold text-xs rounded-2xl px-3 py-3 active:scale-95 transition-transform"
-              >
-                <PlusIcon className="w-4 h-4" />
-                أضف للسلة
-                {count > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-brand-100 text-brand-900 text-[10px] font-black rounded-full min-w-5 h-5 px-1 inline-flex items-center justify-center">
-                    {count}
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={handleOrderNow}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-green-600 text-white font-extrabold text-xs rounded-2xl px-4 py-3 shadow-sm shadow-green-950/30 active:scale-95 transition-transform"
-              >
-                <CheckIcon className="w-4 h-4" />
-                اطلب الآن
-              </button>
-            </div>
+            <button
+              onClick={handleAddToCart}
+              className="relative flex-1 inline-flex items-center justify-center gap-2 bg-brand-50 text-brand-950 font-extrabold text-sm rounded-xl py-3.5 active:scale-[.98] transition-transform press"
+            >
+              <PlusIcon className="w-5 h-5" />
+              أضف إلى السلة
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full min-w-5 h-5 px-1 inline-flex items-center justify-center">
+                  {count}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </div>

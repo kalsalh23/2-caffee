@@ -56,7 +56,7 @@ export default function ProfilePage() {
 
   if (authLoading) {
     return (
-      <main className="mx-auto max-w-lg px-4 pb-28">
+      <main className="mx-auto max-w-lg px-4 pb-20">
         <div className="mt-6 space-y-3" aria-busy="true">
           <div className="h-8 w-32 rounded-lg bg-brand-100 animate-pulse" />
           <div className="h-28 rounded-3xl bg-brand-100 animate-pulse" />
@@ -68,7 +68,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-lg px-4 pb-28">
+      <main className="mx-auto max-w-lg px-4 pb-20">
         <div className="mt-20 text-center">
           <div className="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center">
             <UserIcon className="w-10 h-10 text-brand-600" />
@@ -84,7 +84,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-28">
+    <main className="mx-auto max-w-lg px-4 pb-20">
       <div className="mt-2 flex items-center gap-2">
         <button
           onClick={() => router.back()}

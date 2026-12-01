@@ -185,7 +185,7 @@ export default function CheckoutPage() {
     "w-full rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm font-semibold placeholder:text-brand-800/40 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100";
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-28">
+    <main className="mx-auto max-w-lg px-4 pb-24">
       <PageHeader title="إتمام الطلب" />
 
       <section className="mt-2">

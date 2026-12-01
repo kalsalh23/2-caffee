@@ -33,7 +33,7 @@ export default function ClientLayoutWrapper({
       {!showSplash && !isBare && (
         <>
           <TopBar />
-          <main className="pt-16 pb-20 min-h-screen">{children}</main>
+          <main className="pt-16 pb-16 min-h-screen">{children}</main>
           <SiteFooter />
           <BottomNav />
         </>

@@ -7,7 +7,7 @@ export default function AboutPage() {
   const router = useRouter();
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-40">
+    <main className="mx-auto max-w-lg px-4 pb-24">
       <div className="mt-2 flex items-center gap-2">
         <button
           onClick={() => router.back()}
