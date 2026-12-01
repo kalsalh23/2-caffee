@@ -27,12 +27,17 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       </div>
       <h1 className="text-3xl font-extrabold tracking-tight">قهوة 2</h1>
       <p className="mt-1 text-sm font-bold text-brand-200">Twoqahwa — قهوة مختصة</p>
-      <div className="mt-8 w-32 h-1.5 bg-brand-800 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-brand-500 to-brand-300 rounded-full animate-[load_3s_ease-out_forwards]"
-          style={{ transformOrigin: "left" }}
-        />
+
+      <div className="absolute bottom-12 inset-x-0 flex flex-col items-center gap-2 px-8">
+        <div className="w-full max-w-xs h-1.5 bg-brand-800 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-brand-500 to-brand-300 rounded-full animate-[load_3s_ease-out_forwards]"
+            style={{ transformOrigin: "left" }}
+          />
+        </div>
+        <p className="text-[11px] font-bold text-brand-300">جاري التحميل...</p>
       </div>
+
       <style>{`
         @keyframes load {
           from { width: 0; }
