@@ -22,7 +22,9 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       role="img"
       aria-label="شاشة ترحيب قهوة 2"
     >
-      <Logo size={80} className="mb-4 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]" />
+      <div className="mb-4 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+        <Logo size={80} />
+      </div>
       <h1 className="text-3xl font-extrabold tracking-tight">قهوة 2</h1>
       <p className="mt-1 text-sm font-bold text-brand-200">Twoqahwa — قهوة مختصة</p>
       <div className="mt-8 w-32 h-1.5 bg-brand-800 rounded-full overflow-hidden">

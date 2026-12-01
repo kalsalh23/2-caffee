@@ -7,7 +7,7 @@ import { formatPrice, DELIVERY_FEE } from "@/lib/menu-config";
 import { CartIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 
 export default function CartPage() {
-  const { items, subtotal, count, hydrated, dispatch } = useCart();
+  const { items, subtotal, hydrated, dispatch } = useCart();
   const router = useRouter();
 
   if (!hydrated) {

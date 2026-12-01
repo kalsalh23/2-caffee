@@ -1,3 +1,13 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import { Category, Product } from "@/lib/types";
+import { categoryImage, storageImage } from "@/lib/menu-config";
+import ProductCard from "@/components/ProductCard";
+import { PlusIcon, StarIcon } from "@/components/icons";
+
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);

@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CartProvider } from "@/context/CartContext";
-import { AuthProvider } from "@/context/AuthContext";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import TopBar from "@/components/TopBar";

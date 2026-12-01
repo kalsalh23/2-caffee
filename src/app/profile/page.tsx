@@ -3,19 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { useCart } from "@/context/CartContext";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
-import { LogOutIcon, UserIcon, PhoneIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon } from "@/components/icons";
+import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
 
 export default function ProfilePage() {
   const { user, logout, loading: authLoading } = useAuth();
-  const { count: cartCount } = useCart();
   const router = useRouter();
 
   const [orders, setOrders] = useState<OrderRow[]>([]);

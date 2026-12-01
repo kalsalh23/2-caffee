@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { PhoneIcon, ArrowLeftIcon } from "@/components/icons";
-import { useRouter as useNextRouter } from "next/navigation";
 
 export default function LoginPage() {
   const { login } = useAuth();

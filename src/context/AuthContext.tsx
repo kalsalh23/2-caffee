@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useReducer, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useReducer, ReactNode } from "react";
 
 export type User = {
   id: string;
