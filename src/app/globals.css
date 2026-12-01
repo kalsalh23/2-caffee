@@ -1,0 +1,37 @@
+@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f7f6f5;
+  --color-brand-100: #eceae7;
+  --color-brand-200: #d9d6d1;
+  --color-brand-300: #bcb7b0;
+  --color-brand-400: #98928a;
+  --color-brand-500: #78726a;
+  --color-brand-600: #57524b;
+  --color-brand-700: #35312c;
+  --color-brand-800: #262320;
+  --color-brand-900: #1a1815;
+  --color-brand-950: #0e0d0b;
+
+  --color-cream: #faf9f7;
+  --color-ink: #211e1b;
+
+  --font-sans: "Almarai", "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-brand-200;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

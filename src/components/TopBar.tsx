@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { BellIcon, StarIcon, UserIcon } from "@/components/icons";
+
+export default function TopBar() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <header className="fixed top-0 inset-x-0 z-40 bg-cream/95 backdrop-blur border-b border-brand-100">
+        <div className="mx-auto max-w-lg h-16" />
+      </header>
+    );
+  }
+
+  return (
+    <header className="fixed top-0 inset-x-0 z-40 bg-cream/95 backdrop-blur border-b border-brand-100">
+      <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
+        <Link
+          href={user ? "/profile" : "/login"}
+          className="flex items-center gap-2 text-brand-900 active:opacity-70 transition-opacity"
+          aria-label={user ? "الملف الشخصي" : "تسجيل الدخول"}
+        >
+          <span className="text-xl">☕</span>
+          <span className="font-extrabold text-lg hidden sm:block">قهوة 2</span>
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <Link
+            href="/notifications"
+            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
+            aria-label="الإشعارات"
+          >
+            <BellIcon className="w-5 h-5" />
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+              3
+            </span>
+          </Link>
+
+          <Link
+            href="/points"
+            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
+            aria-label="النقاط"
+          >
+            <StarIcon className="w-5 h-5" />
+            {user && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
+                {user.points}
+              </span>
+            )}
+          </Link>
+
+          {user && (
+            <Link
+              href="/profile"
+              className="p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
+              aria-label="الملف الشخصي"
+            >
+              <UserIcon className="w-5 h-5" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
