@@ -86,7 +86,6 @@ export default function NotificationWatcher() {
             icon: "/logo.png",
             badge: "/logo.png",
             tag: "twoqahwa",
-            renotify: true,
           });
         } catch {
           try { new Notification(latest.title, { body: latest.body ?? "", icon: "/logo.png" }); } catch {}
