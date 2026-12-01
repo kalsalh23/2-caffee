@@ -2,19 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCart } from "@/context/CartContext";
-import { CartIcon, HomeIcon, MenuIcon, ReceiptIcon } from "./icons";
+import { HomeIcon, MenuIcon, StarIcon, ReceiptIcon } from "./icons";
 
 const TABS = [
   { href: "/", label: "الرئيسية", Icon: HomeIcon },
   { href: "/menu", label: "المنيو", Icon: MenuIcon },
-  { href: "/cart", label: "السلة", Icon: CartIcon },
+  { href: "/points", label: "النقاط", Icon: StarIcon },
   { href: "/orders", label: "طلباتي", Icon: ReceiptIcon },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { count, hydrated } = useCart();
 
   const hidden =
     pathname.startsWith("/product/") ||
@@ -42,11 +40,6 @@ export default function BottomNav() {
                 )}
                 <span className="relative mt-1">
                   <Icon className="w-5 h-5" />
-                  {href === "/cart" && hydrated && count > 0 && (
-                    <span className="absolute -top-2 -left-2 min-w-4 h-4 px-1 rounded-full bg-cream text-brand-900 text-[10px] font-extrabold flex items-center justify-center">
-                      {count}
-                    </span>
-                  )}
                 </span>
                 {label}
               </Link>

@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { BellIcon, StarIcon, UserIcon } from "@/components/icons";
+import { useCart } from "@/context/CartContext";
+import { BellIcon, CartIcon, UserIcon } from "@/components/icons";
 
 export default function TopBar() {
   const { user, loading } = useAuth();
+  const { count } = useCart();
 
   if (loading) {
     return (
-      <header className="fixed top-0 inset-x-0 z-40 bg-cream/95 backdrop-blur border-b border-brand-100">
+      <header className="fixed top-0 inset-x-0 z-40 bg-brand-100/70 backdrop-blur border-b border-brand-200/70">
         <div className="mx-auto max-w-lg h-16" />
       </header>
     );
   }
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 bg-cream/95 backdrop-blur border-b border-brand-100">
+    <header className="fixed top-0 inset-x-0 z-40 bg-brand-100/70 backdrop-blur border-b border-brand-200/70 shadow-sm shadow-brand-950/5">
       <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
         <Link
           href={user ? "/profile" : "/login"}
@@ -30,7 +32,7 @@ export default function TopBar() {
         <div className="flex items-center gap-1">
           <Link
             href="/notifications"
-            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
+            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
             aria-label="الإشعارات"
           >
             <BellIcon className="w-5 h-5" />
@@ -40,14 +42,14 @@ export default function TopBar() {
           </Link>
 
           <Link
-            href="/points"
-            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
-            aria-label="النقاط"
+            href="/cart"
+            className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
+            aria-label="السلة"
           >
-            <StarIcon className="w-5 h-5" />
-            {user && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
-                {user.points}
+            <CartIcon className="w-5 h-5" />
+            {count > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
+                {count}
               </span>
             )}
           </Link>
@@ -55,7 +57,7 @@ export default function TopBar() {
           {user && (
             <Link
               href="/profile"
-              className="p-2 rounded-xl text-brand-700 hover:bg-brand-100 transition-colors"
+              className="p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors"
               aria-label="الملف الشخصي"
             >
               <UserIcon className="w-5 h-5" />

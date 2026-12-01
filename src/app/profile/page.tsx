@@ -2,15 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
-import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon } from "@/components/icons";
-import { useRouter } from "next/navigation";
+import {
+  LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon,
+  BellIcon, PhoneIcon, InstagramIcon, InfoIcon, GiftIcon,
+} from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
+
+const NOTIF_KEY = "twoqahwa_notif_v1";
 
 export default function ProfilePage() {
   const { user, logout, loading: authLoading } = useAuth();
@@ -18,6 +23,22 @@ export default function ProfilePage() {
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notifOn, setNotifOn] = useState(true);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(NOTIF_KEY);
+      if (raw !== null) setNotifOn(raw === "1");
+    } catch {}
+  }, []);
+
+  function toggleNotif() {
+    setNotifOn((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem(NOTIF_KEY, next ? "1" : "0"); } catch {}
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -26,17 +47,13 @@ export default function ProfilePage() {
       try {
         const res = await supabase.rpc("get_user_orders", { p_phone: user.phone });
         if (!active) return;
-        if (!res.error && res.data) {
-          setOrders(res.data as OrderRow[]);
-        }
+        if (!res.error && res.data) setOrders(res.data as OrderRow[]);
       } catch {
       } finally {
         if (active) setLoading(false);
       }
     })();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [user]);
 
   if (authLoading) {
@@ -99,19 +116,13 @@ export default function ProfilePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-2 border-t border-brand-100">
-          <Link
-            href="/orders"
-            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100"
-          >
+          <Link href="/orders" className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100">
             <BagIcon className="w-5 h-5 text-brand-700" />
             <span className="text-xs font-bold text-brand-800/70">طلباتي</span>
           </Link>
-          <Link
-            href="/notifications"
-            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100"
-          >
-            <HistoryIcon className="w-5 h-5 text-brand-700" />
-            <span className="text-xs font-bold text-brand-800/70">الإشعارات</span>
+          <Link href="/points" className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100">
+            <GiftIcon className="w-5 h-5 text-brand-700" />
+            <span className="text-xs font-bold text-brand-800/70">المكافأة</span>
           </Link>
         </div>
 
@@ -124,6 +135,56 @@ export default function ProfilePage() {
         </button>
       </section>
 
+      <section className="mt-4 bg-white border border-brand-100 rounded-3xl overflow-hidden">
+        <button
+          onClick={toggleNotif}
+          className="w-full flex items-center justify-between p-4 active:bg-brand-50 transition-colors"
+          role="switch"
+          aria-checked={notifOn}
+        >
+          <span className="flex items-center gap-3">
+            <BellIcon className="w-5 h-5 text-brand-700" />
+            <span className="font-bold text-sm text-brand-900">الإشعارات</span>
+          </span>
+          <span className={`relative w-12 h-7 rounded-full transition-colors ${notifOn ? "bg-brand-700" : "bg-brand-200"}`}>
+            <span className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ${notifOn ? "right-1" : "right-6"}`} />
+          </span>
+        </button>
+      </section>
+
+      <section className="mt-4 bg-white border border-brand-100 rounded-3xl p-4 space-y-3">
+        <h2 className="font-black text-sm flex items-center gap-2">
+          <PhoneIcon className="w-4 h-4 text-brand-700" />
+          الدعم
+        </h2>
+        <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-2xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+          <span className="font-bold text-sm text-brand-900">اتصل بنا</span>
+          <span className="font-extrabold text-brand-700" dir="ltr">0986740110</span>
+        </a>
+        <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-2xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+          <span className="flex items-center gap-2 font-bold text-sm text-brand-900">
+            <InstagramIcon className="w-4 h-4 text-brand-700" />
+            انستغرام
+          </span>
+          <span className="font-extrabold text-brand-700" dir="ltr">@two.qahwa</span>
+        </a>
+      </section>
+
+      <section className="mt-4 bg-white border border-brand-100 rounded-3xl p-4 space-y-2">
+        <h2 className="font-black text-sm flex items-center gap-2">
+          <InfoIcon className="w-4 h-4 text-brand-700" />
+          عن المحل
+        </h2>
+        <p className="text-sm leading-relaxed text-brand-900/80 font-medium">
+          قهوة 2 (Twoqahwa) — قهوة مختصة ومشروبات وحلويات في حماة، مقابل القلعة أول مدخل المدينة.
+          نقدّم لكم تجربة قهوة مميزة من أجود المحامص المختصة، مع طلب سريع واستلام من الفرع أو توصيل لباب بيتك.
+        </p>
+        <div className="pt-1 space-y-1 text-xs font-semibold text-brand-800/60">
+          <p>📍 حماة — مقابل القلعة، أول مدخل المدينة | دوار التأمينات</p>
+          <p>🕒 يومياً من 9 صباحاً حتى 11 مساءً</p>
+        </div>
+      </section>
+
       {orders.length > 0 && (
         <section className="mt-6">
           <h2 className="font-black text-lg mb-3 flex items-center gap-2">
@@ -132,40 +193,24 @@ export default function ProfilePage() {
           </h2>
           <div className="space-y-3">
             {orders.slice(0, 5).map(({ order, items }) => (
-              <Link
-                key={order.id}
-                href={`/orders/${order.id}`}
-                className="block bg-white border border-brand-100 rounded-3xl p-4 hover:shadow-md hover:shadow-brand-950/5 transition-shadow"
-              >
+              <Link key={order.id} href={`/orders/${order.id}`} className="block bg-white border border-brand-100 rounded-3xl p-4 hover:shadow-md hover:shadow-brand-950/5 transition-shadow">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-brand-800/50" dir="ltr">
-                    #{order.id.slice(0, 8).toUpperCase()}
-                  </span>
+                  <span className="text-xs font-bold text-brand-800/50" dir="ltr">#{order.id.slice(0, 8).toUpperCase()}</span>
                   <StatusChip status={order.status} />
                 </div>
                 <p className="mt-2 font-extrabold text-sm truncate">
-                  {items.length > 0
-                    ? `${items[0].product_name}${items.length > 1 ? ` + ${items.length - 1} أصناف` : ""}`
-                    : "طلب"}
+                  {items.length > 0 ? `${items[0].product_name}${items.length > 1 ? ` + ${items.length - 1} أصناف` : ""}` : "طلب"}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between">
                   <span className="text-xs font-semibold text-brand-800/60">
-                    {new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    }).format(new Date(order.created_at))}
+                    {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))}
                   </span>
-                  <span className="font-black text-brand-700 text-sm">
-                    {formatPrice(Number(order.total))}
-                  </span>
+                  <span className="font-black text-brand-700 text-sm">{formatPrice(Number(order.total))}</span>
                 </div>
               </Link>
             ))}
             {orders.length > 5 && (
-              <Link
-                href="/orders"
-                className="block text-center bg-brand-50 border border-brand-100 rounded-3xl p-4 font-bold text-brand-700"
-              >
+              <Link href="/orders" className="block text-center bg-brand-50 border border-brand-100 rounded-3xl p-4 font-bold text-brand-700">
                 عرض جميع الطلبات ({orders.length})
               </Link>
             )}
