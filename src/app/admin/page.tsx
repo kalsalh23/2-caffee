@@ -204,36 +204,38 @@ function Orders({ notify }: { notify: (m: string) => void }) {
     <Card title="الطلبات">
       {orders === null && <p className="text-sm text-brand-800/60">جاري التحميل...</p>}
       {orders?.length === 0 && <p className="text-sm text-brand-800/60">لا توجد طلبات</p>}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {orders?.map((o) => (
-          <div key={o.id} className="border border-brand-100 rounded-xl p-3">
-            <div className="flex items-center justify-between gap-2">
-              <button onClick={() => toggle(o.id)} className="text-start">
+          <div key={o.id} className="bg-brand-900 text-brand-50 border border-brand-800 rounded-2xl p-4 shadow-lg shadow-brand-950/20">
+            <div className="flex items-center justify-between gap-3">
+              <button onClick={() => toggle(o.id)} className="text-start flex-1 min-w-0">
                 <p className="font-extrabold text-sm" dir="ltr">#{o.id.slice(0, 8).toUpperCase()}</p>
-                <p className="text-xs text-brand-800/60 font-semibold">{o.customer_name} — <span dir="ltr">{o.phone}</span></p>
+                <p className="text-xs text-brand-200/80 font-semibold truncate">{o.customer_name} — <span dir="ltr">{o.phone}</span></p>
               </button>
-              <span className="font-black text-brand-700 text-sm">{formatPrice(Number(o.total))}</span>
+              <span className="font-black text-brand-100 text-base whitespace-nowrap">{formatPrice(Number(o.total))}</span>
             </div>
-            <div className="mt-2 flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-brand-800/50">{o.order_type === "delivery" ? "توصيل" : "استلام"}</span>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="text-[11px] font-bold text-brand-300 bg-brand-800/70 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
+                {o.order_type === "delivery" ? "توصيل" : "استلام"}
+              </span>
               <select
                 value={o.status}
                 onChange={(e) => setStatus(o.id, e.target.value)}
-                className="rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs font-bold"
+                className="flex-1 min-w-0 rounded-xl border border-brand-700 bg-brand-800 text-brand-50 px-3 py-2 text-xs font-bold focus:outline-none focus:border-brand-500"
               >
-                {STATUSES.map((s) => <option key={s} value={s}>{labels[s]}</option>)}
+                {STATUSES.map((s) => <option key={s} value={s} className="text-brand-900">{labels[s]}</option>)}
               </select>
             </div>
             {open === o.id && (
-              <div className="mt-2 border-t border-dashed border-brand-200 pt-2 space-y-1">
+              <div className="mt-3 border-t border-dashed border-brand-700 pt-2.5 space-y-1.5">
                 {(items[o.id] ?? []).map((it) => (
-                  <div key={it.id} className="flex justify-between text-xs font-semibold text-brand-900/80">
+                  <div key={it.id} className="flex justify-between text-xs font-semibold text-brand-100/90">
                     <span>{it.quantity}× {it.product_name}{it.size ? ` — ${it.size}` : ""}</span>
                     <span>{formatPrice(Number(it.line_total))}</span>
                   </div>
                 ))}
-                {o.address && <p className="text-[11px] text-brand-800/60">📍 {o.address}</p>}
-                {o.notes && <p className="text-[11px] text-brand-800/60">📝 {o.notes}</p>}
+                {o.address && <p className="text-[11px] text-brand-200/80">📍 {o.address}</p>}
+                {o.notes && <p className="text-[11px] text-brand-200/80">📝 {o.notes}</p>}
               </div>
             )}
           </div>
