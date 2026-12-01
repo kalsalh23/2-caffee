@@ -37,8 +37,28 @@ export function formatPrice(n: number): string {
 const STORAGE_BASE =
   (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") + "/storage/v1/object/public/menu/";
 
+const MQ_BASE =
+  "https://mqstsxuscqbxnyejhixk.supabase.co/storage/v1/object/public/images/products/";
+
 const CATEGORY_IMAGES: Record<string, string> = {
-  hot: STORAGE_BASE + "cappuccino.jpg",
+  hot: MQ_BASE + "1794951406936-dw0jet.jpg",
+  iced: MQ_BASE + "1795809909331-e7kg9y.jpg",
+  "iced-matcha": MQ_BASE + "1795072244890-a45rrv.jpg",
+  v60: MQ_BASE + "1795045356994-x4fqey.jpg",
+  mojito: MQ_BASE + "1795073537388-rucsud.jpg",
+  juices: MQ_BASE + "1795255746804-7yqnw7.jpg",
+  milkshake: MQ_BASE + "1794955772442-19sdg4.jpg",
+  frappuccino: MQ_BASE + "1795784644908-35fu2q.jpg",
+  smoothie: MQ_BASE + "1794955343509-r7nxsk.jpg",
+  "iced-blends": MQ_BASE + "1795460828798-z6h49s.jpg",
+  "iced-tea": MQ_BASE + "1795082360560-x74qkn.jpg",
+  cheesecake: MQ_BASE + "1795043481005-yiwfwz.jpg",
+  desserts: MQ_BASE + "1795858681180-4kypaj.jpg",
+  gaufre: MQ_BASE + "1795040472561-re08sa.jpg",
+  waffle: MQ_BASE + "1795783866109-zm8y6v.jpg",
+  pancake: MQ_BASE + "1795038189389-xmdt1s.jpg",
+  crepe: MQ_BASE + "1795039870220-wcq2bc.jpg",
+  "ice-cream": MQ_BASE + "1795853384982-8ryqq5.jpg",
 };
 
 export function categoryImage(slug: string): string | undefined {

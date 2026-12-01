@@ -31,7 +31,7 @@ export default function MenuPage() {
         setCategories(catsRes.data ?? []);
         setProducts(prodsRes.data ?? []);
       } catch {
-        if (active) setError("حدث خطأ أثناء تحميل الممنو، جرّب تحديث الصفحة");
+        if (active) setError("حدث خطأ أثناء تحميل المنيو، جرّب تحديث الصفحة");
       } finally {
         if (active) setLoading(false);
       }
@@ -50,23 +50,36 @@ export default function MenuPage() {
       .filter((g) => g.items.length > 0);
   }, [categories, products]);
 
-  function jumpTo(slug: string) {
-    setActiveCat(slug);
-    document.getElementById(slug)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const visible = useMemo(
+    () => (activeCat ? grouped.filter((g) => g.category.slug === activeCat) : grouped),
+    [grouped, activeCat]
+  );
+
+  function chunk<T>(arr: T[], size: number): T[][] {
+    const out: T[][] = [];
+    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+    return out;
   }
 
   return (
     <main className="mx-auto max-w-lg pb-4">
-
       {!loading && !error && grouped.length > 0 && (
-        <nav className="sticky top-16 z-40 bg-cream/95 backdrop-blur mt-4 py-2.5 border-b border-brand-100">
+        <nav className="sticky top-16 z-40 bg-cream/95 backdrop-blur py-2.5 border-b border-brand-100">
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
+            <button
+              onClick={() => setActiveCat("")}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+                activeCat === "" ? "bg-brand-700 text-brand-50" : "bg-white border border-brand-100 text-brand-900"
+              }`}
+            >
+              الكل
+            </button>
             {grouped.map(({ category }) => {
               const img = categoryImage(category.slug);
               return (
                 <button
                   key={category.id}
-                  onClick={() => jumpTo(category.slug)}
+                  onClick={() => setActiveCat(category.slug)}
                   className={`shrink-0 inline-flex items-center gap-2 rounded-full ps-1.5 pe-4 py-1.5 text-sm font-bold transition-colors ${
                     activeCat === category.slug
                       ? "bg-brand-700 text-brand-50"
@@ -75,12 +88,7 @@ export default function MenuPage() {
                 >
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={img}
-                      alt=""
-                      loading="lazy"
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
+                    <img src={img} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover" />
                   ) : (
                     <span>{category.emoji}</span>
                   )}
@@ -99,7 +107,7 @@ export default function MenuPage() {
               <div className="h-6 w-28 rounded-lg bg-brand-100 animate-pulse mb-3" />
               <div className="grid grid-cols-2 gap-3">
                 {[...Array(2)].map((_, i) => (
-                  <div key={i} className="h-56 rounded-3xl bg-brand-100 animate-pulse" />
+                  <div key={i} className="h-40 rounded-2xl bg-brand-100 animate-pulse" />
                 ))}
               </div>
             </div>
@@ -108,9 +116,7 @@ export default function MenuPage() {
       )}
 
       {error && (
-        <p className="mx-4 mt-8 text-center text-sm font-bold text-red-600 bg-red-50 rounded-2xl py-3 px-4">
-          {error}
-        </p>
+        <p className="mx-4 mt-8 text-center text-sm font-bold text-red-600 bg-red-50 rounded-2xl py-3 px-4">{error}</p>
       )}
 
       {!loading && !error && grouped.length === 0 && (
@@ -118,38 +124,40 @@ export default function MenuPage() {
           <div className="w-20 h-20 mx-auto rounded-3xl bg-brand-100 flex items-center justify-center">
             <BagIcon className="w-9 h-9 text-brand-600" />
           </div>
-          <p className="mt-4 font-bold">الممنو فارغ حالياً</p>
+          <p className="mt-4 font-bold">المنيو فارغ حالياً</p>
         </div>
       )}
 
       {!loading && !error && (
         <div className="px-4">
-          {grouped.map(({ category, items }) => (
-            <section key={category.id} id={category.slug} className="mt-8 scroll-mt-24">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-extrabold flex items-center gap-2.5">
-                  {categoryImage(category.slug) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={categoryImage(category.slug)}
-                      alt=""
-                      loading="lazy"
-                      className="w-10 h-10 rounded-2xl object-cover"
-                    />
-                  ) : (
-                    <span>{category.emoji}</span>
-                  )}
-                  {category.name_ar}
-                </h2>
-                <span className="text-xs font-bold text-brand-800/50">{items.length} أصناف</span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {items.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </section>
-          ))}
+          {visible.map(({ category, items }) =>
+            chunk(items, 6).map((group, gi) => (
+              <section key={`${category.id}-${gi}`} className="mt-6">
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-700 text-brand-50 ps-1.5 pe-3.5 py-1 text-xs font-bold shadow-sm shadow-brand-950/10">
+                    {categoryImage(category.slug) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={categoryImage(category.slug)}
+                        alt=""
+                        loading="lazy"
+                        className="w-6 h-6 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span>{category.emoji}</span>
+                    )}
+                    {category.name_ar}
+                  </span>
+                  <span className="text-[11px] font-bold text-brand-800/50">{items.length} أصناف</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {group.map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
         </div>
       )}
     </main>

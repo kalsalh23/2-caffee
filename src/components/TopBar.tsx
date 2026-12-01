@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { BellIcon, CartIcon, UserIcon } from "@/components/icons";
+import Logo from "@/components/Logo";
 
 export default function TopBar() {
   const { user, loading } = useAuth();
@@ -25,8 +26,8 @@ export default function TopBar() {
           className="flex items-center gap-2 text-brand-900 active:opacity-70 transition-opacity"
           aria-label={user ? "الملف الشخصي" : "تسجيل الدخول"}
         >
-          <span className="text-xl">☕</span>
-          <span className="font-extrabold text-lg hidden sm:block">قهوة 2</span>
+          <Logo size={38} />
+          <span className="font-extrabold text-lg">قهوة 2</span>
         </Link>
 
         <div className="flex items-center gap-1">
