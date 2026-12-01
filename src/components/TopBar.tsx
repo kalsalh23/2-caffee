@@ -28,18 +28,18 @@ export default function TopBar() {
 
   if (loading) {
     return (
-      <header className="fixed top-0 inset-x-0 z-40 bg-brand-100/70 backdrop-blur border-b border-brand-200/70">
+      <header className="fixed top-0 inset-x-0 z-40 bg-brand-950 border-b border-brand-800">
         <div className="mx-auto max-w-lg h-16" />
       </header>
     );
   }
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 bg-brand-100/70 backdrop-blur border-b border-brand-200/70 shadow-sm shadow-brand-950/5">
+    <header className="fixed top-0 inset-x-0 z-40 bg-brand-950/95 backdrop-blur border-b border-brand-800 shadow-lg shadow-brand-950/30">
       <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
         <Link
           href={user ? "/profile" : "/login"}
-          className="flex items-center gap-2 text-brand-900 active:opacity-70 transition-opacity"
+          className="flex items-center gap-2 text-brand-50 active:opacity-70 transition-opacity"
           aria-label={user ? "الملف الشخصي" : "تسجيل الدخول"}
         >
           <Logo size={38} />
@@ -50,7 +50,7 @@ export default function TopBar() {
           <div className="flex items-center gap-1">
             <Link
               href="/notifications"
-              className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
+              className="relative p-2 rounded-xl text-brand-100 hover:bg-brand-800 transition-colors press"
               aria-label="الإشعارات"
             >
               <BellIcon className="w-5 h-5" />
@@ -63,12 +63,12 @@ export default function TopBar() {
 
             <Link
               href="/cart"
-              className="relative p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
+              className="relative p-2 rounded-xl text-brand-100 hover:bg-brand-800 transition-colors press"
               aria-label="السلة"
             >
               <CartIcon className="w-5 h-5" />
               {count > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-brand-50 text-brand-900 text-[10px] font-black rounded-full flex items-center justify-center">
                   {count}
                 </span>
               )}
@@ -76,7 +76,7 @@ export default function TopBar() {
 
             <Link
               href="/profile"
-              className="p-2 rounded-xl text-brand-700 hover:bg-brand-200/50 transition-colors press"
+              className="p-2 rounded-xl text-brand-100 hover:bg-brand-800 transition-colors press"
               aria-label="الملف الشخصي"
             >
               <UserIcon className="w-5 h-5" />
@@ -86,13 +86,13 @@ export default function TopBar() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="text-sm font-bold text-brand-800 px-3 py-2 rounded-xl hover:bg-brand-200/50 transition-colors press"
+              className="text-sm font-bold text-brand-100 px-3 py-2 rounded-xl hover:bg-brand-800 transition-colors press"
             >
               دخول
             </Link>
             <Link
               href="/signup"
-              className="text-sm font-extrabold text-brand-50 bg-brand-900 rounded-xl px-4 py-2 shadow-md shadow-brand-950/20 hover:bg-brand-800 transition-colors press"
+              className="text-sm font-extrabold text-brand-950 bg-brand-50 rounded-xl px-4 py-2 shadow-md shadow-brand-950/40 hover:bg-white transition-colors press"
             >
               إنشاء حساب
             </Link>
