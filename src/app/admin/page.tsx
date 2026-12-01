@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
+import ImageUpload from "@/components/ImageUpload";
 import type { OrderRecord, OrderItemRecord, Product, Category } from "@/lib/types";
 
 const SESSION_KEY = "twoqahwa_admin_session";
@@ -303,7 +304,10 @@ function Products({ notify }: { notify: (m: string) => void }) {
           <select className={inputCls} value={form.category_id ?? ""} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
           </select>
-          <input className={inputCls + " sm:col-span-2"} placeholder="رابط الصورة" dir="ltr" value={form.image_url ?? ""} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة المنتج</label>
+            <ImageUpload value={form.image_url ?? ""} onChange={(u) => setForm({ ...form, image_url: u })} />
+          </div>
           <label className="flex items-center gap-2 text-sm font-bold text-brand-800">
             <input type="checkbox" checked={form.is_available ?? true} onChange={(e) => setForm({ ...form, is_available: e.target.checked })} />
             متاح
@@ -529,7 +533,10 @@ function Ads({ notify }: { notify: (m: string) => void }) {
     <Card title="الإعلانات">
       <div className="space-y-2 mb-3">
         <input className={inputCls} placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <input className={inputCls} placeholder="رابط الصورة" dir="ltr" value={image} onChange={(e) => setImage(e.target.value)} />
+        <div>
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الإعلان</label>
+          <ImageUpload value={image} onChange={setImage} />
+        </div>
         <input className={inputCls} placeholder="الرابط (اختياري)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
         <button className={btnPrimary} onClick={add}>إضافة إعلان</button>
       </div>
@@ -577,7 +584,10 @@ function Hero({ notify }: { notify: (m: string) => void }) {
         <input className={inputCls} placeholder="العنوان" value={value.title ?? ""} onChange={(e) => setValue({ ...value, title: e.target.value })} />
         <input className={inputCls} placeholder="العنوان الفرعي" value={value.subtitle ?? ""} onChange={(e) => setValue({ ...value, subtitle: e.target.value })} />
         <input className={inputCls} placeholder="نص الزر" value={value.cta ?? ""} onChange={(e) => setValue({ ...value, cta: e.target.value })} />
-        <input className={inputCls} placeholder="رابط صورة الخلفية (اختياري)" dir="ltr" value={value.image ?? ""} onChange={(e) => setValue({ ...value, image: e.target.value })} />
+        <div>
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الخلفية (اختياري)</label>
+          <ImageUpload value={value.image} onChange={(u) => setValue({ ...value, image: u })} />
+        </div>
         <button className={btnPrimary} onClick={submit}>حفظ</button>
       </div>
     </Card>
