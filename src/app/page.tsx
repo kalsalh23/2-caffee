@@ -86,10 +86,10 @@ export default function HomePage() {
           <img
             src={storageImage("cold-brew.jpg")}
             alt=""
-            className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5"
+            className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
           />
         )}
-        <div className="relative">
+        <div className="relative animate-fade-up">
           <p className="text-brand-200 text-xs font-bold">قهوة مختصة في حماة</p>
           <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line">{hero.title}</h1>
           <p className="text-sm text-brand-100/80 mt-2 font-bold">{hero.subtitle}</p>

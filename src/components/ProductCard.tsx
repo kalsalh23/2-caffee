@@ -9,10 +9,10 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group block bg-white rounded-2xl p-2.5 shadow-sm shadow-brand-950/5 border border-brand-100/70 hover:shadow-md hover:shadow-brand-950/10 transition-shadow"
+      className="group block bg-white rounded-2xl p-2.5 shadow-sm shadow-brand-950/5 border border-brand-100/70 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-950/10 active:scale-[.97] transition-all duration-300 animate-fade-up"
     >
       <div className="relative aspect-[4/3] rounded-xl bg-gradient-to-br from-brand-100 via-brand-50 to-brand-200 flex items-center justify-center overflow-hidden">
-        <span className="text-5xl drop-shadow-sm">{product.emoji}</span>
+        <span className="text-5xl drop-shadow-sm transition-transform duration-300 group-hover:scale-110">{product.emoji}</span>
         {product.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
