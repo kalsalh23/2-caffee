@@ -54,31 +54,6 @@ export default function PointsPage() {
         </div>
         <p className="text-4xl font-extrabold text-brand-900 leading-none">{user.points.toLocaleString()}</p>
         <p className="mt-1 text-xs font-bold text-brand-800/70">نقطة ولاء</p>
-        <p className="mt-3 text-xs text-brand-800/60 font-semibold">
-          كل 1000 ل.س = 10 نقاط، استبدلها بخصومات على طلبك القادم
-        </p>
-      </section>
-
-      <section className="mt-6 space-y-3">
-        <h2 className="font-black text-lg">كيف تكسب النقاط</h2>
-        <div className="bg-white border border-brand-100 rounded-3xl p-4 space-y-3 text-sm">
-          <div className="flex items-center justify-between text-brand-900/80 font-semibold">
-            <span>كل طلبية</span>
-            <span className="font-black text-brand-700">+10 نقاط</span>
-          </div>
-          <div className="flex items-center justify-between text-brand-900/80 font-semibold">
-            <span>كل 1000 ل.س تنفقها</span>
-            <span className="font-black text-brand-700">+10 نقاط</span>
-          </div>
-          <div className="flex items-center justify-between text-brand-900/80 font-semibold">
-            <span>تقييم طلب</span>
-            <span className="font-black text-brand-700">+5 نقاط</span>
-          </div>
-          <div className="flex items-center justify-between text-brand-900/80 font-semibold">
-            <span>إحالة صديق</span>
-            <span className="font-black text-brand-700">+50 نقطة</span>
-          </div>
-        </div>
       </section>
 
       <section className="mt-6 space-y-3">

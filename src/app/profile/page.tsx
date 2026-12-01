@@ -115,14 +115,18 @@ export default function ProfilePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-brand-100">
-          <Link href="/orders" className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100">
-            <BagIcon className="w-5 h-5 text-brand-700" />
-            <span className="text-xs font-bold text-brand-800/70">طلباتي</span>
+        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-brand-100">
+          <Link href="/orders" className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-brand-100 shadow-sm shadow-brand-950/5 active:scale-[.98] transition-transform">
+            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+              <BagIcon className="w-4 h-4 text-brand-700" />
+            </span>
+            <span className="text-xs font-bold text-brand-900">طلباتي</span>
           </Link>
-          <Link href="/points" className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-brand-50 border border-brand-100 transition-colors hover:bg-brand-100">
-            <GiftIcon className="w-5 h-5 text-brand-700" />
-            <span className="text-xs font-bold text-brand-800/70">المكافأة</span>
+          <Link href="/points" className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-brand-100 shadow-sm shadow-brand-950/5 active:scale-[.98] transition-transform">
+            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+              <GiftIcon className="w-4 h-4 text-brand-700" />
+            </span>
+            <span className="text-xs font-bold text-brand-900">المكافأة</span>
           </Link>
         </div>
 
@@ -137,42 +141,48 @@ export default function ProfilePage() {
 
       <Link
         href="/favorites"
-        className="mt-4 flex items-center justify-between bg-white border border-brand-100 rounded-3xl p-4 active:scale-[.99] transition-transform"
+        className="mt-3 flex items-center justify-between bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 active:scale-[.99] transition-transform"
       >
         <span className="flex items-center gap-3">
-          <HeartIcon className="w-5 h-5 text-brand-700" />
+          <span className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+            <HeartIcon className="w-4 h-4 text-red-500" />
+          </span>
           <span className="font-bold text-sm text-brand-900">المفضلة</span>
         </span>
         <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
       </Link>
 
-      <section className="mt-4 bg-white border border-brand-100 rounded-3xl overflow-hidden">
+      <section className="mt-3 bg-white border border-brand-100 rounded-2xl shadow-sm shadow-brand-950/5 overflow-hidden">
         <button
           onClick={toggleNotif}
-          className="w-full flex items-center justify-between p-4 active:bg-brand-50 transition-colors"
+          className="w-full flex items-center justify-between p-3.5 active:bg-brand-50 transition-colors"
           role="switch"
           aria-checked={notifOn}
         >
           <span className="flex items-center gap-3">
-            <BellIcon className="w-5 h-5 text-brand-700" />
+            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+              <BellIcon className="w-4 h-4 text-brand-700" />
+            </span>
             <span className="font-bold text-sm text-brand-900">الإشعارات</span>
           </span>
-          <span className={`relative w-12 h-7 rounded-full transition-colors ${notifOn ? "bg-brand-700" : "bg-brand-200"}`}>
-            <span className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ${notifOn ? "right-1" : "right-6"}`} />
+          <span className={`relative w-11 h-6 rounded-full transition-colors ${notifOn ? "bg-brand-700" : "bg-brand-200"}`}>
+            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${notifOn ? "right-0.5" : "right-[22px]"}`} />
           </span>
         </button>
       </section>
 
-      <section className="mt-4 bg-white border border-brand-100 rounded-3xl p-4 space-y-3">
+      <section className="mt-3 bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 space-y-2.5">
         <h2 className="font-black text-sm flex items-center gap-2">
-          <PhoneIcon className="w-4 h-4 text-brand-700" />
+          <span className="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center shrink-0">
+            <PhoneIcon className="w-4 h-4 text-brand-700" />
+          </span>
           الدعم
         </h2>
-        <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-2xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+        <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
           <span className="font-bold text-sm text-brand-900">اتصل بنا</span>
           <span className="font-extrabold text-brand-700" dir="ltr">0986740110</span>
         </a>
-        <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-2xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+        <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
           <span className="flex items-center gap-2 font-bold text-sm text-brand-900">
             <InstagramIcon className="w-4 h-4 text-brand-700" />
             انستغرام
@@ -183,10 +193,12 @@ export default function ProfilePage() {
 
       <Link
         href="/about"
-        className="mt-4 flex items-center justify-between bg-white border border-brand-100 rounded-3xl p-4 active:scale-[.99] transition-transform"
+        className="mt-3 flex items-center justify-between bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 active:scale-[.99] transition-transform"
       >
         <span className="flex items-center gap-3">
-          <InfoIcon className="w-5 h-5 text-brand-700" />
+          <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+            <InfoIcon className="w-4 h-4 text-brand-700" />
+          </span>
           <span className="font-bold text-sm text-brand-900">عن المحل</span>
         </span>
         <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
