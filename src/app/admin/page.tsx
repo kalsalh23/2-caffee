@@ -52,7 +52,7 @@ export default function AdminPage() {
   }, []);
 
   if (!authed) {
-    return <Login onSuccess={() => setAuthed(true)} notify={notify} />;
+    return <Login onSuccess={() => setAuthed(true)} />;
   }
 
   return (
@@ -91,7 +91,7 @@ export default function AdminPage() {
           {tab === "orders" && <Orders notify={notify} />}
           {tab === "products" && <Products notify={notify} />}
           {tab === "rewards" && <Rewards notify={notify} />}
-          {tab === "customers" && <Customers notify={notify} />}
+          {tab === "customers" && <Customers />}
           {tab === "points" && <Points notify={notify} />}
           {tab === "notifications" && <Notifications notify={notify} />}
           {tab === "ads" && <Ads notify={notify} />}
@@ -110,7 +110,7 @@ export default function AdminPage() {
   );
 }
 
-function Login({ onSuccess, notify }: { onSuccess: () => void; notify: (m: string) => void }) {
+function Login({ onSuccess }: { onSuccess: () => void }) {
   const [u, setU] = useState("");
   const [p, setP] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -396,18 +396,18 @@ async function fetchCustomers(): Promise<Cust[]> {
   const { data: orders } = await supabase.from("orders").select("customer_name,phone,total");
   const { data: pts } = await supabase.from("customer_points").select("phone,points");
   const map = new Map<string, Cust>();
-  for (const o of (orders as any[]) ?? []) {
+  for (const o of (orders as Array<{ customer_name: string; phone: string; total: number }>) ?? []) {
     const cur = map.get(o.phone) ?? { phone: o.phone, name: o.customer_name, orders: 0, total: 0, points: 0 };
     cur.orders++; cur.total += Number(o.total); map.set(o.phone, cur);
   }
-  for (const p of (pts as any[]) ?? []) {
+  for (const p of (pts as Array<{ phone: string; points: number }>) ?? []) {
     const cur = map.get(p.phone) ?? { phone: p.phone, name: p.phone, orders: 0, total: 0, points: 0 };
     cur.points = p.points; map.set(p.phone, cur);
   }
   return [...map.values()];
 }
 
-function Customers({ notify }: { notify: (m: string) => void }) {
+function Customers() {
   const [rows, setRows] = useState<Cust[] | null>(null);
   const load = useCallback(async () => setRows(await fetchCustomers()), []);
   useEffect(() => { load(); }, [load]);
@@ -553,13 +553,13 @@ function Ads({ notify }: { notify: (m: string) => void }) {
 
 /* ---------------- Settings (key-value) ---------------- */
 function useSetting(key: string) {
-  const [value, setValue] = useState<any>({});
+  const [value, setValue] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data } = await supabase.from("settings").select("value").eq("key", key).maybeSingle();
-    setValue(data?.value ?? {});
+    setValue((data?.value as Record<string, string>) ?? {});
   }, [key]);
   useEffect(() => { load(); }, [load]);
-  async function save(v: any) {
+  async function save(v: Record<string, string>) {
     const { error } = await supabase.from("settings").upsert({ key, value: v, updated_at: new Date().toISOString() });
     return !error;
   }
