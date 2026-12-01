@@ -21,11 +21,21 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     @apply bg-cream text-ink font-sans antialiased;
   }
   ::selection {
     @apply bg-brand-200;
+  }
+}
+
+@media (max-width: 360px) {
+  html {
+    font-size: 15px;
   }
 }
 

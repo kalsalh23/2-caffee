@@ -170,20 +170,16 @@ export default function ProfilePage() {
         </a>
       </section>
 
-      <section className="mt-4 bg-white border border-brand-100 rounded-3xl p-4 space-y-2">
-        <h2 className="font-black text-sm flex items-center gap-2">
-          <InfoIcon className="w-4 h-4 text-brand-700" />
-          عن المحل
-        </h2>
-        <p className="text-sm leading-relaxed text-brand-900/80 font-medium">
-          قهوة 2 (Twoqahwa) — قهوة مختصة ومشروبات وحلويات في حماة، مقابل القلعة أول مدخل المدينة.
-          نقدّم لكم تجربة قهوة مميزة من أجود المحامص المختصة، مع طلب سريع واستلام من الفرع أو توصيل لباب بيتك.
-        </p>
-        <div className="pt-1 space-y-1 text-xs font-semibold text-brand-800/60">
-          <p>📍 حماة — مقابل القلعة، أول مدخل المدينة | دوار التأمينات</p>
-          <p>🕒 يومياً من 9 صباحاً حتى 11 مساءً</p>
-        </div>
-      </section>
+      <Link
+        href="/about"
+        className="mt-4 flex items-center justify-between bg-white border border-brand-100 rounded-3xl p-4 active:scale-[.99] transition-transform"
+      >
+        <span className="flex items-center gap-3">
+          <InfoIcon className="w-5 h-5 text-brand-700" />
+          <span className="font-bold text-sm text-brand-900">عن المحل</span>
+        </span>
+        <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
+      </Link>
 
       {orders.length > 0 && (
         <section className="mt-6">

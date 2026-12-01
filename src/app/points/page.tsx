@@ -48,13 +48,13 @@ export default function PointsPage() {
         <h1 className="text-lg font-extrabold">نقاطي</h1>
       </div>
 
-      <section className="mt-6 bg-white border border-brand-100 rounded-3xl p-6 text-center">
-        <div className="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center mb-4">
-          <StarIcon className="w-12 h-12 text-brand-50" />
+      <section className="mt-6 bg-white border border-brand-100 rounded-3xl p-5 text-center">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center mb-3">
+          <StarIcon className="w-8 h-8 text-brand-50" />
         </div>
-        <p className="text-5xl font-extrabold text-brand-900">{user.points.toLocaleString()}</p>
-        <p className="mt-1 text-sm font-bold text-brand-800/70">نقطة ولاء</p>
-        <p className="mt-4 text-sm text-brand-800/60 font-semibold">
+        <p className="text-4xl font-extrabold text-brand-900 leading-none">{user.points.toLocaleString()}</p>
+        <p className="mt-1 text-xs font-bold text-brand-800/70">نقطة ولاء</p>
+        <p className="mt-3 text-xs text-brand-800/60 font-semibold">
           كل 1000 ل.س = 10 نقاط، استبدلها بخصومات على طلبك القادم
         </p>
       </section>
