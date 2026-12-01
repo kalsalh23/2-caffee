@@ -9,12 +9,25 @@ export const metadata: Metadata = {
   title: "قهوة 2 | Twoqahwa — قهوة مختصة",
   description:
     "قهوة 2 (Twoqahwa) — قهوة مختصة ومشروبات وحلويات في حماة، مقابل القلعة أول مدخل المدينة. اطلب الآن واستلم من الفرع أو نوصلها لباب بيتك.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "قهوة 2",
+  },
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#1a1815",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
