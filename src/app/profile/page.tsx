@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -22,8 +22,8 @@ export default function ProfilePage() {
   const router = useRouter();
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
-  const [loading, setLoading] = useState(true);
   const [notifOn, setNotifOn] = useState(true);
+  const [supportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -49,8 +49,6 @@ export default function ProfilePage() {
         if (!active) return;
         if (!res.error && res.data) setOrders(res.data as OrderRow[]);
       } catch {
-      } finally {
-        if (active) setLoading(false);
       }
     })();
     return () => { active = false; };
@@ -58,7 +56,7 @@ export default function ProfilePage() {
 
   if (authLoading) {
     return (
-      <main className="mx-auto max-w-lg px-4 pb-40">
+      <main className="mx-auto max-w-lg px-4 pb-28">
         <div className="mt-6 space-y-3" aria-busy="true">
           <div className="h-8 w-32 rounded-lg bg-brand-100 animate-pulse" />
           <div className="h-28 rounded-3xl bg-brand-100 animate-pulse" />
@@ -70,7 +68,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-lg px-4 pb-40">
+      <main className="mx-auto max-w-lg px-4 pb-28">
         <div className="mt-20 text-center">
           <div className="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center">
             <UserIcon className="w-10 h-10 text-brand-600" />
@@ -86,7 +84,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-40">
+    <main className="mx-auto max-w-lg px-4 pb-28">
       <div className="mt-2 flex items-center gap-2">
         <button
           onClick={() => router.back()}
@@ -129,14 +127,6 @@ export default function ProfilePage() {
             <span className="text-xs font-bold text-brand-900">المكافأة</span>
           </Link>
         </div>
-
-        <button
-          onClick={logout}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3 active:scale-[.98] transition-transform"
-        >
-          <LogOutIcon className="w-4 h-4" />
-          تسجيل الخروج
-        </button>
       </section>
 
       <Link
@@ -171,24 +161,35 @@ export default function ProfilePage() {
         </button>
       </section>
 
-      <section className="mt-3 bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 space-y-2.5">
-        <h2 className="font-black text-sm flex items-center gap-2">
-          <span className="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center shrink-0">
-            <PhoneIcon className="w-4 h-4 text-brand-700" />
+      <section className="mt-3 bg-white border border-brand-100 rounded-2xl shadow-sm shadow-brand-950/5 overflow-hidden">
+        <button
+          onClick={() => setSupportOpen((v) => !v)}
+          className="w-full flex items-center justify-between p-3.5 active:bg-brand-50 transition-colors"
+          aria-expanded={supportOpen}
+        >
+          <span className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+              <PhoneIcon className="w-4 h-4 text-brand-700" />
+            </span>
+            <span className="font-bold text-sm text-brand-900">الدعم</span>
           </span>
-          الدعم
-        </h2>
-        <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
-          <span className="font-bold text-sm text-brand-900">اتصل بنا</span>
-          <span className="font-extrabold text-brand-700" dir="ltr">0986740110</span>
-        </a>
-        <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
-          <span className="flex items-center gap-2 font-bold text-sm text-brand-900">
-            <InstagramIcon className="w-4 h-4 text-brand-700" />
-            انستغرام
-          </span>
-          <span className="font-extrabold text-brand-700" dir="ltr">@two.qahwa</span>
-        </a>
+          <ArrowLeftIcon className={`w-4 h-4 text-brand-800/40 transition-transform ${supportOpen ? "-rotate-90" : ""}`} />
+        </button>
+        {supportOpen && (
+          <div className="px-3.5 pb-3.5 space-y-2.5 animate-fade-up">
+            <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+              <span className="font-bold text-sm text-brand-900">اتصل بنا</span>
+              <span className="font-extrabold text-brand-700" dir="ltr">0986740110</span>
+            </a>
+            <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+              <span className="flex items-center gap-2 font-bold text-sm text-brand-900">
+                <InstagramIcon className="w-4 h-4 text-brand-700" />
+                انستغرام
+              </span>
+              <span className="font-extrabold text-brand-700" dir="ltr">@two.qahwa</span>
+            </a>
+          </div>
+        )}
       </section>
 
       <Link
@@ -203,6 +204,14 @@ export default function ProfilePage() {
         </span>
         <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
       </Link>
+
+      <button
+        onClick={logout}
+        className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-[.98] transition-transform"
+      >
+        <LogOutIcon className="w-4 h-4" />
+        تسجيل الخروج
+      </button>
 
       {orders.length > 0 && (
         <section className="mt-6">
@@ -234,19 +243,6 @@ export default function ProfilePage() {
               </Link>
             )}
           </div>
-        </section>
-      )}
-
-      {orders.length === 0 && !loading && (
-        <section className="mt-6 text-center">
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-brand-100 flex items-center justify-center">
-            <BagIcon className="w-8 h-8 text-brand-600" />
-          </div>
-          <p className="mt-4 font-bold">لا توجد طلبات سابقة</p>
-          <p className="mt-1 text-sm text-brand-800/70 font-bold">أول طلب لك سيظهر هنا</p>
-          <Link href="/menu" className="mt-4 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-6 py-3 rounded-full active:scale-95 transition-transform">
-            تصفح المنيو
-          </Link>
         </section>
       )}
     </main>
