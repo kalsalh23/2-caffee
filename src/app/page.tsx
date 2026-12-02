@@ -222,7 +222,7 @@ export default function HomePage() {
           <section className="mt-8">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-black">استكشف المنيو</h2>
-              <Link href="/menu" className="text-sm font-bold text-brand-700">
+              <Link href="/menu" className="text-sm font-bold text-brand-700 bg-brand-900/5 backdrop-blur border border-brand-200/70 rounded-full px-3 py-1.5">
                 عرض الكل
               </Link>
             </div>

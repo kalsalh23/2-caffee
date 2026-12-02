@@ -95,6 +95,16 @@ export default function ProductPage() {
     window.setTimeout(() => setAdded(false), 2500);
   }
 
+  function handleOrderNow() {
+    if (authLoading) return;
+    if (!user) {
+      setShowAuthPrompt(true);
+      return;
+    }
+    addItemToCart();
+    router.push("/checkout");
+  }
+
   function showToast(m: string) {
     setToast(m);
     window.setTimeout(() => setToast(null), 2000);
@@ -349,6 +359,13 @@ export default function ProductPage() {
                   {count}
                 </span>
               )}
+            </button>
+            <button
+              onClick={handleOrderNow}
+              className="inline-flex items-center justify-center gap-1.5 bg-green-600 text-white font-extrabold text-sm rounded-xl px-4 py-3.5 shadow-sm shadow-green-950/30 active:scale-[.98] transition-transform press"
+            >
+              <CheckIcon className="w-5 h-5" />
+              اطلب الآن
             </button>
           </div>
         </div>

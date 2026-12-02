@@ -48,7 +48,12 @@ export default function NotificationsPage() {
       .select("*")
       .order("created_at", { ascending: false })
       .then(({ data }) => {
-        if (active) setRows((data as Notif[]) ?? []);
+        if (!active) return;
+        const list = (data as Notif[]) ?? [];
+        setRows(list);
+        if (list[0]?.id) {
+          try { window.localStorage.setItem("twoqahwa_seen_notif", list[0].id); } catch {}
+        }
       });
     return () => {
       active = false;

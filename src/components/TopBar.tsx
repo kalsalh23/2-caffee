@@ -8,23 +8,31 @@ import { supabase } from "@/lib/supabase";
 import { BellIcon, CartIcon, UserIcon } from "@/components/icons";
 import Logo from "@/components/Logo";
 
+const SEEN_KEY = "twoqahwa_seen_notif";
+
 export default function TopBar() {
   const { user, loading } = useAuth();
   const { count } = useCart();
-  const [notifCount, setNotifCount] = useState(0);
+  const [unread, setUnread] = useState(false);
 
   useEffect(() => {
     let active = true;
     supabase
       .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .then(({ count: c }) => {
-        if (active) setNotifCount(c ?? 0);
+      .select("id")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (!active) return;
+        const latest = (data as Array<{ id: string }>)?.[0];
+        let seen: string | null = null;
+        try { seen = window.localStorage.getItem(SEEN_KEY); } catch {}
+        setUnread(!!latest && latest.id !== seen);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   if (loading) {
     return (
@@ -54,9 +62,9 @@ export default function TopBar() {
               aria-label="الإشعارات"
             >
               <BellIcon className="w-5 h-5" />
-              {notifCount > 0 && (
+              {unread && (
                 <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
-                  {notifCount}
+                  1
                 </span>
               )}
             </Link>

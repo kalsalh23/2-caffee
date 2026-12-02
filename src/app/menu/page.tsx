@@ -160,7 +160,7 @@ export default function MenuPage() {
                 {hasMore && (
                   <button
                     onClick={() => toggleExpand(category.slug)}
-                    className="mt-3 w-full rounded-2xl bg-brand-50 border border-brand-100 text-brand-700 font-extrabold text-sm py-3 active:scale-[.99] transition-transform"
+                    className="mt-3 w-full rounded-2xl bg-brand-900/5 backdrop-blur border border-brand-200/70 text-brand-800 font-extrabold text-sm py-3 active:scale-[.99] transition-transform"
                   >
                     {isExpanded ? "عرض أقل" : `عرض المزيد (${items.length - 6})`}
                   </button>
