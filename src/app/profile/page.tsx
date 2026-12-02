@@ -8,13 +8,9 @@ import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
-import {
-  LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon,
-  BellIcon, PhoneIcon, InstagramIcon, InfoIcon, GiftIcon, HeartIcon,
-} from "@/components/icons";
+import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon } from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
-
 const NOTIF_KEY = "twoqahwa_notif_v1";
 
 export default function ProfilePage() {
@@ -22,6 +18,7 @@ export default function ProfilePage() {
   const router = useRouter();
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [showOrders, setShowOrders] = useState(false);
   const [notifOn, setNotifOn] = useState(true);
   const [supportOpen, setSupportOpen] = useState(false);
 
@@ -48,8 +45,7 @@ export default function ProfilePage() {
         const res = await supabase.rpc("get_user_orders", { p_phone: user.phone });
         if (!active) return;
         if (!res.error && res.data) setOrders(res.data as OrderRow[]);
-      } catch {
-      }
+      } catch {}
     })();
     return () => { active = false; };
   }, [user]);
@@ -59,7 +55,6 @@ export default function ProfilePage() {
       <main className="mx-auto max-w-lg px-4 pb-20">
         <div className="mt-6 space-y-3" aria-busy="true">
           <div className="h-8 w-32 rounded-lg bg-brand-100 animate-pulse" />
-          <div className="h-28 rounded-3xl bg-brand-100 animate-pulse" />
           <div className="h-28 rounded-3xl bg-brand-100 animate-pulse" />
         </div>
       </main>
@@ -74,7 +69,7 @@ export default function ProfilePage() {
             <UserIcon className="w-10 h-10 text-brand-600" />
           </div>
           <h2 className="mt-5 text-lg font-black">يجب تسجيل الدخول أولاً</h2>
-          <p className="mt-1 text-sm text-brand-800/70 font-bold">لتتمكن من عرض ملفك الشخصي وطلباتك</p>
+          <p className="mt-1 text-sm text-brand-800/70 font-bold">لتتمكن من عرض ملفك الشخصي</p>
           <Link href="/login" className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform">
             تسجيل الدخول
           </Link>
@@ -83,168 +78,112 @@ export default function ProfilePage() {
     );
   }
 
+  const shortcuts = [
+    { href: "/orders", label: "طلباتي", Icon: BagIcon, color: "bg-brand-100 text-brand-700" },
+    { href: "/favorites", label: "المفضلة", Icon: HeartIcon, color: "bg-red-50 text-red-500" },
+    { href: "/points", label: "النقاط", Icon: StarIcon, color: "bg-amber-50 text-amber-600" },
+    { href: "/notifications", label: "الإشعارات", Icon: BellIcon, color: "bg-brand-100 text-brand-700" },
+    { href: "/about", label: "عن المحل", Icon: InfoIcon, color: "bg-brand-100 text-brand-700" },
+  ];
+
   return (
     <main className="mx-auto max-w-lg px-4 pb-20">
       <div className="mt-2 flex items-center gap-2">
-        <button
-          onClick={() => router.back()}
-          className="w-10 h-10 rounded-2xl bg-white shadow-sm shadow-brand-950/5 border border-brand-100 flex items-center justify-center text-brand-800 active:scale-95 transition-transform"
-        >
+        <button onClick={() => router.back()} className="w-10 h-10 rounded-2xl bg-white shadow-sm border border-brand-100 flex items-center justify-center text-brand-800 active:scale-95 transition-transform" aria-label="رجوع">
           <ArrowLeftIcon className="w-5 h-5" />
         </button>
         <h1 className="text-lg font-extrabold">الملف الشخصي</h1>
       </div>
 
-      <section className="mt-4 bg-white border border-brand-100 rounded-3xl p-5 space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-2xl font-extrabold text-brand-50">
+      <section className="mt-3 rounded-3xl bg-gradient-to-bl from-[#3b2a20] via-[#4a3527] to-[#5a4030] text-brand-50 p-5 shadow-lg shadow-brand-950/20 relative overflow-hidden">
+        <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/5" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl font-extrabold ring-1 ring-white/20">
             {user.name.charAt(0)}
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="font-extrabold text-lg truncate">{user.name}</h2>
-            <p className="text-sm font-semibold text-brand-800/60 mt-0.5" dir="ltr">{user.phone}</p>
+            <p className="text-sm font-semibold text-brand-200/80 mt-0.5" dir="ltr">{user.phone}</p>
           </div>
-          <Link
-            href="/points"
-            className="flex items-center gap-1.5 bg-brand-50 border border-brand-100 rounded-2xl px-4 py-2 text-sm font-bold text-brand-700 shrink-0"
-          >
+          <Link href="/points" className="flex items-center gap-1.5 bg-white/15 backdrop-blur rounded-2xl px-3.5 py-2 text-sm font-bold shrink-0">
             <StarIcon className="w-4 h-4" />
-            <span>{user.points.toLocaleString()} نقطة</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-brand-100">
-          <Link href="/orders" className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-brand-100 shadow-sm shadow-brand-950/5 active:scale-[.98] transition-transform">
-            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
-              <BagIcon className="w-4 h-4 text-brand-700" />
-            </span>
-            <span className="text-xs font-bold text-brand-900">طلباتي</span>
-          </Link>
-          <Link href="/points" className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-brand-100 shadow-sm shadow-brand-950/5 active:scale-[.98] transition-transform">
-            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
-              <GiftIcon className="w-4 h-4 text-brand-700" />
-            </span>
-            <span className="text-xs font-bold text-brand-900">المكافأة</span>
+            {user.points.toLocaleString()}
           </Link>
         </div>
       </section>
 
-      <Link
-        href="/favorites"
-        className="mt-3 flex items-center justify-between bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 active:scale-[.99] transition-transform"
-      >
-        <span className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
-            <HeartIcon className="w-4 h-4 text-red-500" />
-          </span>
-          <span className="font-bold text-sm text-brand-900">المفضلة</span>
-        </span>
-        <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
-      </Link>
-
-      <section className="mt-3 bg-white border border-brand-100 rounded-2xl shadow-sm shadow-brand-950/5 overflow-hidden">
-        <button
-          onClick={toggleNotif}
-          className="w-full flex items-center justify-between p-3.5 active:bg-brand-50 transition-colors"
-          role="switch"
-          aria-checked={notifOn}
-        >
-          <span className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
-              <BellIcon className="w-4 h-4 text-brand-700" />
+      <section className="mt-3 bg-white border border-brand-100 rounded-3xl p-3 shadow-sm shadow-brand-950/5">
+        <div className="grid grid-cols-3 gap-2">
+          {shortcuts.map((s) => (
+            <Link key={s.href} href={s.href} className="flex flex-col items-center gap-2 p-3 rounded-2xl active:scale-95 transition-transform">
+              <span className={`w-11 h-11 rounded-2xl flex items-center justify-center ${s.color}`}>
+                <s.Icon className="w-5 h-5" />
+              </span>
+              <span className="text-[11px] font-bold text-brand-900">{s.label}</span>
+            </Link>
+          ))}
+          <button onClick={() => setSupportOpen((v) => !v)} className="flex flex-col items-center gap-2 p-3 rounded-2xl active:scale-95 transition-transform">
+            <span className="w-11 h-11 rounded-2xl flex items-center justify-center bg-brand-100 text-brand-700">
+              <PhoneIcon className="w-5 h-5" />
             </span>
-            <span className="font-bold text-sm text-brand-900">الإشعارات</span>
-          </span>
-          <span className={`relative w-11 h-6 rounded-full transition-colors ${notifOn ? "bg-brand-700" : "bg-brand-200"}`}>
-            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${notifOn ? "right-0.5" : "right-[22px]"}`} />
-          </span>
-        </button>
-      </section>
+            <span className="text-[11px] font-bold text-brand-900">الدعم</span>
+          </button>
+        </div>
 
-      <section className="mt-3 bg-white border border-brand-100 rounded-2xl shadow-sm shadow-brand-950/5 overflow-hidden">
-        <button
-          onClick={() => setSupportOpen((v) => !v)}
-          className="w-full flex items-center justify-between p-3.5 active:bg-brand-50 transition-colors"
-          aria-expanded={supportOpen}
-        >
-          <span className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
-              <PhoneIcon className="w-4 h-4 text-brand-700" />
-            </span>
-            <span className="font-bold text-sm text-brand-900">الدعم</span>
-          </span>
-          <ArrowLeftIcon className={`w-4 h-4 text-brand-800/40 transition-transform ${supportOpen ? "-rotate-90" : ""}`} />
-        </button>
         {supportOpen && (
-          <div className="px-3.5 pb-3.5 space-y-2.5 animate-fade-up">
-            <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
+          <div className="mt-2 pt-2 border-t border-brand-100 space-y-2 animate-fade-up">
+            <a href="tel:0986740110" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100">
               <span className="font-bold text-sm text-brand-900">اتصل بنا</span>
               <span className="font-extrabold text-brand-700" dir="ltr">0986740110</span>
             </a>
-            <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100 active:scale-[.99] transition-transform">
-              <span className="flex items-center gap-2 font-bold text-sm text-brand-900">
-                <InstagramIcon className="w-4 h-4 text-brand-700" />
-                انستغرام
-              </span>
+            <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100">
+              <span className="font-bold text-sm text-brand-900">انستغرام</span>
               <span className="font-extrabold text-brand-700" dir="ltr">@two.qahwa</span>
             </a>
           </div>
         )}
       </section>
 
-      <Link
-        href="/about"
-        className="mt-3 flex items-center justify-between bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 active:scale-[.99] transition-transform"
+      <button
+        onClick={() => setShowOrders((v) => !v)}
+        className="mt-3 w-full flex items-center justify-between bg-white border border-brand-100 rounded-2xl p-3.5 shadow-sm shadow-brand-950/5 active:scale-[.99] transition-transform"
       >
         <span className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
-            <InfoIcon className="w-4 h-4 text-brand-700" />
+          <span className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center">
+            <HistoryIcon className="w-4 h-4 text-brand-700" />
           </span>
-          <span className="font-bold text-sm text-brand-900">عن المحل</span>
+          <span className="font-bold text-sm text-brand-900">طلبات سابقة</span>
         </span>
-        <ArrowLeftIcon className="w-4 h-4 text-brand-800/40" />
-      </Link>
+        <ArrowLeftIcon className={`w-4 h-4 text-brand-800/40 transition-transform ${showOrders ? "-rotate-90" : ""}`} />
+      </button>
 
-      <button
-        onClick={logout}
-        className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-[.98] transition-transform"
-      >
+      {showOrders && (
+        <div className="mt-3 space-y-2.5 animate-fade-up">
+          {orders.length === 0 && <p className="text-center text-sm text-brand-800/60 font-bold py-4">لا توجد طلبات سابقة</p>}
+          {orders.slice(0, 5).map(({ order, items }) => (
+            <Link key={order.id} href={`/orders/${order.id}`} className="block bg-[#3b2a20] text-brand-50 border border-[#5a4436] rounded-2xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-brand-300" dir="ltr">#{order.id.slice(0, 8).toUpperCase()}</span>
+                <StatusChip status={order.status} />
+              </div>
+              <p className="mt-2 font-extrabold text-sm truncate">
+                {items.length > 0 ? `${items[0].product_name}${items.length > 1 ? ` + ${items.length - 1} أصناف` : ""}` : "طلب"}
+              </p>
+              <div className="mt-1.5 flex items-center justify-between">
+                <span className="text-xs font-semibold text-brand-200/80">
+                  {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))}
+                </span>
+                <span className="font-black text-brand-100 text-sm">{formatPrice(Number(order.total))}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <button onClick={logout} className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-[.98] transition-transform">
         <LogOutIcon className="w-4 h-4" />
         تسجيل الخروج
       </button>
-
-      {orders.length > 0 && (
-        <section className="mt-6">
-          <h2 className="font-black text-lg mb-3 flex items-center gap-2">
-            <HistoryIcon className="w-5 h-5 text-brand-700" />
-            طلبات سابقة
-          </h2>
-          <div className="space-y-3">
-            {orders.slice(0, 5).map(({ order, items }) => (
-              <Link key={order.id} href={`/orders/${order.id}`} className="block bg-brand-900 text-brand-50 border border-brand-800 rounded-3xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-brand-300" dir="ltr">#{order.id.slice(0, 8).toUpperCase()}</span>
-                  <StatusChip status={order.status} />
-                </div>
-                <p className="mt-2 font-extrabold text-sm truncate">
-                  {items.length > 0 ? `${items[0].product_name}${items.length > 1 ? ` + ${items.length - 1} أصناف` : ""}` : "طلب"}
-                </p>
-                <div className="mt-1.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-brand-200/80">
-                    {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))}
-                  </span>
-                  <span className="font-black text-brand-100 text-sm">{formatPrice(Number(order.total))}</span>
-                </div>
-              </Link>
-            ))}
-            {orders.length > 5 && (
-              <Link href="/orders" className="block text-center bg-brand-50 border border-brand-100 rounded-3xl p-4 font-bold text-brand-700">
-                عرض جميع الطلبات ({orders.length})
-              </Link>
-            )}
-          </div>
-        </section>
-      )}
     </main>
   );
 }

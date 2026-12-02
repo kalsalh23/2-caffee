@@ -12,7 +12,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -20,6 +20,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "rewards", label: "المكافأة" },
   { key: "customers", label: "العملاء" },
   { key: "points", label: "النقاط" },
+  { key: "stats", label: "الإحصائيات" },
+  { key: "sales", label: "المبيعات" },
   { key: "notifications", label: "الإشعارات" },
   { key: "ads", label: "الإعلانات" },
   { key: "hero", label: "الهيرو" },
@@ -94,6 +96,8 @@ export default function AdminPage() {
           {tab === "rewards" && <Rewards notify={notify} />}
           {tab === "customers" && <Customers notify={notify} />}
           {tab === "points" && <Points notify={notify} />}
+          {tab === "stats" && <Statistics notify={notify} />}
+          {tab === "sales" && <Sales />}
           {tab === "notifications" && <Notifications notify={notify} />}
           {tab === "ads" && <Ads notify={notify} />}
           {tab === "hero" && <Hero notify={notify} />}
@@ -353,6 +357,7 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [productId, setProductId] = useState("");
   const [points, setPoints] = useState(0);
+  const [price, setPrice] = useState(0);
   const load = useCallback(async () => {
     const { data } = await supabase.from("rewards").select("*").order("sort_order");
     setRows((data as Reward[]) ?? []);
@@ -363,8 +368,8 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
   async function add() {
     const prod = products.find((p) => p.id === productId);
     if (!prod) return notify("اختر منتجاً");
-    await supabase.from("rewards").insert({ title: prod.name_ar, points, active: true, sort_order: rows.length });
-    setProductId(""); setPoints(0); notify("تمت الإضافة"); load();
+    await supabase.from("rewards").insert({ title: prod.name_ar, points, price, active: true, sort_order: rows.length });
+    setProductId(""); setPoints(0); setPrice(0); notify("تمت الإضافة"); load();
   }
   async function toggle(r: Reward) {
     await supabase.from("rewards").update({ active: !r.active }).eq("id", r.id);
@@ -382,7 +387,8 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
           <option value="">اختر منتجاً</option>
           {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
         </select>
-        <input className={inputCls + " w-28"} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
+        <input className={inputCls + " w-24"} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
+        <input className={inputCls + " w-28"} type="number" placeholder="السعر (ل.س)" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
         <button className={btnPrimary} onClick={add}>إضافة</button>
       </div>
       <div className="space-y-2">
@@ -502,6 +508,96 @@ function Points({ notify }: { notify: (m: string) => void }) {
               <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
             </div>
             <span className="font-black text-brand-700">{c.points} نقطة</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Statistics ---------------- */
+function Statistics({ notify }: { notify: (m: string) => void }) {
+  const [row, setRow] = useState<{ orders: number; visits: number; rewards: number } | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("site_stats").select("orders,visits,rewards").eq("day", today).maybeSingle();
+    setRow({ orders: data?.orders ?? 0, visits: data?.visits ?? 0, rewards: data?.rewards ?? 0 });
+  }, [today]);
+  useEffect(() => { load(); }, [load]);
+  async function reset() {
+    if (!confirm("تصفير إحصائيات اليوم؟ (المبيعات لن تتأثر)")) return;
+    await supabase.from("site_stats").upsert({ day: today, orders: 0, visits: 0, rewards: 0, updated_at: new Date().toISOString() });
+    notify("تم التصفير"); load();
+  }
+  const stats = [
+    { label: "الطلبات", value: row?.orders ?? 0, color: "bg-brand-100 text-brand-700" },
+    { label: "الزيارات", value: row?.visits ?? 0, color: "bg-amber-50 text-amber-600" },
+    { label: "المكافآت", value: row?.rewards ?? 0, color: "bg-green-50 text-green-700" },
+  ];
+  return (
+    <Card title="إحصائيات اليوم">
+      <p className="text-[11px] font-bold text-brand-800/50 mb-3">{today}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {stats.map((s) => (
+          <div key={s.label} className={`rounded-2xl p-4 text-center ${s.color}`}>
+            <p className="text-2xl font-black leading-none">{s.value}</p>
+            <p className="mt-1 text-[11px] font-bold">{s.label}</p>
+          </div>
+        ))}
+      </div>
+      <button className={btnDanger + " mt-3"} onClick={reset}>تصفير يومي</button>
+    </Card>
+  );
+}
+
+/* ---------------- Sales ---------------- */
+type Sale = { id: string; amount: number; type: string; ref: string | null; created_at: string };
+function Sales() {
+  const [rows, setRows] = useState<Sale[]>([]);
+  const [period, setPeriod] = useState<"day" | "week" | "month">("day");
+  const [type, setType] = useState<"all" | "order" | "reward">("all");
+  const load = useCallback(async () => {
+    let q = supabase.from("sales").select("*").order("created_at", { ascending: false });
+    if (type !== "all") q = q.eq("type", type);
+    const { data } = await q;
+    const now = new Date();
+    const from = new Date(now);
+    if (period === "day") from.setHours(0, 0, 0, 0);
+    else if (period === "week") from.setDate(now.getDate() - 7);
+    else from.setMonth(now.getMonth() - 1);
+    setRows(((data as Sale[]) ?? []).filter((r) => new Date(r.created_at) >= from));
+  }, [period, type]);
+  useEffect(() => { load(); }, [load]);
+  const total = rows.reduce((s, r) => s + Number(r.amount), 0);
+  return (
+    <Card title="المبيعات">
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <select className={inputCls + " w-28"} value={period} onChange={(e) => setPeriod(e.target.value as "day" | "week" | "month")}>
+          <option value="day">يوم</option>
+          <option value="week">أسبوع</option>
+          <option value="month">شهر</option>
+        </select>
+        <select className={inputCls + " w-32"} value={type} onChange={(e) => setType(e.target.value as "all" | "order" | "reward")}>
+          <option value="all">الكل</option>
+          <option value="order">الطلبات</option>
+          <option value="reward">المكافآت فقط</option>
+        </select>
+      </div>
+      <div className="rounded-2xl bg-[#3b2a20] text-brand-50 p-4 mb-3 flex items-center justify-between">
+        <span className="font-bold text-sm">الإجمالي</span>
+        <span className="font-black text-xl">{formatPrice(total)}</span>
+      </div>
+      <div className="space-y-1.5 max-h-72 overflow-y-auto">
+        {rows.length === 0 && <p className="text-sm text-brand-800/60 font-bold text-center py-3">لا توجد مبيعات</p>}
+        {rows.map((r) => (
+          <div key={r.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-2.5">
+            <div>
+              <p className="text-xs font-bold text-brand-900">{r.type === "reward" ? "مكافأة" : "طلب"}</p>
+              <p className="text-[10px] text-brand-800/50 font-semibold">
+                {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(r.created_at))}
+              </p>
+            </div>
+            <span className="font-black text-brand-700 text-sm">{formatPrice(Number(r.amount))}</span>
           </div>
         ))}
       </div>

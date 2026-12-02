@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/menu-config";
-import { PlusIcon, StarIcon } from "./icons";
+import { PlusIcon } from "./icons";
 
 export default function ProductCard({ product }: { product: Product }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group block bg-white rounded-2xl p-2.5 shadow-sm shadow-brand-950/5 border border-brand-100/70 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-950/10 active:scale-[.97] transition-all duration-300 animate-fade-up"
+      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-brand-200/70 shadow-sm shadow-brand-950/5 hover:shadow-lg hover:shadow-brand-950/10 active:scale-[.98] transition-all duration-300 animate-fade-up"
     >
-      <div className="relative aspect-[4/3] rounded-xl bg-gradient-to-br from-brand-100 via-brand-50 to-brand-200 flex items-center justify-center overflow-hidden">
-        <span className="text-5xl drop-shadow-sm transition-transform duration-300 group-hover:scale-110">{product.emoji}</span>
+      <div className="relative aspect-[5/4] w-full bg-brand-100 overflow-hidden">
+        <span className="absolute inset-0 flex items-center justify-center text-5xl">{product.emoji}</span>
         {product.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -29,23 +29,23 @@ export default function ProductCard({ product }: { product: Product }) {
           />
         )}
         {product.is_featured && (
-          <span className="absolute top-1.5 start-1.5 inline-flex items-center gap-1 bg-brand-900/85 text-brand-50 text-[10px] font-bold px-2 py-0.5 rounded-full">
-            <StarIcon className="w-2.5 h-2.5" />
+          <span className="absolute top-2 start-2 bg-[#3b2a20]/90 text-brand-50 text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur">
             الأكثر طلباً
           </span>
         )}
       </div>
-      <h3 className="mt-2 font-extrabold text-sm leading-snug text-ink line-clamp-1">
-        {product.name_ar}
-      </h3>
-      <p className="text-[11px] text-brand-800/60 line-clamp-1 mt-0.5">{product.name_en}</p>
-      <div className="mt-1.5 flex items-center justify-between">
-        <span className="text-brand-700 font-extrabold text-sm">
-          {formatPrice(Number(product.base_price))}
-        </span>
-        <span className="w-7 h-7 rounded-full bg-brand-700 text-brand-50 flex items-center justify-center shadow-sm shadow-brand-700/30 group-hover:bg-brand-600 transition-colors">
-          <PlusIcon className="w-3.5 h-3.5" />
-        </span>
+
+      <div className="flex flex-col flex-1 p-3">
+        <h3 className="font-extrabold text-sm text-brand-900 leading-snug line-clamp-1">{product.name_ar}</h3>
+        <p className="text-[11px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
+        <div className="mt-auto pt-2 flex items-end justify-between">
+          <div className="leading-none">
+            <span className="font-black text-brand-800 text-base">{formatPrice(Number(product.base_price))}</span>
+          </div>
+          <span className="w-8 h-8 rounded-full border border-brand-300 text-brand-800 flex items-center justify-center group-hover:bg-[#3b2a20] group-hover:text-brand-50 group-hover:border-[#3b2a20] transition-colors">
+            <PlusIcon className="w-4 h-4" />
+          </span>
+        </div>
       </div>
     </Link>
   );

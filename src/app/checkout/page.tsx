@@ -172,6 +172,11 @@ export default function CheckoutPage() {
 
       if (itemsError) throw itemsError;
 
+      await supabase.from("sales").insert({ amount: total, type: "order", ref: orderId });
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: st } = await supabase.from("site_stats").select("orders").eq("day", today).maybeSingle();
+      await supabase.from("site_stats").upsert({ day: today, orders: (st?.orders ?? 0) + 1, updated_at: new Date().toISOString() });
+
       saveOrderRef(orderId);
       dispatch({ type: "CLEAR" });
       router.replace(`/orders/${orderId}`);

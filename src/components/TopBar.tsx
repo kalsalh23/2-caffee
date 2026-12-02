@@ -36,15 +36,15 @@ export default function TopBar() {
 
   if (loading) {
     return (
-      <header className="fixed top-0 inset-x-0 z-40 bg-brand-950 border-b border-brand-800">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#3b2a20] border-b border-[#5a4436]">
         <div className="mx-auto max-w-lg h-16" />
       </header>
     );
   }
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 bg-brand-950/95 backdrop-blur border-b border-brand-800 shadow-lg shadow-brand-950/30">
-      <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#3b2a20]/95 backdrop-blur border-b border-[#5a4436] shadow-lg shadow-brand-950/30">
+        <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
         <Link
           href={user ? "/profile" : "/login"}
           className="flex items-center gap-2 text-brand-50 active:opacity-70 transition-opacity"
