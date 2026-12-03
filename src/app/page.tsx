@@ -122,8 +122,6 @@ export default function HomePage() {
     };
   }, []);
 
-  const slides = [{ ...hero, link: "/menu" }, ...ads];
-
   useEffect(() => {
     if (slides.length <= 1) return;
     const t = window.setInterval(() => setSlide((s) => (s + 1) % slides.length), 10000);
