@@ -13,7 +13,7 @@ export default function ProductCard({ product }: { product: Product }) {
       href={`/product/${product.id}`}
       className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-brand-200/70 shadow-sm shadow-brand-950/5 hover:shadow-lg hover:shadow-brand-950/10 active:scale-[.98] transition-all duration-300 animate-fade-up"
     >
-      <div className="relative aspect-[5/4] w-full bg-brand-100 overflow-hidden">
+      <div className="relative aspect-[4/3] w-full bg-brand-100 overflow-hidden">
         <span className="absolute inset-0 flex items-center justify-center text-5xl">{product.emoji}</span>
         {product.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -35,15 +35,15 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="flex flex-col flex-1 p-3">
-        <h3 className="font-extrabold text-sm text-brand-900 leading-snug line-clamp-1">{product.name_ar}</h3>
-        <p className="text-[11px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
-        <div className="mt-auto pt-2 flex items-end justify-between">
+      <div className="flex flex-col flex-1 p-2.5">
+        <h3 className="font-extrabold text-[13px] text-brand-900 leading-snug line-clamp-1">{product.name_ar}</h3>
+        <p className="text-[10px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
+        <div className="mt-auto pt-1.5 flex items-end justify-between">
           <div className="leading-none">
-            <span className="font-black text-brand-800 text-base">{formatPrice(Number(product.base_price))}</span>
+            <span className="font-black text-brand-800 text-sm">{formatPrice(Number(product.base_price))}</span>
           </div>
-          <span className="w-8 h-8 rounded-full border border-brand-300 text-brand-800 flex items-center justify-center group-hover:bg-[#3b2a20] group-hover:text-brand-50 group-hover:border-[#3b2a20] transition-colors">
-            <PlusIcon className="w-4 h-4" />
+          <span className="w-7 h-7 rounded-full border border-brand-300 text-brand-800 flex items-center justify-center group-hover:bg-[#3b2a20] group-hover:text-brand-50 group-hover:border-[#3b2a20] transition-colors">
+            <PlusIcon className="w-3.5 h-3.5" />
           </span>
         </div>
       </div>

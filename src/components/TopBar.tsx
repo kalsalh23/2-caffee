@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -36,14 +36,14 @@ export default function TopBar() {
 
   if (loading) {
     return (
-      <header className="fixed top-0 inset-x-0 z-40 bg-[#3b2a20] border-b border-[#5a4436]">
+      <header className="fixed top-0 inset-x-0 z-40 bg-brand-900 border-b border-brand-800">
         <div className="mx-auto max-w-lg h-16" />
       </header>
     );
   }
 
   return (
-      <header className="fixed top-0 inset-x-0 z-40 bg-[#3b2a20]/95 backdrop-blur border-b border-[#5a4436] shadow-lg shadow-brand-950/30">
+      <header className="fixed top-0 inset-x-0 z-40 bg-brand-900/95 backdrop-blur border-b border-brand-800 shadow-lg shadow-brand-950/30">
         <div className="mx-auto max-w-lg h-16 flex items-center justify-between px-4">
         <Link
           href={user ? "/profile" : "/login"}

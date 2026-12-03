@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { formatPrice } from "@/lib/menu-config";
+import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import ImageUpload from "@/components/ImageUpload";
 import type { OrderRecord, OrderItemRecord, Product, Category } from "@/lib/types";
 
@@ -210,36 +210,36 @@ function Orders({ notify }: { notify: (m: string) => void }) {
       {orders?.length === 0 && <p className="text-sm text-brand-800/60">لا توجد طلبات</p>}
       <div className="space-y-2.5">
         {orders?.map((o) => (
-          <div key={o.id} className="bg-brand-900 text-brand-50 border border-brand-800 rounded-2xl p-4 shadow-lg shadow-brand-950/20">
+          <div key={o.id} className={`${orderCardClass(o.status)} border rounded-2xl p-4 shadow-lg shadow-brand-950/20`}>
             <div className="flex items-center justify-between gap-3">
               <button onClick={() => toggle(o.id)} className="text-start flex-1 min-w-0">
                 <p className="font-extrabold text-sm" dir="ltr">#{o.id.slice(0, 8).toUpperCase()}</p>
-                <p className="text-xs text-brand-200/80 font-semibold truncate">{o.customer_name} — <span dir="ltr">{o.phone}</span></p>
+                <p className="text-xs opacity-80 font-semibold truncate">{o.customer_name} — <span dir="ltr">{o.phone}</span></p>
               </button>
-              <span className="font-black text-brand-100 text-base whitespace-nowrap">{formatPrice(Number(o.total))}</span>
+              <span className="font-black text-base whitespace-nowrap">{formatPrice(Number(o.total))}</span>
             </div>
             <div className="mt-3 flex items-center gap-2">
-              <span className="text-[11px] font-bold text-brand-300 bg-brand-800/70 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
+              <span className="text-[11px] font-bold bg-black/10 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
                 {o.order_type === "delivery" ? "توصيل" : "استلام"}
               </span>
               <select
                 value={o.status}
                 onChange={(e) => setStatus(o.id, e.target.value)}
-                className="flex-1 min-w-0 rounded-xl border border-brand-700 bg-brand-800 text-brand-50 px-3 py-2 text-xs font-bold focus:outline-none focus:border-brand-500"
+                className="flex-1 min-w-0 rounded-xl border border-black/20 bg-white text-brand-900 px-3 py-2 text-xs font-bold focus:outline-none"
               >
                 {STATUSES.map((s) => <option key={s} value={s} className="text-brand-900">{labels[s]}</option>)}
               </select>
             </div>
             {open === o.id && (
-              <div className="mt-3 border-t border-dashed border-brand-700 pt-2.5 space-y-1.5">
+              <div className="mt-3 border-t border-black/15 pt-2.5 space-y-1.5">
                 {(items[o.id] ?? []).map((it) => (
-                  <div key={it.id} className="flex justify-between text-xs font-semibold text-brand-100/90">
+                  <div key={it.id} className="flex justify-between text-xs font-semibold opacity-90">
                     <span>{it.quantity}× {it.product_name}{it.size ? ` — ${it.size}` : ""}</span>
                     <span>{formatPrice(Number(it.line_total))}</span>
                   </div>
                 ))}
-                {o.address && <p className="text-[11px] text-brand-200/80">📍 {o.address}</p>}
-                {o.notes && <p className="text-[11px] text-brand-200/80">📝 {o.notes}</p>}
+                {o.address && <p className="text-[11px] opacity-80">📍 {o.address}</p>}
+                {o.notes && <p className="text-[11px] opacity-80">📝 {o.notes}</p>}
               </div>
             )}
           </div>
@@ -303,7 +303,7 @@ function Products({ notify }: { notify: (m: string) => void }) {
   return (
     <>
       <Card title={editing ? "تعديل منتج" : "إضافة منتج"}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <input className={inputCls} placeholder="الاسم بالعربية" value={form.name_ar ?? ""} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
           <input className={inputCls} placeholder="الاسم بالإنجليزية" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
           <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
@@ -382,13 +382,13 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
   }
   return (
     <Card title="المكافآت">
-      <div className="flex gap-2 mb-3">
+      <div className="flex flex-col gap-2 mb-3">
         <select className={inputCls} value={productId} onChange={(e) => setProductId(e.target.value)}>
           <option value="">اختر منتجاً</option>
           {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
         </select>
-        <input className={inputCls + " w-24"} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
-        <input className={inputCls + " w-28"} type="number" placeholder="السعر (ل.س)" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+        <input className={inputCls} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
+        <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
         <button className={btnPrimary} onClick={add}>إضافة</button>
       </div>
       <div className="space-y-2">
@@ -495,9 +495,9 @@ function Points({ notify }: { notify: (m: string) => void }) {
   }
   return (
     <Card title="النقاط">
-      <div className="flex gap-2 mb-3 flex-wrap">
-        <input className={inputCls + " w-40"} placeholder="رقم الجوال" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <input className={inputCls + " w-28"} type="number" placeholder="النقاط" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+      <div className="flex flex-col gap-2 mb-3">
+        <input className={inputCls} placeholder="رقم الجوال" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <input className={inputCls} type="number" placeholder="النقاط" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
         <button className={btnPrimary} onClick={apply}>تطبيق</button>
       </div>
       <div className="space-y-2">
@@ -571,13 +571,13 @@ function Sales() {
   const total = rows.reduce((s, r) => s + Number(r.amount), 0);
   return (
     <Card title="المبيعات">
-      <div className="flex gap-2 mb-3 flex-wrap">
-        <select className={inputCls + " w-28"} value={period} onChange={(e) => setPeriod(e.target.value as "day" | "week" | "month")}>
+      <div className="flex flex-col gap-2 mb-3">
+        <select className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value as "day" | "week" | "month")}>
           <option value="day">يوم</option>
           <option value="week">أسبوع</option>
           <option value="month">شهر</option>
         </select>
-        <select className={inputCls + " w-32"} value={type} onChange={(e) => setType(e.target.value as "all" | "order" | "reward")}>
+        <select className={inputCls} value={type} onChange={(e) => setType(e.target.value as "all" | "order" | "reward")}>
           <option value="all">الكل</option>
           <option value="order">الطلبات</option>
           <option value="reward">المكافآت فقط</option>

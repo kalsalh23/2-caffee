@@ -12,29 +12,12 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
   const [sub, setSub] = useState("");
 
   useEffect(() => {
+    setTyped(TITLE);
+    setSub(SUB);
     const timers: number[] = [];
-    timers.push(window.setTimeout(() => setVisible(false), 3200));
-    timers.push(window.setTimeout(onComplete, 3500));
-
-    let i = 0;
-    const typeTitle = window.setInterval(() => {
-      i++;
-      setTyped(TITLE.slice(0, i));
-      if (i >= TITLE.length) {
-        window.clearInterval(typeTitle);
-        let j = 0;
-        const typeSub = window.setInterval(() => {
-          j++;
-          setSub(SUB.slice(0, j));
-          if (j >= SUB.length) window.clearInterval(typeSub);
-        }, 45);
-      }
-    }, 130);
-
-    return () => {
-      timers.forEach((t) => window.clearTimeout(t));
-      window.clearInterval(typeTitle);
-    };
+    timers.push(window.setTimeout(() => setVisible(false), 3000));
+    timers.push(window.setTimeout(onComplete, 3300));
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [onComplete]);
 
   if (!visible) return null;

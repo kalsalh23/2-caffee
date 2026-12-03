@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { formatPrice } from "@/lib/menu-config";
+import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
 import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon } from "@/components/icons";
@@ -161,19 +161,19 @@ export default function ProfilePage() {
         <div className="mt-3 space-y-2.5 animate-fade-up">
           {orders.length === 0 && <p className="text-center text-sm text-brand-800/60 font-bold py-4">لا توجد طلبات سابقة</p>}
           {orders.slice(0, 5).map(({ order, items }) => (
-            <Link key={order.id} href={`/orders/${order.id}`} className="block bg-[#3b2a20] text-brand-50 border border-[#5a4436] rounded-2xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform">
+            <Link key={order.id} href={`/orders/${order.id}`} className={`block ${orderCardClass(order.status)} border rounded-2xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-brand-300" dir="ltr">#{order.id.slice(0, 8).toUpperCase()}</span>
+                <span className="text-xs font-bold opacity-70" dir="ltr">#{order.id.slice(0, 8).toUpperCase()}</span>
                 <StatusChip status={order.status} />
               </div>
               <p className="mt-2 font-extrabold text-sm truncate">
                 {items.length > 0 ? `${items[0].product_name}${items.length > 1 ? ` + ${items.length - 1} أصناف` : ""}` : "طلب"}
               </p>
               <div className="mt-1.5 flex items-center justify-between">
-                <span className="text-xs font-semibold text-brand-200/80">
+                <span className="text-xs font-semibold opacity-80">
                   {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))}
                 </span>
-                <span className="font-black text-brand-100 text-sm">{formatPrice(Number(order.total))}</span>
+                <span className="font-black text-sm">{formatPrice(Number(order.total))}</span>
               </div>
             </Link>
           ))}

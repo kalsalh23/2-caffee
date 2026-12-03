@@ -24,6 +24,12 @@ export function extrasFor(categorySlug?: string | null): Extra[] {
   return EXTRAS_BY_CATEGORY[categorySlug] ?? [];
 }
 
+export function orderCardClass(status: string): string {
+  if (status === "completed") return "bg-green-600 text-white border-green-700";
+  if (status === "cancelled") return "bg-red-600 text-white border-red-700";
+  return "bg-[#e8d5c0] text-brand-900 border-[#d9bfa3]";
+}
+
 export function sizesFor(priceMode: string): SizeOption[] {
   return SIZES[priceMode] ?? [];
 }

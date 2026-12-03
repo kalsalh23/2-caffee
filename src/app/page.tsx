@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
@@ -21,6 +21,43 @@ export default function HomePage() {
   });
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const [slide, setSlide] = useState(0);
+  const [bestSellers, setBestSellers] = useState<Product[]>([]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: oi } = await supabase.from("order_items").select("product_id,quantity");
+      const agg = new Map<string, number>();
+      for (const r of (oi as Array<{ product_id: string; quantity: number }>) ?? []) {
+        agg.set(r.product_id, (agg.get(r.product_id) ?? 0) + Number(r.quantity));
+      }
+      const top = [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map((e) => e[0]);
+      if (top.length) {
+        const { data: prods } = await supabase.from("products").select("*, categories(slug)").in("id", top);
+        const map = new Map(((prods as Product[]) ?? []).map((p) => [p.id, p]));
+        setBestSellers(top.map((id) => map.get(id)).filter(Boolean) as Product[]);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || bestSellers.length === 0) return;
+    let dir = 1;
+    let raf = 0;
+    let last = performance.now();
+    const step = (t: number) => {
+      const dt = t - last;
+      last = t;
+      el.scrollLeft += dir * (dt * 0.03);
+      const max = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= max - 0.5) dir = -1;
+      else if (el.scrollLeft <= 0.5) dir = 1;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [bestSellers.length]);
 
   useEffect(() => {
     let active = true;
@@ -150,6 +187,22 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {bestSellers.length > 0 && (
+        <section className="mt-6">
+          <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
+            <StarIcon className="w-4 h-4 text-[#3b2a20]" />
+            الأكثر طلباً
+          </h2>
+          <div ref={scrollerRef} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+            {bestSellers.map((p) => (
+              <div key={p.id} className="w-36 shrink-0">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {loading && (
         <div className="mt-8 space-y-4" aria-busy="true">

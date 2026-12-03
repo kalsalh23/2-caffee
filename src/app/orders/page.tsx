@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { formatPrice } from "@/lib/menu-config";
+import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { loadOrderRefs, OrderRef } from "@/lib/orders";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
@@ -73,16 +73,16 @@ export default function OrdersPage() {
             <Link
               key={ref.id}
               href={`/orders/${ref.id}`}
-              className="block bg-brand-900 text-brand-50 border border-brand-800 rounded-3xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform"
+              className={`block ${orderCardClass(order?.status ?? "new")} border rounded-3xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-brand-300" dir="ltr">
+                <span className="text-xs font-bold opacity-70" dir="ltr">
                   #{ref.id.slice(0, 8).toUpperCase()}
                 </span>
                 {order ? (
                   <StatusChip status={order.status} />
                 ) : (
-                  <span className="text-[11px] font-bold text-brand-300">غير متاح</span>
+                  <span className="text-[11px] font-bold opacity-70">غير متاح</span>
                 )}
               </div>
               <p className="mt-2 font-extrabold text-sm truncate">
@@ -91,7 +91,7 @@ export default function OrdersPage() {
                   : "طلب"}
               </p>
               <div className="mt-1.5 flex items-center justify-between">
-                <span className="text-xs font-semibold text-brand-200/80">
+                <span className="text-xs font-semibold opacity-80">
                   {order
                     ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
                         dateStyle: "medium",
@@ -100,7 +100,7 @@ export default function OrdersPage() {
                     : ""}
                 </span>
                 {order && (
-                  <span className="font-black text-brand-100 text-sm">
+                  <span className="font-black text-sm">
                     {formatPrice(Number(order.total))}
                   </span>
                 )}
