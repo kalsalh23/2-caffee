@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
-import { categoryImage, storageImage } from "@/lib/menu-config";
+import { categoryImage } from "@/lib/menu-config";
 import ProductCard from "@/components/ProductCard";
-import { PlusIcon, StarIcon } from "@/components/icons";
+import { PlusIcon, StarIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -138,50 +138,69 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
-      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden">
-        <div className="relative h-44">
-          {slides.map((s, i) => (
-            <div
-              key={i}
-              className={`absolute inset-0 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            >
-              {s.image ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-bl from-brand-950/85 via-brand-900/70 to-brand-800/60" />
-                </>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={storageImage("cold-brew.jpg")}
-                  alt=""
-                  className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
-                />
-              )}
-              <div className="relative h-full p-6 flex flex-col justify-center">
-                <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
-                <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
-                {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-1">{s.subtitle}</p>}
-                <Link
-                  href={s.link}
-                  className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform w-fit"
+      <section className="mt-5">
+        {/* Floating hero card: two equal columns, text right (RTL), visual left */}
+        <div className="relative rounded-[30px] bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream shadow-xl shadow-brand-950/20 overflow-hidden md:overflow-visible">
+          <div className="flex flex-col-reverse md:flex-row min-h-[450px]">
+            {/* LEFT: visual / image placeholder */}
+            <div className="relative w-full md:w-1/2 min-h-[220px] md:min-h-0">
+              {slides.map((s, i) => (
+                <div
+                  key={i}
+                  className={`absolute inset-0 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 >
-                  <PlusIcon className="w-4 h-4" />
-                  {s.cta}
-                </Link>
-              </div>
+                  {s.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-7xl">☕</div>
+                  )}
+                </div>
+              ))}
+              {/* Floating circular nav button (desktop only), overlaps bottom-left */}
+              <button
+                onClick={() => setSlide((s) => (s + 1) % slides.length)}
+                aria-label="الشريحة التالية"
+                className="hidden md:flex absolute -bottom-5 -left-5 w-14 h-14 rounded-full bg-white text-brand-900 shadow-lg shadow-brand-950/30 items-center justify-center hover:scale-105 transition-transform z-20"
+              >
+                <ArrowLeftIcon className="w-6 h-6" />
+              </button>
             </div>
-          ))}
+
+            {/* RIGHT: text content */}
+            <div className="relative w-full md:w-1/2 min-h-[230px]">
+              {slides.map((s, i) => (
+                <div
+                  key={i}
+                  className={`absolute inset-0 p-6 flex flex-col justify-center items-center md:items-start text-center md:text-start transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                >
+                  <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
+                  <h1 className="text-2xl md:text-3xl font-extrabold mt-2 leading-snug line-clamp-2">{s.title}</h1>
+                  {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-2">{s.subtitle}</p>}
+                  <Link
+                    href={s.link}
+                    className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform"
+                  >
+                    <PlusIcon className="w-4 h-4" />
+                    {s.cta}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
+
+        {/* Bottom capsule dots */}
         {slides.length > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-            {slides.map((_, i) => (
+          <div className="mt-4 flex items-center justify-center gap-2">
+            {Array.from({ length: Math.min(3, slides.length) }).map((_, i) => (
               <button
                 key={i}
                 onClick={() => setSlide(i)}
                 aria-label={`شريحة ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-brand-50" : "w-1.5 bg-brand-50/40"}`}
+                className={`rounded-full transition-all duration-300 ${
+                  i === slide ? "w-[30px] h-2.5 bg-brand-700" : "w-2.5 h-2.5 bg-brand-300"
+                }`}
               />
             ))}
           </div>
