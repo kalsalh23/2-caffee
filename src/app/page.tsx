@@ -25,6 +25,7 @@ export default function HomePage() {
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
 
   const slides = [{ ...hero, link: "/menu" }, ...ads];
 
