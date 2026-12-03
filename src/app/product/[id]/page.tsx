@@ -398,28 +398,28 @@ export default function ProductPage() {
 
       <div className="fixed bottom-0 inset-x-0 z-40">
         <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
-          <div className="rounded-2xl bg-[#3b2a20] text-brand-50 shadow-2xl shadow-brand-950/40 p-2.5 flex items-center gap-2">
-            <div className="ps-1.5 shrink-0">
-              <p className="text-[10px] font-semibold text-brand-400 leading-none">الإجمالي</p>
-              <p className="font-black text-xl leading-tight whitespace-nowrap">{formatPrice(unitPrice * qty)}</p>
+          <div className="rounded-2xl bg-[#3b2a20] text-brand-50 shadow-2xl shadow-brand-950/40 p-2 flex items-center gap-2">
+            <div className="ps-1.5 shrink-0 max-w-[40%]">
+              <p className="text-[11px] font-bold leading-tight truncate">{product.name_ar}</p>
+              <p className="font-black text-sm leading-tight whitespace-nowrap">{formatPrice(unitPrice * qty)} <span className="text-[9px] font-semibold text-brand-400">· {qty}×</span></p>
             </div>
             <button
               onClick={handleAddToCart}
-              className="relative flex-1 inline-flex items-center justify-center gap-2 bg-brand-50 text-brand-950 font-extrabold text-base rounded-xl py-4 active:scale-[.98] transition-transform press"
+              className="relative flex-1 inline-flex items-center justify-center gap-1 bg-brand-50 text-brand-950 font-extrabold text-xs rounded-lg py-2.5 active:scale-[.98] transition-transform press"
             >
-              <PlusIcon className="w-5 h-5" />
-              أضف إلى السلة
+              <PlusIcon className="w-4 h-4" />
+              أضف للسلة
               {count > 0 && (
-                <span className="absolute -top-1 -right-1 bg-brand-700 text-brand-50 text-[10px] font-black rounded-full min-w-5 h-5 px-1 inline-flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-brand-700 text-brand-50 text-[9px] font-black rounded-full min-w-4 h-4 px-1 inline-flex items-center justify-center">
                   {count}
                 </span>
               )}
             </button>
             <button
               onClick={handleOrderNow}
-              className="inline-flex items-center justify-center gap-1.5 bg-green-600 text-white font-extrabold text-base rounded-xl px-5 py-4 shadow-sm shadow-green-950/30 active:scale-[.98] transition-transform press"
+              className="inline-flex items-center justify-center gap-1 bg-green-600 text-white font-extrabold text-xs rounded-lg px-3 py-2.5 shadow-sm shadow-green-950/30 active:scale-[.98] transition-transform press"
             >
-              <CheckIcon className="w-5 h-5" />
+              <CheckIcon className="w-4 h-4" />
               اطلب الآن
             </button>
           </div>
