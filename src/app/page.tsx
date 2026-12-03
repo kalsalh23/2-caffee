@@ -26,7 +26,7 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  const slides = [{ ...hero, link: "/menu" }];
+  const slides = [{ ...hero, link: "/menu" }, ...ads];
 
   useEffect(() => {
     supabase.from("discounts").select("code,percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
@@ -73,7 +73,7 @@ export default function HomePage() {
     const step = (t: number) => {
       const dt = t - last;
       last = t;
-      el.scrollLeft += dir * (dt * 0.03);
+      el.scrollLeft += dir * (dt * 0.05);
       const max = el.scrollWidth - el.clientWidth;
       if (el.scrollLeft >= max - 0.5) dir = -1;
       else if (el.scrollLeft <= 0.5) dir = 1;
@@ -172,10 +172,10 @@ export default function HomePage() {
                   className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
                 />
               )}
-              <div className="relative h-full p-6 flex flex-col justify-between gap-2">
-                <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
-                <h1 className="text-2xl font-extrabold leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
-                {s.subtitle && <p className="text-sm text-brand-100/80 font-bold line-clamp-2">{s.subtitle}</p>}
+              <div className="relative h-full p-6 flex flex-col items-center justify-center text-center gap-3">
+                <p className="text-brand-200 text-sm font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
+                <h1 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line line-clamp-2">{s.title}</h1>
+                {s.subtitle && <p className="text-base text-brand-100/80 font-bold line-clamp-2 max-w-[90%]">{s.subtitle}</p>}
                 {i === 0 && discountCode && (
                   <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1">
                     <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>
