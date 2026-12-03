@@ -107,12 +107,6 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
-    const t = window.setInterval(() => setSlide((s) => (s + 1) % slides.length), 10000);
-    return () => window.clearInterval(t);
-  }, [slides.length]);
-
-  useEffect(() => {
     let active = true;
     (async () => {
       try {

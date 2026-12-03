@@ -9,6 +9,7 @@ import { extrasFor, formatPrice, sizesFor } from "@/lib/menu-config";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
+import { saveOrderRef } from "@/lib/orders";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function ProductPage() {
@@ -34,6 +35,14 @@ export default function ProductPage() {
   const [placing, setPlacing] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [locating, setLocating] = useState(false);
+  const [discount, setDiscount] = useState<{ percent: number; productIds: string[] } | null>(null);
+
+  useEffect(() => {
+    supabase.from("discounts").select("percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
+      const d = (data as Array<{ percent: number; product_ids: string[] }>)?.[0];
+      if (d) setDiscount({ percent: d.percent, productIds: d.product_ids ?? [] });
+    });
+  }, []);
 
   useEffect(() => {
     supabase.from("settings").select("value").eq("key", "general").maybeSingle().then(({ data }) => {
@@ -74,6 +83,9 @@ export default function ProductPage() {
   const unitPrice = product
     ? Number(product.base_price) + (size?.delta ?? 0) + chosenExtras.reduce((s, e) => s + e.price, 0)
     : 0;
+
+  const hasDiscount = !!(discount && product && discount.productIds.includes(product.id));
+  const finalUnit = hasDiscount ? unitPrice * (1 - discount!.percent / 100) : unitPrice;
 
   function toggleExtra(exId: string) {
     setExtraIds((prev) => (prev.includes(exId) ? prev.filter((x) => x !== exId) : [...prev, exId]));
@@ -145,7 +157,7 @@ export default function ProductPage() {
     setPlacing(true);
     const orderId = crypto.randomUUID();
     const deliveryFee = wizardType === "delivery" ? 25000 : 0;
-    const total = unitPrice * qty + deliveryFee;
+    const total = finalUnit * qty + deliveryFee;
     const { error: orderError } = await supabase.from("orders").insert({
       id: orderId,
       customer_name: user.name,
@@ -153,7 +165,7 @@ export default function ProductPage() {
       order_type: wizardType,
       address: wizardType === "delivery" ? deliveryAddress : null,
       notes: null,
-      subtotal: unitPrice * qty,
+      subtotal: finalUnit * qty,
       delivery_fee: deliveryFee,
       total,
       status: "new",
@@ -168,14 +180,14 @@ export default function ProductPage() {
         image_url: product.image_url,
         extras: chosenExtras.map((e) => ({ label: e.label, price: e.price })),
         quantity: qty,
-        unit_price: unitPrice,
-        line_total: Number((unitPrice * qty).toFixed(2)),
+        unit_price: finalUnit,
+        line_total: Number((finalUnit * qty).toFixed(2)),
       });
       await supabase.from("sales").insert({ amount: total, type: "order", ref: orderId });
       const today = new Date().toISOString().slice(0, 10);
       const { data: st } = await supabase.from("site_stats").select("orders").eq("day", today).maybeSingle();
       await supabase.from("site_stats").upsert({ day: today, orders: (st?.orders ?? 0) + 1, updated_at: new Date().toISOString() });
-      try { localStorage.setItem("twoqahwa_last_order", orderId); } catch {}
+      saveOrderRef(orderId);
       setWizard(0);
       dispatch({ type: "REMOVE", key: [product.id, sizeId, ...extraIds.slice().sort()].join("|") });
       router.replace(`/orders/${orderId}`);
@@ -302,7 +314,12 @@ export default function ProductPage() {
               <p className="text-sm text-brand-800/60 font-semibold mt-1" dir="ltr">{product.name_en}</p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-2xl font-black text-brand-700 whitespace-nowrap">{formatPrice(basePrice)}</p>
+              <p className="text-2xl font-black text-brand-700 whitespace-nowrap">{formatPrice(hasDiscount ? finalUnit : basePrice)}</p>
+              {hasDiscount && (
+                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-green-700 bg-green-50 rounded-full px-2 py-0.5">
+                  خصم {discount!.percent}%
+                </span>
+              )}
               {product.is_featured && (
                 <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-brand-700 bg-brand-100 rounded-full px-2 py-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-600" />
@@ -425,7 +442,7 @@ export default function ProductPage() {
         <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
           <div className="rounded-2xl bg-[#3b2a20] text-brand-50 shadow-2xl shadow-brand-950/40 p-2 flex items-center gap-2">
             <div className="ps-1.5 shrink-0">
-              <p className="font-black text-[11px] leading-tight whitespace-nowrap bg-white/10 rounded-md px-2 py-1">{formatPrice(unitPrice * qty)}</p>
+              <p className="font-black text-[11px] leading-tight whitespace-nowrap bg-white/10 rounded-md px-2 py-1">{formatPrice(finalUnit * qty)}</p>
             </div>
             <button
               onClick={handleAddToCart}
@@ -467,7 +484,7 @@ export default function ProductPage() {
                   </div>
                   <div className="border-t border-dashed border-brand-200 pt-2 flex items-center justify-between">
                     <span className="text-brand-800/60 font-semibold truncate">{qty}× {product.name_ar}{size ? ` — ${size.label}` : ""}</span>
-                    <span className="font-black text-brand-700">{formatPrice(unitPrice * qty)}</span>
+                    <span className="font-black text-brand-700">{formatPrice(finalUnit * qty)}</span>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -507,9 +524,9 @@ export default function ProductPage() {
                   </div>
                 </div>
                 <div className="rounded-2xl border border-brand-100 p-4 space-y-1.5 text-sm">
-                  <div className="flex justify-between font-semibold text-brand-900/80"><span>المجموع الفرعي</span><span>{formatPrice(unitPrice * qty)}</span></div>
+                  <div className="flex justify-between font-semibold text-brand-900/80"><span>المجموع الفرعي</span><span>{formatPrice(finalUnit * qty)}</span></div>
                   <div className="flex justify-between font-semibold text-brand-900/80"><span>التوصيل</span><span>{wizardType === "delivery" ? formatPrice(25000) : "مجاني"}</span></div>
-                  <div className="flex justify-between font-black text-brand-700 border-t border-dashed border-brand-200 pt-1.5"><span>الإجمالي</span><span>{formatPrice(unitPrice * qty + (wizardType === "delivery" ? 25000 : 0))}</span></div>
+                  <div className="flex justify-between font-black text-brand-700 border-t border-dashed border-brand-200 pt-1.5"><span>الإجمالي</span><span>{formatPrice(finalUnit * qty + (wizardType === "delivery" ? 25000 : 0))}</span></div>
                 </div>
                 {wizardType === "delivery" && !deliveryAddress && (
                   <button onClick={detectLocation} disabled={locating} className="w-full rounded-xl bg-brand-50 border border-brand-200 text-brand-800 font-bold text-xs py-2.5 active:scale-95 transition-transform disabled:opacity-60">
