@@ -32,6 +32,8 @@ export default function ProductPage() {
   const [wizardType, setWizardType] = useState<"pickup" | "delivery">("pickup");
   const [store, setStore] = useState<{ name: string; phone: string }>({ name: "قهوة 2", phone: "0986740110" });
   const [placing, setPlacing] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     supabase.from("settings").select("value").eq("key", "general").maybeSingle().then(({ data }) => {
@@ -115,8 +117,31 @@ export default function ProductPage() {
     setWizard(1);
   }
 
+  function detectLocation() {
+    if (!("geolocation" in navigator)) { showToast("جهازك لا يدعم تحديد الموقع"); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const url = `https://maps.google.com/?q=${lat},${lng}`;
+        let place = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ar`, { headers: { Accept: "application/json" } });
+          const data = await res.json();
+          if (data?.display_name) place = data.display_name;
+        } catch {}
+        setDeliveryAddress(`${place} — ${url}`);
+        setLocating(false);
+      },
+      () => { setLocating(false); showToast("تعذر تحديد الموقع، اسمح بالصلاحية"); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  }
+
   async function placeOrder() {
     if (!user || !product || placing) return;
+    if (wizardType === "delivery" && !deliveryAddress.trim()) { showToast("فعّل موقعك أولاً"); return; }
     setPlacing(true);
     const orderId = crypto.randomUUID();
     const deliveryFee = wizardType === "delivery" ? 25000 : 0;
@@ -126,7 +151,7 @@ export default function ProductPage() {
       customer_name: user.name,
       phone: user.phone,
       order_type: wizardType,
-      address: wizardType === "delivery" ? "توصيل إلى الموقع الحالي" : null,
+      address: wizardType === "delivery" ? deliveryAddress : null,
       notes: null,
       subtotal: unitPrice * qty,
       delivery_fee: deliveryFee,
@@ -399,13 +424,12 @@ export default function ProductPage() {
       <div className="fixed bottom-0 inset-x-0 z-40">
         <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
           <div className="rounded-2xl bg-[#3b2a20] text-brand-50 shadow-2xl shadow-brand-950/40 p-2 flex items-center gap-2">
-            <div className="ps-1.5 shrink-0 max-w-[40%]">
-              <p className="text-[11px] font-bold leading-tight truncate">{product.name_ar}</p>
-              <p className="font-black text-sm leading-tight whitespace-nowrap">{formatPrice(unitPrice * qty)} <span className="text-[9px] font-semibold text-brand-400">· {qty}×</span></p>
+            <div className="ps-1.5 shrink-0">
+              <p className="font-black text-[11px] leading-tight whitespace-nowrap bg-white/10 rounded-md px-2 py-1">{formatPrice(unitPrice * qty)}</p>
             </div>
             <button
               onClick={handleAddToCart}
-              className="relative flex-1 inline-flex items-center justify-center gap-1 bg-brand-50 text-brand-950 font-extrabold text-xs rounded-lg py-2.5 active:scale-[.98] transition-transform press"
+              className="relative flex-1 inline-flex items-center justify-center gap-1 bg-brand-50 text-brand-950 font-extrabold text-xs rounded-lg py-3.5 active:scale-[.98] transition-transform press"
             >
               <PlusIcon className="w-4 h-4" />
               أضف للسلة
@@ -417,7 +441,7 @@ export default function ProductPage() {
             </button>
             <button
               onClick={handleOrderNow}
-              className="inline-flex items-center justify-center gap-1 bg-green-600 text-white font-extrabold text-xs rounded-lg px-3 py-2.5 shadow-sm shadow-green-950/30 active:scale-[.98] transition-transform press"
+              className="inline-flex items-center justify-center gap-1 bg-green-600 text-white font-extrabold text-xs rounded-lg px-3 py-3.5 shadow-sm shadow-green-950/30 active:scale-[.98] transition-transform press"
             >
               <CheckIcon className="w-4 h-4" />
               اطلب الآن
@@ -487,6 +511,14 @@ export default function ProductPage() {
                   <div className="flex justify-between font-semibold text-brand-900/80"><span>التوصيل</span><span>{wizardType === "delivery" ? formatPrice(25000) : "مجاني"}</span></div>
                   <div className="flex justify-between font-black text-brand-700 border-t border-dashed border-brand-200 pt-1.5"><span>الإجمالي</span><span>{formatPrice(unitPrice * qty + (wizardType === "delivery" ? 25000 : 0))}</span></div>
                 </div>
+                {wizardType === "delivery" && !deliveryAddress && (
+                  <button onClick={detectLocation} disabled={locating} className="w-full rounded-xl bg-brand-50 border border-brand-200 text-brand-800 font-bold text-xs py-2.5 active:scale-95 transition-transform disabled:opacity-60">
+                    {locating ? "جاري تحديد موقعك..." : "تفعيل الموقع وإرساله مع الطلب"}
+                  </button>
+                )}
+                {deliveryAddress && wizardType === "delivery" && (
+                  <p className="text-[11px] font-semibold text-green-700 bg-green-50 border border-green-100 rounded-xl p-2.5">✓ {deliveryAddress}</p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setWizard(0)} disabled={placing} className="rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-95 transition-transform disabled:opacity-50">إلغاء الطلب</button>
                   <button onClick={placeOrder} disabled={placing} className="rounded-2xl bg-green-600 text-white font-extrabold text-sm py-3.5 active:scale-95 transition-transform disabled:opacity-50">{placing ? "..." : "تأكيد الطلب"}</button>
