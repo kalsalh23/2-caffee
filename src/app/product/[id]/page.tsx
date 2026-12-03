@@ -28,6 +28,16 @@ export default function ProductPage() {
   const [added, setAdded] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [wizard, setWizard] = useState(0);
+  const [wizardType, setWizardType] = useState<"pickup" | "delivery">("pickup");
+  const [store, setStore] = useState<{ name: string; phone: string }>({ name: "قهوة 2", phone: "0986740110" });
+  const [placing, setPlacing] = useState(false);
+
+  useEffect(() => {
+    supabase.from("settings").select("value").eq("key", "general").maybeSingle().then(({ data }) => {
+      if (data?.value?.name) setStore({ name: data.value.name, phone: data.value.phone ?? "0986740110" });
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -101,8 +111,53 @@ export default function ProductPage() {
       setShowAuthPrompt(true);
       return;
     }
-    addItemToCart();
-    router.push("/checkout");
+    setWizardType("pickup");
+    setWizard(1);
+  }
+
+  async function placeOrder() {
+    if (!user || !product || placing) return;
+    setPlacing(true);
+    const orderId = crypto.randomUUID();
+    const deliveryFee = wizardType === "delivery" ? 25000 : 0;
+    const total = unitPrice * qty + deliveryFee;
+    const { error: orderError } = await supabase.from("orders").insert({
+      id: orderId,
+      customer_name: user.name,
+      phone: user.phone,
+      order_type: wizardType,
+      address: wizardType === "delivery" ? "توصيل إلى الموقع الحالي" : null,
+      notes: null,
+      subtotal: unitPrice * qty,
+      delivery_fee: deliveryFee,
+      total,
+      status: "new",
+    });
+    if (!orderError) {
+      await supabase.from("order_items").insert({
+        order_id: orderId,
+        product_id: product.id,
+        product_name: product.name_ar,
+        product_name_en: product.name_en,
+        size: size?.label ?? null,
+        image_url: product.image_url,
+        extras: chosenExtras.map((e) => ({ label: e.label, price: e.price })),
+        quantity: qty,
+        unit_price: unitPrice,
+        line_total: Number((unitPrice * qty).toFixed(2)),
+      });
+      await supabase.from("sales").insert({ amount: total, type: "order", ref: orderId });
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: st } = await supabase.from("site_stats").select("orders").eq("day", today).maybeSingle();
+      await supabase.from("site_stats").upsert({ day: today, orders: (st?.orders ?? 0) + 1, updated_at: new Date().toISOString() });
+      try { localStorage.setItem("twoqahwa_last_order", orderId); } catch {}
+      setWizard(0);
+      dispatch({ type: "REMOVE", key: [product.id, sizeId, ...extraIds.slice().sort()].join("|") });
+      router.replace(`/orders/${orderId}`);
+    } else {
+      setPlacing(false);
+      showToast("تعذر إرسال الطلب، حاول مجدداً");
+    }
   }
 
   function showToast(m: string) {
@@ -370,6 +425,77 @@ export default function ProductPage() {
           </div>
         </div>
       </div>
+
+      {wizard > 0 && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => !placing && setWizard(0)}>
+          <div className="w-full max-w-md bg-white rounded-3xl p-5 animate-pop max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            {wizard === 1 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-extrabold text-brand-900 text-center">تأكيد الطلب</h3>
+                <div className="rounded-2xl bg-brand-50 border border-brand-100 p-4 space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-brand-800/60 font-semibold">الاسم</span>
+                    <span className="font-extrabold text-brand-900">{user?.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-brand-800/60 font-semibold">الجوال</span>
+                    <span className="font-extrabold text-brand-900" dir="ltr">{user?.phone}</span>
+                  </div>
+                  <div className="border-t border-dashed border-brand-200 pt-2 flex items-center justify-between">
+                    <span className="text-brand-800/60 font-semibold truncate">{qty}× {product.name_ar}{size ? ` — ${size.label}` : ""}</span>
+                    <span className="font-black text-brand-700">{formatPrice(unitPrice * qty)}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={() => setWizard(0)} className="rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-95 transition-transform">إلغاء</button>
+                  <button onClick={() => setWizard(2)} className="rounded-2xl bg-[#3b2a20] text-brand-50 font-extrabold text-sm py-3.5 active:scale-95 transition-transform">تأكيد</button>
+                </div>
+              </div>
+            )}
+
+            {wizard === 2 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-extrabold text-brand-900 text-center">طريقة الاستلام</h3>
+                <div className="space-y-2.5">
+                  <button onClick={() => { setWizardType("delivery"); setWizard(3); }} className="w-full flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-brand-900">توصيل للمنزل</span>
+                    <span className="text-xs font-bold text-brand-600">+ {formatPrice(25000)}</span>
+                  </button>
+                  <button onClick={() => { setWizardType("pickup"); setWizard(3); }} className="w-full flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-brand-900">استلام من المحل</span>
+                    <span className="text-xs font-bold text-green-600">مجاني</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {wizard === 3 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-extrabold text-brand-900 text-center">مراجعة الطلب</h3>
+                <div className="rounded-2xl bg-brand-50 border border-brand-100 p-4 flex items-center gap-3">
+                  <div className="w-16 h-16 rounded-xl bg-white border border-brand-100 flex items-center justify-center overflow-hidden shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/logo.png" alt="" className="w-full h-full object-contain" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-brand-900 truncate">{store.name}</p>
+                    <p className="text-xs text-brand-800/60 font-semibold" dir="ltr">{store.phone}</p>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-brand-100 p-4 space-y-1.5 text-sm">
+                  <div className="flex justify-between font-semibold text-brand-900/80"><span>المجموع الفرعي</span><span>{formatPrice(unitPrice * qty)}</span></div>
+                  <div className="flex justify-between font-semibold text-brand-900/80"><span>التوصيل</span><span>{wizardType === "delivery" ? formatPrice(25000) : "مجاني"}</span></div>
+                  <div className="flex justify-between font-black text-brand-700 border-t border-dashed border-brand-200 pt-1.5"><span>الإجمالي</span><span>{formatPrice(unitPrice * qty + (wizardType === "delivery" ? 25000 : 0))}</span></div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={() => setWizard(0)} disabled={placing} className="rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5 active:scale-95 transition-transform disabled:opacity-50">إلغاء الطلب</button>
+                  <button onClick={placeOrder} disabled={placing} className="rounded-2xl bg-green-600 text-white font-extrabold text-sm py-3.5 active:scale-95 transition-transform disabled:opacity-50">{placing ? "..." : "تأكيد الطلب"}</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {showAuthPrompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => setShowAuthPrompt(false)}>
