@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
 import ProductCard from "@/components/ProductCard";
-import { PlusIcon, StarIcon, ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { StarIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -176,13 +176,6 @@ export default function HomePage() {
                 <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
                 <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
                 {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-1">{s.subtitle}</p>}
-                <Link
-                  href={s.link}
-                  className="mt-4 inline-flex items-center gap-1.5 bg-white text-brand-900 rounded-full px-5 py-2.5 font-extrabold text-sm active:scale-95 transition-transform w-fit"
-                >
-                  <PlusIcon className="w-4 h-4" />
-                  {s.cta}
-                </Link>
                 {i === 0 && discountCode && (
                   <div className="mt-3 inline-flex items-center gap-2 bg-white/15 backdrop-blur rounded-xl px-3 py-2 w-fit">
                     <span className="text-[10px] font-bold text-brand-200">كود الخصم</span>
@@ -194,20 +187,6 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-        <button
-          onClick={() => { setDir(-1); setSlide((s) => (s - 1 + slides.length) % slides.length); }}
-          aria-label="السابق"
-          className="absolute top-1/2 -translate-y-1/2 right-2 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-900 flex items-center justify-center shadow active:scale-95"
-        >
-          <ArrowRightIcon className="w-4 h-4" />
-        </button>
-        <button
-          onClick={() => { setDir(1); setSlide((s) => (s + 1) % slides.length); }}
-          aria-label="التالي"
-          className="absolute top-1/2 -translate-y-1/2 left-2 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-900 flex items-center justify-center shadow active:scale-95"
-        >
-          <ArrowLeftIcon className="w-4 h-4" />
-        </button>
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
           {slides.map((_, i) => (
             <button
