@@ -143,8 +143,8 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
-      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden [perspective:1200px]">
-        <div className="relative h-44">
+      <section className="mt-3 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden [perspective:1200px]">
+        <div className="relative h-64">
           {slides.map((s, i) => (
             <div
               key={i}
@@ -177,10 +177,10 @@ export default function HomePage() {
                 <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
                 {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-1">{s.subtitle}</p>}
                 {i === 0 && discountCode && (
-                  <div className="mt-3 inline-flex items-center gap-2 bg-white/15 backdrop-blur rounded-xl px-3 py-2 w-fit">
-                    <span className="text-[10px] font-bold text-brand-200">كود الخصم</span>
-                    <span className="font-black text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
-                    <span className="text-[10px] font-black text-green-300">{discountCode.percent}%</span>
+                  <div className="mt-2 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1 w-fit">
+                    <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>
+                    <span className="font-black text-[11px] text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
+                    <span className="text-[9px] font-black text-green-300">{discountCode.percent}%</span>
                   </div>
                 )}
               </div>
