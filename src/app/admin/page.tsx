@@ -12,7 +12,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -24,6 +24,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "sales", label: "المبيعات" },
   { key: "notifications", label: "الإشعارات" },
   { key: "ads", label: "الإعلانات" },
+  { key: "discounts", label: "كود الخصم" },
   { key: "hero", label: "الهيرو" },
   { key: "settings", label: "الإعدادات" },
   { key: "security", label: "الأمان" },
@@ -100,6 +101,7 @@ export default function AdminPage() {
           {tab === "sales" && <Sales />}
           {tab === "notifications" && <Notifications notify={notify} />}
           {tab === "ads" && <Ads notify={notify} />}
+          {tab === "discounts" && <Discounts notify={notify} />}
           {tab === "hero" && <Hero notify={notify} />}
           {tab === "settings" && <Settings notify={notify} />}
           {tab === "security" && <Security notify={notify} />}
@@ -510,6 +512,70 @@ function Points({ notify }: { notify: (m: string) => void }) {
             <span className="font-black text-brand-700">{c.points} نقطة</span>
           </div>
         ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Discounts ---------------- */
+function Discounts({ notify }: { notify: (m: string) => void }) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [code, setCode] = useState("");
+  const [percent, setPercent] = useState(0);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [existing, setExisting] = useState<{ id: string; code: string; percent: number; product_ids: string[] } | null>(null);
+
+  const load = useCallback(async () => {
+    const { data: prods } = await supabase.from("products").select("id,name_ar").order("name_ar");
+    setProducts((prods as Product[]) ?? []);
+    const { data } = await supabase.from("discounts").select("id,code,percent,product_ids").limit(1);
+    const d = (data as Array<{ id: string; code: string; percent: number; product_ids: string[] }>)?.[0];
+    if (d) { setExisting(d); setCode(d.code); setPercent(d.percent); setSelected(d.product_ids ?? []); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  function toggle(id: string) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  async function save() {
+    if (!code.trim()) return notify("أدخل الكود");
+    const payload = { code: code.trim().toUpperCase(), percent, product_ids: selected, active: true };
+    const { error } = existing
+      ? await supabase.from("discounts").update(payload).eq("id", existing.id)
+      : await supabase.from("discounts").insert(payload);
+    if (error) return notify("تعذر الحفظ");
+    notify("تم الحفظ"); load();
+  }
+
+  async function remove() {
+    if (!existing) return;
+    if (!confirm("حذف كود الخصم؟")) return;
+    await supabase.from("discounts").delete().eq("id", existing.id);
+    setExisting(null); setCode(""); setPercent(0); setSelected([]);
+    notify("تم الحذف"); load();
+  }
+
+  return (
+    <Card title="كود الخصم">
+      <div className="space-y-2">
+        <input className={inputCls} placeholder="الكود (مثال: COFFEE20)" dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} />
+        <input className={inputCls} type="number" placeholder="نسبة الخصم %" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+        <div>
+          <p className="text-xs font-bold text-brand-800/70 mb-1.5">المنتجات المشمولة (يمكن اختيار عدة)</p>
+          <div className="max-h-56 overflow-y-auto border border-brand-100 rounded-xl p-2 space-y-1">
+            {products.map((p) => (
+              <label key={p.id} className="flex items-center gap-2 text-sm font-semibold text-brand-900">
+                <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
+                {p.name_ar}
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button className={btnPrimary} onClick={save}>حفظ</button>
+          {existing && <button className={btnDanger} onClick={remove}>حذف</button>}
+        </div>
       </div>
     </Card>
   );

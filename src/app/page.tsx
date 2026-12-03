@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
 import ProductCard from "@/components/ProductCard";
-import { PlusIcon, StarIcon } from "@/components/icons";
+import { PlusIcon, StarIcon, ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -19,10 +19,34 @@ export default function HomePage() {
     cta: "اطلب الآن",
     image: "",
   });
-  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const [slide, setSlide] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
+  const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const slides = [{ ...hero, link: "/menu" }];
+
+  useEffect(() => {
+    supabase.from("discounts").select("code,percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
+      const d = (data as Array<{ code: string; percent: number; product_ids: string[] }>)?.[0];
+      if (d?.code) {
+        setDiscountCode({ code: d.code, percent: d.percent });
+        if (d.product_ids?.length) {
+          supabase.from("products").select("*, categories(slug)").in("id", d.product_ids).then(({ data: prods }) => {
+            setDiscountProducts(((prods as Product[]) ?? []).map((p) => ({ product: p, percent: d.percent })));
+          });
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const t = window.setInterval(() => { setDir(1); setSlide((s) => (s + 1) % slides.length); }, 10000);
+    return () => window.clearInterval(t);
+  }, [slides.length]);
 
   useEffect(() => {
     (async () => {
@@ -138,12 +162,20 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
-      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden">
+      <section className="mt-5 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden [perspective:1200px]">
         <div className="relative h-44">
           {slides.map((s, i) => (
             <div
               key={i}
-              className={`absolute inset-0 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+              className={`absolute inset-0 transition-all duration-700 ${i === slide ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
+              style={{
+                transform:
+                  i === slide
+                    ? "translateX(0) rotateY(0deg) scale(1)"
+                    : dir > 0
+                      ? "translateX(-70%) rotateY(35deg) scale(0.9)"
+                      : "translateX(70%) rotateY(-35deg) scale(0.9)",
+              }}
             >
               {s.image ? (
                 <>
@@ -170,22 +202,41 @@ export default function HomePage() {
                   <PlusIcon className="w-4 h-4" />
                   {s.cta}
                 </Link>
+                {i === 0 && discountCode && (
+                  <div className="mt-3 inline-flex items-center gap-2 bg-white/15 backdrop-blur rounded-xl px-3 py-2 w-fit">
+                    <span className="text-[10px] font-bold text-brand-200">كود الخصم</span>
+                    <span className="font-black text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
+                    <span className="text-[10px] font-black text-green-300">{discountCode.percent}%</span>
+                  </div>
+                )}
               </div>
             </div>
           ))}
         </div>
-        {slides.length > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setSlide(i)}
-                aria-label={`شريحة ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-brand-50" : "w-1.5 bg-brand-50/40"}`}
-              />
-            ))}
-          </div>
-        )}
+        <button
+          onClick={() => { setDir(-1); setSlide((s) => (s - 1 + slides.length) % slides.length); }}
+          aria-label="السابق"
+          className="absolute top-1/2 -translate-y-1/2 right-2 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-900 flex items-center justify-center shadow active:scale-95"
+        >
+          <ArrowRightIcon className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => { setDir(1); setSlide((s) => (s + 1) % slides.length); }}
+          aria-label="التالي"
+          className="absolute top-1/2 -translate-y-1/2 left-2 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-900 flex items-center justify-center shadow active:scale-95"
+        >
+          <ArrowLeftIcon className="w-4 h-4" />
+        </button>
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setSlide(i)}
+              aria-label={`شريحة ${i + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-brand-50" : "w-1.5 bg-brand-50/40"}`}
+            />
+          ))}
+        </div>
       </section>
 
       {bestSellers.length > 0 && (
@@ -198,6 +249,25 @@ export default function HomePage() {
             {bestSellers.map((p) => (
               <div key={p.id} className="w-36 shrink-0">
                 <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {discountProducts.length > 0 && (
+        <section className="mt-6">
+          <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
+            <StarIcon className="w-4 h-4 text-green-600" />
+            خصومات وعروض
+          </h2>
+          <div className="grid grid-cols-2 gap-3">
+            {discountProducts.map(({ product, percent }) => (
+              <div key={product.id} className="relative">
+                <ProductCard product={product} />
+                <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">
+                  خصم {percent}%
+                </span>
               </div>
             ))}
           </div>

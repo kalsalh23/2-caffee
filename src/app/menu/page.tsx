@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -66,10 +66,10 @@ export default function MenuPage() {
   );
 
   return (
-    <main className="mx-auto max-w-lg pb-4">
+    <main className="pb-4">
       {!loading && !error && grouped.length > 0 && (
         <nav className="sticky top-16 z-40 bg-cream/95 backdrop-blur py-2.5 border-b border-brand-100">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
+          <div className="mx-auto max-w-3xl flex gap-2 overflow-x-auto no-scrollbar px-4">
             <button
               onClick={() => setActiveCat("")}
               className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors press ${
@@ -133,7 +133,7 @@ export default function MenuPage() {
       )}
 
       {!loading && !error && (
-        <div className="px-4">
+        <div className="mx-auto max-w-3xl px-4">
           {visible.map(({ category, items }) => {
             const isExpanded = expanded.has(category.slug);
             const shown = isExpanded ? items : items.slice(0, 6);
