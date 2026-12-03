@@ -172,12 +172,10 @@ export default function HomePage() {
                   className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
                 />
               )}
-              <div className="relative h-full p-6 flex flex-col justify-center gap-2">
-                <div>
-                  <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
-                  <h1 className="text-2xl font-extrabold mt-1.5 leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
-                  {s.subtitle && <p className="text-sm text-brand-100/80 mt-2 font-bold line-clamp-1">{s.subtitle}</p>}
-                </div>
+              <div className="relative h-full p-6 flex flex-col justify-between gap-2">
+                <p className="text-brand-200 text-xs font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
+                <h1 className="text-2xl font-extrabold leading-snug whitespace-pre-line line-clamp-2">{s.title}</h1>
+                {s.subtitle && <p className="text-sm text-brand-100/80 font-bold line-clamp-2">{s.subtitle}</p>}
                 {i === 0 && discountCode && (
                   <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1">
                     <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>

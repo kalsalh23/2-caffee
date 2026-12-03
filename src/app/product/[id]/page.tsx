@@ -427,7 +427,7 @@ export default function ProductPage() {
       </div>
 
       {wizard > 0 && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => !placing && setWizard(0)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => !placing && setWizard(0)}>
           <div className="w-full max-w-md bg-white rounded-3xl p-5 animate-pop max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             {wizard === 1 && (
               <div className="space-y-4">
@@ -456,14 +456,14 @@ export default function ProductPage() {
             {wizard === 2 && (
               <div className="space-y-4">
                 <h3 className="text-lg font-extrabold text-brand-900 text-center">طريقة الاستلام</h3>
-                <div className="space-y-2.5">
-                  <button onClick={() => { setWizardType("delivery"); setWizard(3); }} className="w-full flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
-                    <span className="font-extrabold text-brand-900">توصيل للمنزل</span>
-                    <span className="text-xs font-bold text-brand-600">+ {formatPrice(25000)}</span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button onClick={() => { setWizardType("delivery"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-sm text-brand-900">توصيل للمنزل</span>
+                    <span className="text-[11px] font-bold text-brand-600">+ {formatPrice(25000)}</span>
                   </button>
-                  <button onClick={() => { setWizardType("pickup"); setWizard(3); }} className="w-full flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
-                    <span className="font-extrabold text-brand-900">استلام من المحل</span>
-                    <span className="text-xs font-bold text-green-600">مجاني</span>
+                  <button onClick={() => { setWizardType("pickup"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-sm text-brand-900">استلام من المحل</span>
+                    <span className="text-[11px] font-bold text-green-600">مجاني</span>
                   </button>
                 </div>
               </div>
