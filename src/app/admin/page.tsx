@@ -240,7 +240,13 @@ function Orders({ notify }: { notify: (m: string) => void }) {
                     <span>{formatPrice(Number(it.line_total))}</span>
                   </div>
                 ))}
-                {o.address && <p className="text-[11px] opacity-80">📍 {o.address}</p>}
+                {o.address && (
+                  /^https?:\/\//.test(o.address) ? (
+                    <a href={o.address} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold underline opacity-90">📍 الموقع</a>
+                  ) : (
+                    <p className="text-[11px] opacity-80">📍 {o.address}</p>
+                  )
+                )}
                 {o.notes && <p className="text-[11px] opacity-80">📝 {o.notes}</p>}
               </div>
             )}

@@ -497,14 +497,14 @@ export default function ProductPage() {
             {wizard === 2 && (
               <div className="space-y-4">
                 <h3 className="text-lg font-extrabold text-brand-900 text-center">طريقة الاستلام</h3>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button onClick={() => { setWizardType("delivery"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
-                    <span className="font-extrabold text-sm text-brand-900">توصيل للمنزل</span>
-                    <span className="text-[11px] font-bold text-brand-600">+ {formatPrice(25000)}</span>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={() => { setWizardType("delivery"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-brand-200 bg-white p-6 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-base text-brand-900">توصيل للمنزل</span>
+                    <span className="text-xs font-bold text-brand-600">+ {formatPrice(25000)}</span>
                   </button>
-                  <button onClick={() => { setWizardType("pickup"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-brand-200 bg-white p-4 active:scale-[.99] transition-transform">
-                    <span className="font-extrabold text-sm text-brand-900">استلام من المحل</span>
-                    <span className="text-[11px] font-bold text-green-600">مجاني</span>
+                  <button onClick={() => { setWizardType("pickup"); setWizard(3); }} className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-brand-200 bg-white p-6 active:scale-[.99] transition-transform">
+                    <span className="font-extrabold text-base text-brand-900">استلام من المحل</span>
+                    <span className="text-xs font-bold text-green-600">مجاني</span>
                   </button>
                 </div>
               </div>
@@ -529,7 +529,7 @@ export default function ProductPage() {
                   <div className="flex justify-between font-black text-brand-700 border-t border-dashed border-brand-200 pt-1.5"><span>الإجمالي</span><span>{formatPrice(finalUnit * qty + (wizardType === "delivery" ? 25000 : 0))}</span></div>
                 </div>
                 {wizardType === "delivery" && !deliveryAddress && (
-                  <button onClick={detectLocation} disabled={locating} className="w-full rounded-xl bg-brand-50 border border-brand-200 text-brand-800 font-bold text-xs py-2.5 active:scale-95 transition-transform disabled:opacity-60">
+                  <button onClick={detectLocation} disabled={locating} className="w-full rounded-xl bg-blue-600 text-white font-bold text-xs py-3 active:scale-95 transition-transform disabled:opacity-60">
                     {locating ? "جاري تحديد موقعك..." : "تفعيل الموقع وإرساله مع الطلب"}
                   </button>
                 )}
