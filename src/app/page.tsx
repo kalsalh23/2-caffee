@@ -221,9 +221,9 @@ export default function HomePage() {
             <StarIcon className="w-4 h-4 text-green-600" />
             خصومات وعروض
           </h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
             {discountProducts.map(({ product, percent }) => (
-              <div key={product.id} className="relative">
+              <div key={product.id} className="relative w-36 shrink-0">
                 <ProductCard product={product} />
                 <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">
                   خصم {percent}%
