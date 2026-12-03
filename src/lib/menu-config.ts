@@ -25,9 +25,9 @@ export function extrasFor(categorySlug?: string | null): Extra[] {
 }
 
 export function orderCardClass(status: string): string {
-  if (status === "completed") return "bg-green-600 text-white border-green-700";
-  if (status === "cancelled") return "bg-red-600 text-white border-red-700";
-  return "bg-[#e8d5c0] text-brand-900 border-[#d9bfa3]";
+  if (status === "completed") return "bg-green-50 text-green-800 border-green-200";
+  if (status === "cancelled") return "bg-red-50 text-red-700 border-red-200";
+  return "bg-[#f3ece2] text-brand-900 border-[#e4d6c3]";
 }
 
 export function sizesFor(priceMode: string): SizeOption[] {
