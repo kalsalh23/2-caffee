@@ -100,23 +100,6 @@ export default function HomePage() {
           });
         }
       });
-    supabase
-      .from("ads")
-      .select("title,image_url,link")
-      .eq("active", true)
-      .order("sort_order")
-      .then(({ data }) => {
-        if (!active) return;
-        setAds(
-          ((data as Array<{ title: string | null; image_url: string | null; link: string | null }>) ?? []).map((a) => ({
-            title: a.title ?? "إعلان",
-            subtitle: "",
-            cta: "اكتشف المزيد",
-            image: a.image_url ?? "",
-            link: a.link ?? "/menu",
-          }))
-        );
-      });
     return () => {
       active = false;
     };

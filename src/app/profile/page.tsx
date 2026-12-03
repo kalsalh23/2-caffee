@@ -11,7 +11,6 @@ import StatusChip from "@/components/StatusChip";
 import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon } from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
-const NOTIF_KEY = "twoqahwa_notif_v1";
 
 export default function ProfilePage() {
   const { user, logout, loading: authLoading } = useAuth();
@@ -19,23 +18,7 @@ export default function ProfilePage() {
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [showOrders, setShowOrders] = useState(false);
-  const [notifOn, setNotifOn] = useState(true);
   const [supportOpen, setSupportOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(NOTIF_KEY);
-      if (raw !== null) setNotifOn(raw === "1");
-    } catch {}
-  }, []);
-
-  function toggleNotif() {
-    setNotifOn((prev) => {
-      const next = !prev;
-      try { window.localStorage.setItem(NOTIF_KEY, next ? "1" : "0"); } catch {}
-      return next;
-    });
-  }
 
   useEffect(() => {
     if (!user) return;
