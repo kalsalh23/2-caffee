@@ -201,6 +201,50 @@ function Orders({ notify }: { notify: (m: string) => void }) {
     if (error) return notify("تعذر التحديث");
     setOrders((p) => (p ?? []).map((o) => (o.id === id ? { ...o, status: status as OrderRecord["status"] } : o)));
     notify("تم تحديث الحالة");
+
+    // Add points when order is completed
+    if (status === "completed") {
+      const order = orders?.find((o) => o.id === id);
+      if (order) {
+        // Fetch order items with product points
+        const { data: orderItems } = await supabase
+          .from("order_items")
+          .select("product_id, quantity")
+          .eq("order_id", id);
+        
+        if (orderItems && orderItems.length > 0) {
+          const productIds = orderItems.map((item) => item.product_id);
+          const { data: products } = await supabase
+            .from("products")
+            .select("id, points")
+            .in("id", productIds);
+          
+          if (products) {
+            let totalPoints = 0;
+            for (const item of orderItems) {
+              const product = products.find((p) => p.id === item.product_id);
+              if (product && product.points) {
+                totalPoints += product.points * item.quantity;
+              }
+            }
+            
+            if (totalPoints > 0) {
+              // Update customer points in database
+              const { error: custError } = await supabase.rpc("add_customer_points", {
+                p_phone: order.phone,
+                p_points: totalPoints
+              });
+              
+              if (custError) {
+                console.error("Failed to add points:", custError);
+              } else {
+                notify(`تم إضافة ${totalPoints} نقطة للعميل`);
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   const STATUSES: OrderRecord["status"][] = ["new", "preparing", "ready", "completed", "cancelled"];
@@ -261,7 +305,7 @@ function Orders({ notify }: { notify: (m: string) => void }) {
 function Products({ notify }: { notify: (m: string) => void }) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [cats, setCats] = useState<Category[]>([]);
-  const [form, setForm] = useState<Partial<Product>>({ name_ar: "", name_en: "", base_price: 0, category_id: "", image_url: "", is_available: true });
+  const [form, setForm] = useState<Partial<Product>>({ name_ar: "", name_en: "", base_price: 0, category_id: "", image_url: "", is_available: true, points: 0 });
   const [editing, setEditing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -275,7 +319,7 @@ function Products({ notify }: { notify: (m: string) => void }) {
   useEffect(() => { load(); }, [load]);
 
   function reset() {
-    setForm({ name_ar: "", name_en: "", base_price: 0, category_id: cats[0]?.id ?? "", image_url: "", is_available: true });
+    setForm({ name_ar: "", name_en: "", base_price: 0, category_id: cats[0]?.id ?? "", image_url: "", is_available: true, points: 0 });
     setEditing(null);
   }
 
@@ -290,6 +334,7 @@ function Products({ notify }: { notify: (m: string) => void }) {
       image_url: form.image_url || null,
       is_available: form.is_available ?? true,
       price_mode: form.price_mode ?? "drink",
+      points: Number(form.points) || 0,
     };
     const { error } = editing
       ? await supabase.from("products").update(payload).eq("id", editing)
@@ -315,6 +360,7 @@ function Products({ notify }: { notify: (m: string) => void }) {
           <input className={inputCls} placeholder="الاسم بالعربية" value={form.name_ar ?? ""} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
           <input className={inputCls} placeholder="الاسم بالإنجليزية" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
           <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
+          <input className={inputCls} type="number" placeholder="النقاط" value={form.points ?? 0} onChange={(e) => setForm({ ...form, points: Number(e.target.value) })} />
           <select className={inputCls} value={form.category_id ?? ""} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
           </select>

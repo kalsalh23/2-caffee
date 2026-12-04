@@ -20,7 +20,8 @@ create table if not exists public.products (
   price_mode text not null default 'drink',
   is_featured boolean not null default false,
   is_available boolean not null default true,
-  sort_order int not null default 0
+  sort_order int not null default 0,
+  points int not null default 0
 );
 
 create table if not exists public.orders (
@@ -111,3 +112,29 @@ $$;
 
 revoke all on function public.get_user_orders(text) from public;
 grant execute on function public.get_user_orders(text) to anon, authenticated;
+
+-- Add points column to customers if not exists
+alter table public.customers add column if not exists points int not null default 0;
+
+-- Function to add points to customer
+create or replace function public.add_customer_points(p_phone text, p_points int)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.customers
+  set points = coalesce(points, 0) + p_points,
+      updated_at = now()
+  where phone = p_phone;
+  
+  if not found then
+    insert into public.customers (phone, name, points, active, created_at, updated_at)
+    values (p_phone, p_phone, p_points, true, now(), now());
+  end if;
+end;
+$$;
+
+revoke all on function public.add_customer_points(text, int) from public;
+grant execute on function public.add_customer_points(text, int) to anon, authenticated;

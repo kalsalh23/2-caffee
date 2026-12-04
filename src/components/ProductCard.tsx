@@ -36,11 +36,11 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-col flex-1 p-2.5">
-        <h3 className="font-extrabold text-[13px] text-brand-900 leading-snug line-clamp-1">{product.name_ar}</h3>
-        <p className="text-[10px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
+        <h3 className="font-extrabold text-[12px] text-brand-900 leading-snug line-clamp-1">{product.name_ar}</h3>
+        <p className="text-[9px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
         <div className="mt-auto pt-1.5 flex items-end justify-between">
           <div className="leading-none">
-            <span className="font-black text-brand-800 text-sm bg-brand-100 rounded-md px-2 py-1">{formatPrice(Number(product.base_price))}</span>
+            <span className="font-black text-brand-800 text-[11px] bg-brand-100 rounded-md px-2 py-1">{formatPrice(Number(product.base_price))}</span>
           </div>
           <span className="w-7 h-7 rounded-full border border-brand-300 text-brand-800 flex items-center justify-center group-hover:bg-[#3b2a20] group-hover:text-brand-50 group-hover:border-[#3b2a20] transition-colors">
             <PlusIcon className="w-3.5 h-3.5" />

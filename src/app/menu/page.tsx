@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage } from "@/lib/menu-config";
 import ProductCard from "@/components/ProductCard";
-import { BagIcon } from "@/components/icons";
+import { BagIcon, SearchIcon } from "@/components/icons";
 
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -14,6 +14,7 @@ export default function MenuPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string>("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
 
   function toggleExpand(slug: string) {
     setExpanded((prev) => {
@@ -60,9 +61,35 @@ export default function MenuPage() {
       .filter((g) => g.items.length > 0);
   }, [categories, products]);
 
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim()) return products;
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter(
+      (p) =>
+        p.name_ar.toLowerCase().includes(q) ||
+        p.name_en.toLowerCase().includes(q)
+    );
+  }, [products, searchQuery]);
+
   const visible = useMemo(
-    () => (activeCat ? grouped.filter((g) => g.category.slug === activeCat) : grouped),
-    [grouped, activeCat]
+    () =>
+      activeCat
+        ? grouped
+            .filter((g) => g.category.slug === activeCat)
+            .map((g) => ({
+              category: g.category,
+              items: g.items.filter((p) =>
+                filteredProducts.some((fp) => fp.id === p.id)
+              ),
+            }))
+            .filter((g) => g.items.length > 0)
+        : grouped.map((g) => ({
+            category: g.category,
+            items: g.items.filter((p) =>
+              filteredProducts.some((fp) => fp.id === p.id)
+            ),
+          })).filter((g) => g.items.length > 0),
+    [grouped, activeCat, filteredProducts]
   );
 
   return (
@@ -102,6 +129,23 @@ export default function MenuPage() {
             })}
           </div>
         </nav>
+      )}
+
+      {/* Search Bar */}
+      {!loading && !error && grouped.length > 0 && (
+        <div className="mx-auto max-w-3xl px-4 mt-3">
+          <div className="relative">
+            <SearchIcon className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث عن مشروب..."
+              className="w-full bg-white border border-brand-200 rounded-2xl py-2.5 pr-12 pl-4 text-sm font-medium text-brand-900 placeholder:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
+              autoComplete="off"
+            />
+          </div>
+        </div>
       )}
 
       {loading && (

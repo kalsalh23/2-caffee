@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
 import ProductCard from "@/components/ProductCard";
-import { StarIcon } from "@/components/icons";
+import { StarIcon, SearchIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -26,6 +26,7 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const slides = [{ ...hero, link: "/menu" }, ...ads];
 
@@ -71,13 +72,23 @@ export default function HomePage() {
     let dir = 1;
     let raf = 0;
     let last = performance.now();
+    let pausedUntil = 0;
     const step = (t: number) => {
+      if (t < pausedUntil) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
       const dt = t - last;
       last = t;
       el.scrollLeft += dir * (dt * 0.05);
       const max = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= max - 0.5) dir = -1;
-      else if (el.scrollLeft <= 0.5) dir = 1;
+      if (el.scrollLeft >= max - 0.5) {
+        dir = -1;
+        pausedUntil = t + 1500; // pause 1.5s at end
+      } else if (el.scrollLeft <= 0.5) {
+        dir = 1;
+        pausedUntil = t + 1500; // pause 1.5s at start
+      }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -139,7 +150,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
       <section className="mt-3 rounded-3xl bg-gradient-to-bl from-brand-900 via-brand-800 to-brand-600 text-cream relative overflow-hidden [perspective:1200px]">
-        <div className="relative h-64">
+        <div className="relative h-56">
           {slides.map((s, i) => (
             <div
               key={i}
@@ -193,6 +204,23 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Search Bar */}
+      {!loading && !error && products.length > 0 && (
+        <div className="mx-auto max-w-lg px-4 mt-4">
+          <div className="relative">
+            <SearchIcon className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث عن مشروب..."
+              className="w-full bg-white border border-brand-200 rounded-2xl py-2.5 pr-12 pl-4 text-sm font-medium text-brand-900 placeholder:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
+              autoComplete="off"
+            />
+          </div>
+        </div>
+      )}
 
       {bestSellers.length > 0 && (
         <section className="mt-6">

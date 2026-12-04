@@ -21,6 +21,7 @@ export type Product = {
   is_available: boolean;
   sort_order: number;
   categories?: { slug: string } | null;
+  points: number;
 };
 
 export type Extra = { id: string; label: string; price: number };

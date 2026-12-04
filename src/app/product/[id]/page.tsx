@@ -279,6 +279,18 @@ export default function ProductPage() {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 via-transparent to-brand-950/10" />
 
+        {/* Points Badge */}
+        {product.points && product.points > 0 && (
+          <div className="absolute bottom-3 left-3 z-10">
+            <div className="inline-flex items-center gap-1.5 bg-brand-950/90 text-amber-300 backdrop-blur-xl rounded-full px-3 py-1.5 shadow-lg shadow-brand-950/40 border border-amber-300/30">
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              <span className="font-black text-xs tracking-wide">{product.points} نقطة</span>
+            </div>
+          </div>
+        )}
+
         <div className="absolute top-4 inset-x-4 flex items-center justify-between">
           <button
             onClick={() => router.back()}
