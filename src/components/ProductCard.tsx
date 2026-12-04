@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/menu-config";
-import { PlusIcon } from "./icons";
+import { PlusIcon, StarIcon } from "./icons";
 
 export default function ProductCard({ product, free = false }: { product: Product; free?: boolean }) {
   const [loaded, setLoaded] = useState(false);
@@ -34,8 +34,8 @@ export default function ProductCard({ product, free = false }: { product: Produc
           </span>
         )}
         {free && (
-          <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">
-            مشمول في اشتراكك
+          <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-amber-400 text-white flex items-center justify-center shadow-md z-10">
+            <StarIcon className="w-4 h-4" />
           </span>
         )}
       </div>
