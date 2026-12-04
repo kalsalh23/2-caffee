@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 
-type Row = { status: string; subscription_plans: { product_ids: string[]; start_hour: number; end_hour: number } | null };
+type Plan = { product_ids: string[]; start_hour: number; end_hour: number };
+type Row = { status: string; subscription_plans: Plan | Plan[] | null };
 
 export function useFreeProductIds(): Set<string> {
   const { user } = useAuth();
@@ -22,8 +23,8 @@ export function useFreeProductIds(): Set<string> {
       if (!active) return;
       const h = new Date().getHours();
       const s = new Set<string>();
-      for (const r of (data as Row[]) ?? []) {
-        const p = r.subscription_plans;
+      for (const r of (data as unknown as Row[]) ?? []) {
+        const p = Array.isArray(r.subscription_plans) ? r.subscription_plans[0] : r.subscription_plans;
         if (p && h >= p.start_hour && h < p.end_hour) {
           (p.product_ids ?? []).forEach((id) => s.add(id));
         }
