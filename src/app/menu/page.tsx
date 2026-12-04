@@ -95,7 +95,7 @@ export default function MenuPage() {
   return (
     <main className="pb-4">
       {!loading && !error && grouped.length > 0 && (
-        <nav className="sticky top-16 z-40 bg-cream/95 backdrop-blur py-2.5 border-b border-brand-100">
+        <nav className="sticky top-14 z-40 bg-cream/95 backdrop-blur py-2.5 border-b border-brand-100">
           <div className="mx-auto max-w-3xl flex gap-2 overflow-x-auto no-scrollbar px-4">
             <button
               onClick={() => setActiveCat("")}
@@ -217,3 +217,4 @@ export default function MenuPage() {
     </main>
   );
 }
+

@@ -45,10 +45,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       </h1>
       <p className="mt-2 text-sm font-bold text-brand-500 min-h-[1.25rem]">{sub}</p>
 
-      <div className="absolute bottom-14 w-24 h-1.5 bg-brand-200/60 rounded-full overflow-hidden">
-        <div className="h-full bg-brand-700 rounded-full animate-[load_3.2s_ease-out_forwards]" style={{ transformOrigin: "left" }} />
-      </div>
-      <style>{`@keyframes load{from{width:0}to{width:100%}}`}</style>
+      <div className="absolute bottom-14 w-8 h-8 rounded-full border-[3px] border-brand-200/70 border-t-brand-700 animate-spin" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
 import NotificationWatcher from "@/components/NotificationWatcher";
 
@@ -42,8 +43,10 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <FavoritesProvider>
-              <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
-              <NotificationWatcher />
+              <LanguageProvider>
+                <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+                <NotificationWatcher />
+              </LanguageProvider>
             </FavoritesProvider>
           </CartProvider>
         </AuthProvider>

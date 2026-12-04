@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HomeIcon, MenuIcon, StarIcon, ReceiptIcon } from "./icons";
+import { HomeIcon, ClockIcon, StarIcon, ReceiptIcon } from "./icons";
 
 const TABS = [
   { href: "/", label: "الرئيسية", Icon: HomeIcon },
-  { href: "/menu", label: "المنيو", Icon: MenuIcon },
+  { href: "/subscriptions", label: "اشتراكات", Icon: ClockIcon },
   { href: "/points", label: "النقاط", Icon: StarIcon },
   { href: "/orders", label: "طلباتي", Icon: ReceiptIcon },
 ];

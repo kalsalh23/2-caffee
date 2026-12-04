@@ -12,7 +12,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -25,6 +25,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "notifications", label: "الإشعارات" },
   { key: "ads", label: "الإعلانات" },
   { key: "discounts", label: "كود الخصم" },
+  { key: "subs", label: "باقات الاشتراك" },
   { key: "hero", label: "الهيرو" },
   { key: "settings", label: "الإعدادات" },
   { key: "security", label: "الأمان" },
@@ -102,6 +103,7 @@ export default function AdminPage() {
           {tab === "notifications" && <Notifications notify={notify} />}
           {tab === "ads" && <Ads notify={notify} />}
           {tab === "discounts" && <Discounts notify={notify} />}
+          {tab === "subs" && <Subscriptions notify={notify} />}
           {tab === "hero" && <Hero notify={notify} />}
           {tab === "settings" && <Settings notify={notify} />}
           {tab === "security" && <Security notify={notify} />}
@@ -661,6 +663,61 @@ function Discounts({ notify }: { notify: (m: string) => void }) {
           <button className={btnPrimary} onClick={save}>حفظ</button>
           {existing && <button className={btnDanger} onClick={remove}>حذف</button>}
         </div>
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Subscriptions ---------------- */
+function Subscriptions({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Array<{ id: string; title: string; time_label: string; price: number; active: boolean }>>([]);
+  const [title, setTitle] = useState("");
+  const [timeLabel, setTimeLabel] = useState("");
+  const [price, setPrice] = useState(0);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("subscription_plans").select("*").order("sort_order");
+    setRows((data as Array<{ id: string; title: string; time_label: string; price: number; active: boolean }>) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function add() {
+    if (!title.trim()) return notify("اسم الباقة مطلوب");
+    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price, active: true, sort_order: rows.length });
+    setTitle(""); setTimeLabel(""); setPrice(0); notify("تمت الإضافة"); load();
+  }
+  async function toggle(r: { id: string; active: boolean }) {
+    await supabase.from("subscription_plans").update({ active: !r.active }).eq("id", r.id); load();
+  }
+  async function del(id: string) {
+    if (!confirm("حذف؟")) return;
+    await supabase.from("subscription_plans").delete().eq("id", id); load();
+  }
+  return (
+    <Card title="باقات الاشتراك">
+      <div className="flex flex-col gap-2 mb-3">
+        <Field label="اسم الباقة">
+          <input className={inputCls} placeholder="مثال: باقة الصباح" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field label="الفترة الزمنية">
+          <input className={inputCls} placeholder="مثال: 9 - 11 صباحاً" value={timeLabel} onChange={(e) => setTimeLabel(e.target.value)} />
+        </Field>
+        <Field label="السعر (ل.س)">
+          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+        </Field>
+        <button className={btnPrimary} onClick={add}>إضافة باقة</button>
+      </div>
+      <div className="space-y-2">
+        {rows.map((r) => (
+          <div key={r.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
+            <div>
+              <p className="font-bold text-sm">{r.title}</p>
+              <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {formatPrice(Number(r.price))}</p>
+            </div>
+            <div className="flex gap-2">
+              <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
+              <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
+            </div>
+          </div>
+        ))}
       </div>
     </Card>
   );

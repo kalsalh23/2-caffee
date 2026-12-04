@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -33,7 +33,7 @@ export default function ClientLayoutWrapper({
       {!showSplash && !isBare && (
         <>
           <TopBar />
-          <main className="pt-16 pb-16 min-h-screen">{children}</main>
+          <main className="pt-14 pb-16 min-h-screen">{children}</main>
           <SiteFooter />
           <BottomNav />
         </>
