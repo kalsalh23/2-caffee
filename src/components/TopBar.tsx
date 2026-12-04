@@ -60,14 +60,14 @@ export default function TopBar() {
   if (loading) {
     return (
       <header className="fixed top-0 inset-x-0 z-40 bg-brand-900 border-b border-brand-800">
-        <div className="mx-auto max-w-lg h-18" />
+        <div className="mx-auto max-w-lg h-14" />
       </header>
     );
   }
 
   return (
       <header className="fixed top-0 inset-x-0 z-40 bg-brand-900/95 backdrop-blur border-b border-brand-800 shadow-lg shadow-brand-950/30">
-        <div className="mx-auto max-w-lg h-18 flex items-center justify-between px-4">
+        <div className="mx-auto max-w-lg h-14 flex items-center justify-between px-4">
         <Link
           href={user ? "/profile" : "/login"}
           className="flex items-center gap-2 text-brand-50 active:opacity-70 transition-opacity"
@@ -149,4 +149,5 @@ export default function TopBar() {
     </header>
   );
 }
+
 
