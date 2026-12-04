@@ -42,7 +42,8 @@ export default function SubscriptionsPage() {
       return;
     }
     if (existing) return;
-    await supabase.from("subscription_requests").insert({ plan_id: p.id, phone: user.phone, name: user.name, status: "pending" });
+    const { error } = await supabase.from("subscription_requests").insert({ plan_id: p.id, phone: user.phone, name: user.name, status: "pending" });
+    if (error) { setMsg("تعذر إرسال الطلب"); return; }
     setMsg("تم إرسال طلب الاشتراك، بانتظار الموافقة");
     load();
   }
