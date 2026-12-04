@@ -377,7 +377,7 @@ function Products({ notify }: { notify: (m: string) => void }) {
             <input className={inputCls} placeholder="e.g. Espresso" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
           </Field>
           <Field label="السعر (ل.س)">
-            <input className={inputCls} type="number" placeholder="0" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
+            <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={form.base_price ? String(form.base_price) : ""} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value.replace(/[^\d]/g, "")) })} />
           </Field>
           <Field label="النقاط المكتسبة من المنتج">
             <input className={inputCls} type="number" placeholder="0" value={form.points ?? 0} onChange={(e) => setForm({ ...form, points: Number(e.target.value) })} />
@@ -470,7 +470,7 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
           <input className={inputCls} type="number" placeholder="0" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
         </Field>
         <Field label="سعر المكافأة (ل.س) — يُحتسب في المبيعات">
-          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+          <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={price ? String(price) : ""} onChange={(e) => setPrice(Number(e.target.value.replace(/[^\d]/g, "")))} />
         </Field>
         <button className={btnPrimary} onClick={add}>إضافة</button>
       </div>
@@ -734,7 +734,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
           </Field>
         </div>
         <Field label="السعر (ل.س)">
-          <input className={inputCls} type="text" inputMode="numeric" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} />
+          <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} />
         </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>
