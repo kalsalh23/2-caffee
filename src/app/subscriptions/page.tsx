@@ -1,11 +1,12 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { formatPrice } from "@/lib/menu-config";
 import { ClockIcon } from "@/components/icons";
+
+const lira = (n: number) => `${Number(n || 0).toLocaleString("en-US")} ل.س`;
 
 type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
 type Req = { id: string; plan_id: string; status: string };
@@ -84,7 +85,7 @@ export default function SubscriptionsPage() {
               <div className="p-3">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{p.title}</p>
                 <p className="text-[11px] text-brand-800/60 font-semibold">{p.time_label}</p>
-                <p className="mt-1 font-black text-brand-700 text-sm">{formatPrice(Number(p.price))}</p>
+                <p className="mt-1 font-black text-brand-700 text-sm">{lira(Number(p.price))}</p>
               </div>
             </button>
           );
@@ -103,7 +104,7 @@ export default function SubscriptionsPage() {
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-extrabold text-brand-900">{open.title}</h3>
-                <span className="font-black text-brand-700">{formatPrice(Number(open.price))}</span>
+                <span className="font-black text-brand-700">{lira(Number(open.price))}</span>
               </div>
               <p className="flex items-center gap-2 text-sm font-bold text-brand-800/70">
                 <ClockIcon className="w-4 h-4 text-brand-600" />

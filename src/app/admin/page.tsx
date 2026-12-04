@@ -768,7 +768,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
               </div>
               <div className="min-w-0">
                 <p className="font-bold text-sm truncate">{r.title}</p>
-                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {formatPrice(Number(r.price))} · {r.product_ids?.length ?? 0} منتج</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج</p>
               </div>
             </div>
             <div className="flex gap-1.5">
