@@ -677,7 +677,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [title, setTitle] = useState("");
   const [timeLabel, setTimeLabel] = useState("");
-  const [price, setPrice] = useState(0);
+  const [price, setPrice] = useState("");
   const [image, setImage] = useState("");
   const [startHour, setStartHour] = useState(9);
   const [endHour, setEndHour] = useState(11);
@@ -694,8 +694,8 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   }
   async function add() {
     if (!title.trim()) return notify("اسم الباقة مطلوب");
-    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, sort_order: rows.length });
-    setTitle(""); setTimeLabel(""); setPrice(0); setImage(""); setSelected([]); notify("تمت الإضافة"); load();
+    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, sort_order: rows.length });
+    setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); notify("تمت الإضافة"); load();
   }
   async function toggle(r: PlanRow) {
     await supabase.from("subscription_plans").update({ active: !r.active }).eq("id", r.id); load();
@@ -722,7 +722,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
           </Field>
         </div>
         <Field label="السعر (ل.س)">
-          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value)} />
         </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>
