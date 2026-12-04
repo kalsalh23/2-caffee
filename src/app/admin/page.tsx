@@ -682,6 +682,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [startHour, setStartHour] = useState(9);
   const [endHour, setEndHour] = useState(11);
   const [selected, setSelected] = useState<string[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
   const load = useCallback(async () => {
     const { data } = await supabase.from("subscription_plans").select("*").order("sort_order");
     setRows((data as PlanRow[]) ?? []);
@@ -692,10 +693,21 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   function toggleProd(id: string) {
     setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   }
-  async function add() {
+  function reset() {
+    setEditing(null); setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); setStartHour(9); setEndHour(11);
+  }
+  function edit(r: PlanRow) {
+    setEditing(r.id); setTitle(r.title); setTimeLabel(r.time_label); setPrice(String(r.price ?? "")); setImage(r.image_url ?? ""); setSelected(r.product_ids ?? []); setStartHour(r.start_hour); setEndHour(r.end_hour);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function save() {
     if (!title.trim()) return notify("اسم الباقة مطلوب");
-    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, sort_order: rows.length });
-    setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); notify("تمت الإضافة"); load();
+    const payload = { title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true };
+    const { error } = editing
+      ? await supabase.from("subscription_plans").update(payload).eq("id", editing)
+      : await supabase.from("subscription_plans").insert({ ...payload, sort_order: rows.length });
+    if (error) return notify("تعذر الحفظ");
+    notify(editing ? "تم التعديل" : "تمت الإضافة"); reset(); load();
   }
   async function toggle(r: PlanRow) {
     await supabase.from("subscription_plans").update({ active: !r.active }).eq("id", r.id); load();
@@ -722,7 +734,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
           </Field>
         </div>
         <Field label="السعر (ل.س)">
-          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input className={inputCls} type="text" inputMode="numeric" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} />
         </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>
@@ -739,7 +751,10 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
             ))}
           </div>
         </div>
-        <button className={btnPrimary} onClick={add}>إضافة باقة</button>
+        <div className="flex gap-2">
+          <button className={btnPrimary} onClick={save}>{editing ? "حفظ التعديل" : "إضافة باقة"}</button>
+          {editing && <button className={btnGhost} onClick={reset}>إلغاء</button>}
+        </div>
       </div>
       <div className="space-y-2">
         {rows.map((r) => (
@@ -756,7 +771,8 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
                 <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {formatPrice(Number(r.price))} · {r.product_ids?.length ?? 0} منتج</p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
+              <button className={btnGhost} onClick={() => edit(r)}>تعديل</button>
               <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
               <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
             </div>
