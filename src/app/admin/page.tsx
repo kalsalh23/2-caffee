@@ -175,6 +175,15 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-brand-800/70 mb-1.5">{label}</label>
+      {children}
+    </div>
+  );
+}
+
 /* ---------------- Orders ---------------- */
 function Orders({ notify }: { notify: (m: string) => void }) {
   const [orders, setOrders] = useState<OrderRecord[] | null>(null);
@@ -357,13 +366,23 @@ function Products({ notify }: { notify: (m: string) => void }) {
     <>
       <Card title={editing ? "تعديل منتج" : "إضافة منتج"}>
         <div className="grid grid-cols-1 gap-2">
-          <input className={inputCls} placeholder="الاسم بالعربية" value={form.name_ar ?? ""} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
-          <input className={inputCls} placeholder="الاسم بالإنجليزية" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
-          <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
-          <input className={inputCls} type="number" placeholder="النقاط" value={form.points ?? 0} onChange={(e) => setForm({ ...form, points: Number(e.target.value) })} />
-          <select className={inputCls} value={form.category_id ?? ""} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
-          </select>
+          <Field label="اسم المنتج بالعربية">
+            <input className={inputCls} placeholder="مثال: إسبريسو" value={form.name_ar ?? ""} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
+          </Field>
+          <Field label="اسم المنتج بالإنجليزية">
+            <input className={inputCls} placeholder="e.g. Espresso" dir="ltr" value={form.name_en ?? ""} onChange={(e) => setForm({ ...form, name_en: e.target.value })} />
+          </Field>
+          <Field label="السعر (ل.س)">
+            <input className={inputCls} type="number" placeholder="0" value={form.base_price ?? 0} onChange={(e) => setForm({ ...form, base_price: Number(e.target.value) })} />
+          </Field>
+          <Field label="النقاط المكتسبة من المنتج">
+            <input className={inputCls} type="number" placeholder="0" value={form.points ?? 0} onChange={(e) => setForm({ ...form, points: Number(e.target.value) })} />
+          </Field>
+          <Field label="الفئة">
+            <select className={inputCls} value={form.category_id ?? ""} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
+              {cats.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
+            </select>
+          </Field>
           <div className="sm:col-span-2">
             <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة المنتج</label>
             <ImageUpload value={form.image_url ?? ""} onChange={(u) => setForm({ ...form, image_url: u })} />
@@ -437,12 +456,18 @@ function Rewards({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="المكافآت">
       <div className="flex flex-col gap-2 mb-3">
-        <select className={inputCls} value={productId} onChange={(e) => setProductId(e.target.value)}>
-          <option value="">اختر منتجاً</option>
-          {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
-        </select>
-        <input className={inputCls} type="number" placeholder="النقاط" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
-        <input className={inputCls} type="number" placeholder="السعر (ل.س)" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+        <Field label="المنتج المكافأة">
+          <select className={inputCls} value={productId} onChange={(e) => setProductId(e.target.value)}>
+            <option value="">اختر منتجاً</option>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
+          </select>
+        </Field>
+        <Field label="النقاط اللازمة للاستبدال">
+          <input className={inputCls} type="number" placeholder="0" value={points} onChange={(e) => setPoints(Number(e.target.value))} />
+        </Field>
+        <Field label="سعر المكافأة (ل.س) — يُحتسب في المبيعات">
+          <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+        </Field>
         <button className={btnPrimary} onClick={add}>إضافة</button>
       </div>
       <div className="space-y-2">
@@ -550,8 +575,12 @@ function Points({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="النقاط">
       <div className="flex flex-col gap-2 mb-3">
-        <input className={inputCls} placeholder="رقم الجوال" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <input className={inputCls} type="number" placeholder="النقاط" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+        <Field label="رقم جوال العميل">
+          <input className={inputCls} placeholder="05xxxxxxxx" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </Field>
+        <Field label="النقاط (موجب للإضافة، سالب للخصم)">
+          <input className={inputCls} type="number" placeholder="0" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+        </Field>
         <button className={btnPrimary} onClick={apply}>تطبيق</button>
       </div>
       <div className="space-y-2">
@@ -611,8 +640,12 @@ function Discounts({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="كود الخصم">
       <div className="space-y-2">
-        <input className={inputCls} placeholder="الكود (مثال: COFFEE20)" dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} />
-        <input className={inputCls} type="number" placeholder="نسبة الخصم %" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+        <Field label="كود الخصم">
+          <input className={inputCls} placeholder="مثال: COFFEE20" dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} />
+        </Field>
+        <Field label="نسبة الخصم %">
+          <input className={inputCls} type="number" placeholder="0" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+        </Field>
         <div>
           <p className="text-xs font-bold text-brand-800/70 mb-1.5">المنتجات المشمولة (يمكن اختيار عدة)</p>
           <div className="max-h-56 overflow-y-auto border border-brand-100 rounded-xl p-2 space-y-1">
@@ -690,16 +723,20 @@ function Sales() {
   return (
     <Card title="المبيعات">
       <div className="flex flex-col gap-2 mb-3">
-        <select className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value as "day" | "week" | "month")}>
-          <option value="day">يوم</option>
-          <option value="week">أسبوع</option>
-          <option value="month">شهر</option>
-        </select>
-        <select className={inputCls} value={type} onChange={(e) => setType(e.target.value as "all" | "order" | "reward")}>
-          <option value="all">الكل</option>
-          <option value="order">الطلبات</option>
-          <option value="reward">المكافآت فقط</option>
-        </select>
+        <Field label="الفترة">
+          <select className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value as "day" | "week" | "month")}>
+            <option value="day">يوم</option>
+            <option value="week">أسبوع</option>
+            <option value="month">شهر</option>
+          </select>
+        </Field>
+        <Field label="نوع المبيعات">
+          <select className={inputCls} value={type} onChange={(e) => setType(e.target.value as "all" | "order" | "reward")}>
+            <option value="all">الكل</option>
+            <option value="order">الطلبات</option>
+            <option value="reward">المكافآت فقط</option>
+          </select>
+        </Field>
       </div>
       <div className="rounded-2xl bg-[#3b2a20] text-brand-50 p-4 mb-3 flex items-center justify-between">
         <span className="font-bold text-sm">الإجمالي</span>
@@ -743,8 +780,12 @@ function Notifications({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="الإشعارات">
       <div className="space-y-2 mb-3">
-        <input className={inputCls} placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea className={inputCls} placeholder="النص" value={body} onChange={(e) => setBody(e.target.value)} />
+        <Field label="عنوان الإشعار">
+          <input className={inputCls} placeholder="مثال: عرض جديد" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field label="نص الإشعار">
+          <textarea className={inputCls} placeholder="تفاصيل الإشعار" value={body} onChange={(e) => setBody(e.target.value)} />
+        </Field>
         <button className={btnPrimary} onClick={add}>إضافة إشعار</button>
       </div>
       <div className="space-y-2">
@@ -783,12 +824,16 @@ function Ads({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="الإعلانات">
       <div className="space-y-2 mb-3">
-        <input className={inputCls} placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Field label="عنوان الإعلان">
+          <input className={inputCls} placeholder="مثال: عرض الصيف" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الإعلان</label>
           <ImageUpload value={image} onChange={setImage} />
         </div>
-        <input className={inputCls} placeholder="الرابط (اختياري)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="الرابط عند الضغط (اختياري)">
+          <input className={inputCls} placeholder="https://..." dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
+        </Field>
         <button className={btnPrimary} onClick={add}>إضافة إعلان</button>
       </div>
       <div className="space-y-2">
@@ -832,9 +877,15 @@ function Hero({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="الهيرو (البانر الرئيسي)">
       <div className="space-y-2">
-        <input className={inputCls} placeholder="العنوان" value={value.title ?? ""} onChange={(e) => setValue({ ...value, title: e.target.value })} />
-        <input className={inputCls} placeholder="العنوان الفرعي" value={value.subtitle ?? ""} onChange={(e) => setValue({ ...value, subtitle: e.target.value })} />
-        <input className={inputCls} placeholder="نص الزر" value={value.cta ?? ""} onChange={(e) => setValue({ ...value, cta: e.target.value })} />
+        <Field label="العنوان الرئيسي">
+          <input className={inputCls} placeholder="أهلاً بيكم في 2 قهوة" value={value.title ?? ""} onChange={(e) => setValue({ ...value, title: e.target.value })} />
+        </Field>
+        <Field label="العنوان الفرعي">
+          <input className={inputCls} placeholder="قهوة مختصة في حماة" value={value.subtitle ?? ""} onChange={(e) => setValue({ ...value, subtitle: e.target.value })} />
+        </Field>
+        <Field label="نص الزر">
+          <input className={inputCls} placeholder="اطلب الآن" value={value.cta ?? ""} onChange={(e) => setValue({ ...value, cta: e.target.value })} />
+        </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الخلفية (اختياري)</label>
           <ImageUpload value={value.image} onChange={(u) => setValue({ ...value, image: u })} />
@@ -861,7 +912,9 @@ function Settings({ notify }: { notify: (m: string) => void }) {
     <Card title="الإعدادات العامة">
       <div className="space-y-2">
         {fields.map((f) => (
-          <input key={f.k} className={inputCls} placeholder={f.label} value={value[f.k] ?? ""} onChange={(e) => setValue({ ...value, [f.k]: e.target.value })} />
+          <Field key={f.k} label={f.label}>
+            <input className={inputCls} placeholder={f.label} value={value[f.k] ?? ""} onChange={(e) => setValue({ ...value, [f.k]: e.target.value })} />
+          </Field>
         ))}
         <button className={btnPrimary} onClick={submit}>حفظ</button>
       </div>
@@ -885,9 +938,15 @@ function Security({ notify }: { notify: (m: string) => void }) {
   return (
     <Card title="الأمان وتغيير كلمة السر">
       <div className="space-y-2">
-        <input className={inputCls} placeholder="اسم المستخدم" dir="ltr" value={u} onChange={(e) => setU(e.target.value)} />
-        <input className={inputCls} type="password" placeholder="كلمة السر الجديدة" dir="ltr" value={p} onChange={(e) => setP(e.target.value)} />
-        <input className={inputCls} type="password" placeholder="تأكيد كلمة السر" dir="ltr" value={p2} onChange={(e) => setP2(e.target.value)} />
+        <Field label="اسم المستخدم">
+          <input className={inputCls} placeholder="coffee" dir="ltr" value={u} onChange={(e) => setU(e.target.value)} />
+        </Field>
+        <Field label="كلمة السر الجديدة">
+          <input className={inputCls} type="password" placeholder="••••••" dir="ltr" value={p} onChange={(e) => setP(e.target.value)} />
+        </Field>
+        <Field label="تأكيد كلمة السر">
+          <input className={inputCls} type="password" placeholder="••••••" dir="ltr" value={p2} onChange={(e) => setP2(e.target.value)} />
+        </Field>
         <button className={btnPrimary} onClick={submit}>تحديث</button>
       </div>
     </Card>
