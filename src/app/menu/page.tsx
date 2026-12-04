@@ -6,7 +6,7 @@ import { Category, Product } from "@/lib/types";
 import { categoryImage } from "@/lib/menu-config";
 import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
-import { BagIcon, SearchIcon } from "@/components/icons";
+import { BagIcon, SearchIcon, StarIcon } from "@/components/icons";
 
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -17,6 +17,18 @@ export default function MenuPage() {
   const freeIds = useFreeProductIds();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
+
+  useEffect(() => {
+    supabase.from("discounts").select("percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
+      const d = (data as Array<{ percent: number; product_ids: string[] }>)?.[0];
+      if (d?.product_ids?.length) {
+        supabase.from("products").select("*, categories(slug)").in("id", d.product_ids).then(({ data: prods }) => {
+          setDiscountProducts(((prods as Product[]) ?? []).map((p) => ({ product: p, percent: d.percent })));
+        });
+      }
+    });
+  }, []);
 
   function toggleExpand(slug: string) {
     setExpanded((prev) => {
@@ -180,6 +192,22 @@ export default function MenuPage() {
 
       {!loading && !error && (
         <div className="mx-auto max-w-3xl px-4">
+          {discountProducts.length > 0 && (
+            <section className="mt-6">
+              <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
+                <StarIcon className="w-4 h-4 text-green-600" />
+                خصومات وعروض
+              </h2>
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+                {discountProducts.map(({ product, percent }) => (
+                  <div key={product.id} className="relative w-36 shrink-0">
+                    <ProductCard product={product} free={freeIds.has(product.id)} />
+                    <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">خصم {percent}%</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           {visible.map(({ category, items }) => {
             const isExpanded = expanded.has(category.slug);
             const shown = isExpanded ? items : items.slice(0, 6);
