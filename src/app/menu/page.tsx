@@ -6,7 +6,7 @@ import { Category, Product } from "@/lib/types";
 import { categoryImage } from "@/lib/menu-config";
 import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
-import { BagIcon, SearchIcon, StarIcon } from "@/components/icons";
+import { BagIcon, SearchIcon, StarIcon, InstagramIcon, PhoneIcon, CodeIcon } from "@/components/icons";
 
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -18,6 +18,7 @@ export default function MenuPage() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
+  const [showDevs, setShowDevs] = useState(false);
 
   useEffect(() => {
     supabase.from("discounts").select("percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
@@ -242,6 +243,48 @@ export default function MenuPage() {
               </section>
             );
           })}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="mx-auto max-w-3xl px-4 mt-8 mb-4 flex items-center justify-center gap-3">
+          <a href="tel:0986740110" aria-label="اتصل بنا" className="w-11 h-11 rounded-2xl bg-white border border-brand-100 shadow-sm flex items-center justify-center text-brand-700 active:scale-95 transition-transform">
+            <PhoneIcon className="w-5 h-5" />
+          </a>
+          <a href="https://instagram.com/two.qahwa" target="_blank" rel="noopener noreferrer" aria-label="انستغرام" className="w-11 h-11 rounded-2xl bg-white border border-brand-100 shadow-sm flex items-center justify-center text-brand-700 active:scale-95 transition-transform">
+            <InstagramIcon className="w-5 h-5" />
+          </a>
+          <button onClick={() => setShowDevs(true)} aria-label="مطورو التطبيق" className="w-11 h-11 rounded-2xl bg-white border border-brand-100 shadow-sm flex items-center justify-center text-brand-700 active:scale-95 transition-transform">
+            <CodeIcon className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {showDevs && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => setShowDevs(false)}>
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 animate-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-900 flex items-center justify-center mb-3">
+              <CodeIcon className="w-7 h-7 text-brand-50" />
+            </div>
+            <h3 className="text-lg font-extrabold text-center text-brand-900">مطورو التطبيق</h3>
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-brand-50 border border-brand-100">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-brand-50 font-extrabold">ق</div>
+                <div>
+                  <p className="font-extrabold text-sm text-brand-900">قصي مهند الصالح</p>
+                  <p className="text-[11px] text-brand-800/60 font-semibold">مطور التطبيق</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-brand-50 border border-brand-100">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-brand-50 font-extrabold">ب</div>
+                <div>
+                  <p className="font-extrabold text-sm text-brand-900">براء دهبية</p>
+                  <p className="text-[11px] text-brand-800/60 font-semibold">مطورة التطبيق</p>
+                </div>
+              </div>
+            </div>
+            <button onClick={() => setShowDevs(false)} className="mt-4 w-full text-center text-sm font-bold text-brand-800/60">إغلاق</button>
+          </div>
         </div>
       )}
     </main>
