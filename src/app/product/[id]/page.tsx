@@ -10,6 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import { saveOrderRef } from "@/lib/orders";
+import { useFreeProductIds } from "@/lib/subscription";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function ProductPage() {
@@ -18,6 +19,7 @@ export default function ProductPage() {
   const { dispatch, count } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { isFav, toggle: toggleFav } = useFavorites();
+  const freeIds = useFreeProductIds();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -85,7 +87,8 @@ export default function ProductPage() {
     : 0;
 
   const hasDiscount = !!(discount && product && discount.productIds.includes(product.id));
-  const finalUnit = hasDiscount ? unitPrice * (1 - discount!.percent / 100) : unitPrice;
+  const isFree = !!(product && freeIds.has(product.id));
+  const finalUnit = isFree ? 0 : hasDiscount ? unitPrice * (1 - discount!.percent / 100) : unitPrice;
 
   function toggleExtra(exId: string) {
     setExtraIds((prev) => (prev.includes(exId) ? prev.filter((x) => x !== exId) : [...prev, exId]));
@@ -326,8 +329,13 @@ export default function ProductPage() {
               <p className="text-sm text-brand-800/60 font-semibold mt-1" dir="ltr">{product.name_en}</p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-2xl font-black text-brand-700 whitespace-nowrap">{formatPrice(hasDiscount ? finalUnit : basePrice)}</p>
-              {hasDiscount && (
+              <p className="text-2xl font-black text-brand-700 whitespace-nowrap">{isFree ? "مجاني" : formatPrice(hasDiscount ? finalUnit : basePrice)}</p>
+              {isFree && (
+                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-green-700 bg-green-50 rounded-full px-2 py-0.5">
+                  مشمول في اشتراكك
+                </span>
+              )}
+              {hasDiscount && !isFree && (
                 <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-green-700 bg-green-50 rounded-full px-2 py-0.5">
                   خصم {discount!.percent}%
                 </span>

@@ -6,7 +6,7 @@ import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/menu-config";
 import { PlusIcon } from "./icons";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, free = false }: { product: Product; free?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <Link
@@ -33,6 +33,11 @@ export default function ProductCard({ product }: { product: Product }) {
             الأكثر طلباً
           </span>
         )}
+        {free && (
+          <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">
+            مشمول في اشتراكك
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col flex-1 p-2.5">
@@ -40,7 +45,11 @@ export default function ProductCard({ product }: { product: Product }) {
         <p className="text-[9px] text-brand-500 font-medium mt-0.5 line-clamp-1" dir="ltr">{product.name_en}</p>
         <div className="mt-auto pt-1.5 flex items-end justify-between">
           <div className="leading-none">
-            <span className="font-black text-brand-800 text-[11px] bg-brand-100 rounded-md px-2 py-1">{formatPrice(Number(product.base_price))}</span>
+            {free ? (
+              <span className="font-black text-green-600 text-[11px] bg-green-50 rounded-md px-2 py-1">مجاني</span>
+            ) : (
+              <span className="font-black text-brand-800 text-[11px] bg-brand-100 rounded-md px-2 py-1">{formatPrice(Number(product.base_price))}</span>
+            )}
           </div>
           <span className="w-7 h-7 rounded-full border border-brand-300 text-brand-800 flex items-center justify-center group-hover:bg-[#3b2a20] group-hover:text-brand-50 group-hover:border-[#3b2a20] transition-colors">
             <PlusIcon className="w-3.5 h-3.5" />

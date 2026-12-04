@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage } from "@/lib/menu-config";
+import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
 import { BagIcon, SearchIcon } from "@/components/icons";
 
@@ -13,6 +14,7 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string>("");
+  const freeIds = useFreeProductIds();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -198,7 +200,7 @@ export default function MenuPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {shown.map((p) => (
-                    <ProductCard key={p.id} product={p} />
+                    <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
                   ))}
                 </div>
                 {hasMore && (

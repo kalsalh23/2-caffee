@@ -12,7 +12,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs" | "subreq";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -26,6 +26,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "ads", label: "الإعلانات" },
   { key: "discounts", label: "كود الخصم" },
   { key: "subs", label: "باقات الاشتراك" },
+  { key: "subreq", label: "طلبات اشتراك" },
   { key: "hero", label: "الهيرو" },
   { key: "settings", label: "الإعدادات" },
   { key: "security", label: "الأمان" },
@@ -104,6 +105,7 @@ export default function AdminPage() {
           {tab === "ads" && <Ads notify={notify} />}
           {tab === "discounts" && <Discounts notify={notify} />}
           {tab === "subs" && <Subscriptions notify={notify} />}
+          {tab === "subreq" && <SubscriptionRequests notify={notify} />}
           {tab === "hero" && <Hero notify={notify} />}
           {tab === "settings" && <Settings notify={notify} />}
           {tab === "security" && <Security notify={notify} />}
@@ -669,22 +671,33 @@ function Discounts({ notify }: { notify: (m: string) => void }) {
 }
 
 /* ---------------- Subscriptions ---------------- */
+type PlanRow = { id: string; title: string; time_label: string; price: number; active: boolean; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
 function Subscriptions({ notify }: { notify: (m: string) => void }) {
-  const [rows, setRows] = useState<Array<{ id: string; title: string; time_label: string; price: number; active: boolean }>>([]);
+  const [rows, setRows] = useState<PlanRow[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [title, setTitle] = useState("");
   const [timeLabel, setTimeLabel] = useState("");
   const [price, setPrice] = useState(0);
+  const [image, setImage] = useState("");
+  const [startHour, setStartHour] = useState(9);
+  const [endHour, setEndHour] = useState(11);
+  const [selected, setSelected] = useState<string[]>([]);
   const load = useCallback(async () => {
     const { data } = await supabase.from("subscription_plans").select("*").order("sort_order");
-    setRows((data as Array<{ id: string; title: string; time_label: string; price: number; active: boolean }>) ?? []);
+    setRows((data as PlanRow[]) ?? []);
+    const { data: prods } = await supabase.from("products").select("id,name_ar").order("name_ar");
+    setProducts((prods as Product[]) ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
+  function toggleProd(id: string) {
+    setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  }
   async function add() {
     if (!title.trim()) return notify("اسم الباقة مطلوب");
-    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price, active: true, sort_order: rows.length });
-    setTitle(""); setTimeLabel(""); setPrice(0); notify("تمت الإضافة"); load();
+    await supabase.from("subscription_plans").insert({ title: title.trim(), time_label: timeLabel.trim(), price, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, sort_order: rows.length });
+    setTitle(""); setTimeLabel(""); setPrice(0); setImage(""); setSelected([]); notify("تمت الإضافة"); load();
   }
-  async function toggle(r: { id: string; active: boolean }) {
+  async function toggle(r: PlanRow) {
     await supabase.from("subscription_plans").update({ active: !r.active }).eq("id", r.id); load();
   }
   async function del(id: string) {
@@ -697,25 +710,97 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
         <Field label="اسم الباقة">
           <input className={inputCls} placeholder="مثال: باقة الصباح" value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
-        <Field label="الفترة الزمنية">
+        <Field label="الفترة الزمنية (نص)">
           <input className={inputCls} placeholder="مثال: 9 - 11 صباحاً" value={timeLabel} onChange={(e) => setTimeLabel(e.target.value)} />
         </Field>
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="من الساعة">
+            <input className={inputCls} type="number" placeholder="9" value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} />
+          </Field>
+          <Field label="إلى الساعة">
+            <input className={inputCls} type="number" placeholder="11" value={endHour} onChange={(e) => setEndHour(Number(e.target.value))} />
+          </Field>
+        </div>
         <Field label="السعر (ل.س)">
           <input className={inputCls} type="number" placeholder="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
         </Field>
+        <div>
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>
+          <ImageUpload value={image} onChange={setImage} />
+        </div>
+        <div>
+          <p className="text-xs font-bold text-brand-800/70 mb-1.5">المنتجات المشمولة (يمكن اختيار عدة)</p>
+          <div className="max-h-56 overflow-y-auto border border-brand-100 rounded-xl p-2 space-y-1">
+            {products.map((p) => (
+              <label key={p.id} className="flex items-center gap-2 text-sm font-semibold text-brand-900">
+                <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggleProd(p.id)} />
+                {p.name_ar}
+              </label>
+            ))}
+          </div>
+        </div>
         <button className={btnPrimary} onClick={add}>إضافة باقة</button>
       </div>
       <div className="space-y-2">
         {rows.map((r) => (
           <div key={r.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
-            <div>
-              <p className="font-bold text-sm">{r.title}</p>
-              <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {formatPrice(Number(r.price))}</p>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center overflow-hidden shrink-0">
+                {r.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.image_url} alt="" className="w-full h-full object-cover" />
+                ) : "🎁"}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm truncate">{r.title}</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {formatPrice(Number(r.price))} · {r.product_ids?.length ?? 0} منتج</p>
+              </div>
             </div>
             <div className="flex gap-2">
               <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
               <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
             </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Subscription Requests ---------------- */
+function SubscriptionRequests({ notify }: { notify: (m: string) => void }) {
+  const [rows, setRows] = useState<Array<{ id: string; plan_id: string; phone: string; name: string; status: string; created_at: string; plan_title?: string }>>([]);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("subscription_requests").select("*, subscription_plans(title)").order("created_at", { ascending: false });
+    setRows(((data as Array<{ id: string; plan_id: string; phone: string; name: string; status: string; created_at: string; subscription_plans?: { title: string } }>) ?? []).map((r) => ({ ...r, plan_title: r.subscription_plans?.title })));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function setStatus(id: string, status: string) {
+    const { error } = await supabase.from("subscription_requests").update({ status }).eq("id", id);
+    if (error) return notify("تعذر التحديث");
+    notify("تم التحديث"); load();
+  }
+  const colors: Record<string, string> = { pending: "bg-amber-50 text-amber-700 border-amber-200", approved: "bg-green-50 text-green-700 border-green-200", rejected: "bg-red-50 text-red-600 border-red-200" };
+  const labels: Record<string, string> = { pending: "قيد المراجعة", approved: "موافق", rejected: "مرفوض" };
+  return (
+    <Card title="طلبات اشتراك">
+      {rows.length === 0 && <p className="text-sm text-brand-800/60 font-bold text-center py-3">لا توجد طلبات اشتراك</p>}
+      <div className="space-y-2">
+        {rows.map((r) => (
+          <div key={r.id} className={`border rounded-xl p-3 ${colors[r.status] ?? "bg-white border-brand-100"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-extrabold text-sm truncate">{r.name || r.phone}</p>
+                <p className="text-[11px] font-semibold opacity-80" dir="ltr">{r.phone} · {r.plan_title ?? ""}</p>
+              </div>
+              <span className="text-[11px] font-black shrink-0">{labels[r.status]}</span>
+            </div>
+            {r.status === "pending" && (
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => setStatus(r.id, "approved")} className="rounded-lg bg-green-600 text-white font-bold text-xs px-3 py-1.5">موافقة</button>
+                <button onClick={() => setStatus(r.id, "rejected")} className="rounded-lg bg-red-500 text-white font-bold text-xs px-3 py-1.5">رفض</button>
+              </div>
+            )}
           </div>
         ))}
       </div>

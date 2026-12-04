@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
+import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
 import { StarIcon, SearchIcon } from "@/components/icons";
 
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
+  const freeIds = useFreeProductIds();
   const [searchQuery, setSearchQuery] = useState("");
 
   const slides = [{ ...hero, link: "/menu" }, ...ads];
@@ -231,7 +233,7 @@ export default function HomePage() {
           <div ref={scrollerRef} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
             {bestSellers.map((p) => (
               <div key={p.id} className="w-36 shrink-0">
-                <ProductCard product={p} />
+                <ProductCard product={p} free={freeIds.has(p.id)} />
               </div>
             ))}
           </div>
@@ -247,7 +249,7 @@ export default function HomePage() {
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
             {discountProducts.map(({ product, percent }) => (
               <div key={product.id} className="relative w-36 shrink-0">
-                <ProductCard product={product} />
+                <ProductCard product={product} free={freeIds.has(product.id)} />
                 <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md z-10">
                   خصم {percent}%
                 </span>
@@ -318,7 +320,7 @@ export default function HomePage() {
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
                 {featured.map((p) => (
                   <div key={p.id} className="w-40 shrink-0">
-                    <ProductCard product={p} />
+                    <ProductCard product={p} free={freeIds.has(p.id)} />
                   </div>
                 ))}
               </div>
@@ -334,7 +336,7 @@ export default function HomePage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {grid.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
               ))}
             </div>
           </section>
@@ -343,3 +345,4 @@ export default function HomePage() {
     </main>
   );
 }
+
