@@ -86,7 +86,7 @@ export default function PointsPage() {
     if (points >= 1000) return { name: "ذهبي", color: "from-amber-400 to-amber-600", icon: "👑", benefits: ["مشروب مجاني كل 500 نقطة", "خصم 15% دائم", "أولوية في الطلب"] };
     if (points >= 500) return { name: "فضي", color: "from-slate-300 to-slate-500", icon: "🥈", benefits: ["مشروب مجاني كل 800 نقطة", "خصم 10% دائم"] };
     if (points >= 100) return { name: "برونزي", color: "from-amber-600 to-amber-800", icon: "🥉", benefits: ["مشروب مجاني كل 1000 نقطة", "خصم 5%"] };
-    return { name: "مبتدئ", color: "from-brand-200 to-brand-300", icon: "☕", benefits: ["ابدأ بالجمع لكسب المكافآت"] };
+    return { name: "مبتدئ", color: "from-[#3b2a20] to-[#5a4030]", icon: "☕", benefits: ["ابدأ بالجمع لكسب المكافآت"] };
   };
 
   const tier = getTier(user.points);
@@ -109,7 +109,7 @@ export default function PointsPage() {
           <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-white/5 rounded-full blur-2xl" />
           
           <div className="relative flex items-center gap-4">
-            <div className="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl">
+            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl">
               {tier.icon}
             </div>
             <div className="flex-1">
