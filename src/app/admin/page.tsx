@@ -1040,14 +1040,17 @@ function Ads({ notify }: { notify: (m: string) => void }) {
   const [title, setTitle] = useState("");
   const [image, setImage] = useState("");
   const [link, setLink] = useState("");
+  const [desc, setDesc] = useState("");
+  const [details, setDetails] = useState("");
   const load = useCallback(async () => {
     const { data } = await supabase.from("ads").select("*").order("sort_order");
     setRows((data as Ad[]) ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
   async function add() {
-    await supabase.from("ads").insert({ title: title.trim(), image_url: image.trim(), link: link.trim(), active: true, sort_order: rows.length });
-    setTitle(""); setImage(""); setLink(""); notify("تمت الإضافة"); load();
+    const { data: ins } = await supabase.from("ads").insert({ title: title.trim(), image_url: image.trim(), link: link.trim(), active: true, sort_order: rows.length }).select("id").maybeSingle();
+    if (ins?.id) await supabase.from("settings").upsert({ key: `ad_text_${ins.id}`, value: { desc: desc.trim(), details: details.trim() } });
+    setTitle(""); setImage(""); setLink(""); setDesc(""); setDetails(""); notify("تمت الإضافة"); load();
   }
   async function toggle(a: Ad) { await supabase.from("ads").update({ active: !a.active }).eq("id", a.id); load(); }
   async function del(id: string) { if (!confirm("حذف؟")) return; await supabase.from("ads").delete().eq("id", id); load(); }
@@ -1061,6 +1064,12 @@ function Ads({ notify }: { notify: (m: string) => void }) {
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الإعلان</label>
           <ImageUpload value={image} onChange={setImage} />
         </div>
+        <Field label="الوصف (يظهر داخل الإعلان)">
+          <input className={inputCls} placeholder="وصف مختصر" value={desc} onChange={(e) => setDesc(e.target.value)} />
+        </Field>
+        <Field label="التفاصيل (اختياري)">
+          <textarea className={inputCls + " h-16"} placeholder="تفاصيل إضافية" value={details} onChange={(e) => setDetails(e.target.value)} />
+        </Field>
         <Field label="الرابط عند الضغط (اختياري)">
           <input className={inputCls} placeholder="https://..." dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
         </Field>
