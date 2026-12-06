@@ -1,13 +1,13 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
 import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
-import { StarIcon, InstagramIcon, PhoneIcon, CodeIcon, SearchIcon } from "@/components/icons";
+import { StarIcon, InstagramIcon, PhoneIcon, CodeIcon, SearchIcon, ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -28,6 +28,20 @@ export default function HomePage() {
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (bestSellers.length === 0) return;
+    const el = shelfRef.current;
+    if (!el) return;
+    const step = 172;
+    const t = window.setInterval(() => {
+      const max = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: step, behavior: "smooth" });
+    }, 4000);
+    return () => window.clearInterval(t);
+  }, [bestSellers.length]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const slides = [{ ...hero, link: "/menu" }, ...ads];
@@ -213,22 +227,34 @@ export default function HomePage() {
 
       {bestSellers.length > 0 && (
         <section className="mt-6">
-          <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
-            <StarIcon className="w-4 h-4 text-[#3b2a20]" />
-            الأكثر طلباً
-          </h2>
-          <div className="overflow-hidden -mx-4">
-            <div className="flex w-max animate-[ticker_30s_linear_infinite]">
-              {[0, 1, 2].map((g) => (
-                <div key={g} className="flex gap-3 pr-3 px-4">
-                  {bestSellers.map((p) => (
-                    <div key={`${g}-${p.id}`} className="w-36 shrink-0">
-                      <ProductCard product={p} free={freeIds.has(p.id)} />
-                    </div>
-                  ))}
-                </div>
-              ))}
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="flex items-center gap-1.5 text-lg font-black">
+              <StarIcon className="w-4 h-4 text-[#3b2a20]" />
+              الأكثر طلباً
+            </h2>
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => shelfRef.current?.scrollBy({ left: -172, behavior: "smooth" })}
+                aria-label="السابق"
+                className="w-8 h-8 rounded-full bg-white border border-brand-200 text-brand-700 flex items-center justify-center active:scale-95 press"
+              >
+                <ArrowRightIcon className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => shelfRef.current?.scrollBy({ left: 172, behavior: "smooth" })}
+                aria-label="التالي"
+                className="w-8 h-8 rounded-full bg-white border border-brand-200 text-brand-700 flex items-center justify-center active:scale-95 press"
+              >
+                <ArrowLeftIcon className="w-4 h-4" />
+              </button>
             </div>
+          </div>
+          <div ref={shelfRef} className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 pb-1">
+            {bestSellers.map((p) => (
+              <div key={p.id} className="w-40 shrink-0 snap-start">
+                <ProductCard product={p} free={freeIds.has(p.id)} />
+              </div>
+            ))}
           </div>
         </section>
       )}
