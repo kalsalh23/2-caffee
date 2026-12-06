@@ -21,6 +21,15 @@ export default function PointsPage() {
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
 
+  type Level = { name: string; points: number; rewards: string[] };
+  const [levels, setLevels] = useState<Level[]>([]);
+  useEffect(() => {
+    supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle().then(({ data }) => {
+      const lv = (data?.value as { levels?: Level[] })?.levels;
+      if (lv && lv.length) setLevels(lv);
+    });
+  }, []);
+
   useEffect(() => {
     supabase.from("rewards").select("*").eq("active", true).order("sort_order").then(({ data }) => setRewards((data as Reward[]) ?? []));
     supabase.from("products").select("id,name_ar,image_url,base_price").then(({ data }) => setProducts((data as Prod[]) ?? []));
@@ -81,15 +90,6 @@ export default function PointsPage() {
   }
 
   const prodByName = new Map(products.map((p) => [p.name_ar, p]));
-  
-  type Level = { name: string; points: number; rewards: string[] };
-  const [levels, setLevels] = useState<Level[]>([]);
-  useEffect(() => {
-    supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle().then(({ data }) => {
-      const lv = (data?.value as { levels?: Level[] })?.levels;
-      if (lv && lv.length) setLevels(lv);
-    });
-  }, []);
 
   const sorted = [...levels].sort((a, b) => a.points - b.points);
   const tier = [...sorted].reverse().find((l) => user.points >= l.points) ?? sorted[0] ?? { name: "vip1", points: 0, rewards: [] };
