@@ -790,31 +790,33 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
       </div>
       <div className="space-y-2">
         {rows.map((r) => (
-          <div key={r.id} className="flex items-center justify-between border border-brand-100 rounded-xl p-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div key={r.id} className="border border-brand-100 rounded-2xl p-3 space-y-3">
+            <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center overflow-hidden shrink-0">
                 {r.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={r.image_url} alt="" className="w-full h-full object-cover" />
                 ) : "🎁"}
               </div>
-              <div className="min-w-0">
-                <p className="font-bold text-sm truncate">{r.title}</p>
+              <div className="min-w-0 flex-1">
+                <p className="font-extrabold text-sm text-brand-900 truncate">{r.title}</p>
                 <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button className={btnGhost} onClick={() => edit(r)}>تعديل</button>
-              <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
-              <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Field label="خصم أسبوعي %">
                 <input className={inputCls} type="text" inputMode="numeric" dir="ltr" value={String(discounts[r.id]?.weekly ?? 15)} onChange={(e) => setDiscount(r.id, "weekly", Number(e.target.value.replace(/[^\d]/g, "")))} />
               </Field>
               <Field label="خصم شهري %">
                 <input className={inputCls} type="text" inputMode="numeric" dir="ltr" value={String(discounts[r.id]?.monthly ?? 35)} onChange={(e) => setDiscount(r.id, "monthly", Number(e.target.value.replace(/[^\d]/g, "")))} />
               </Field>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button className={btnPrimary} onClick={() => edit(r)}>تعديل</button>
+              <div className="grid grid-cols-2 gap-2">
+                <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
+                <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
+              </div>
             </div>
           </div>
         ))}
