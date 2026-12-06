@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
@@ -25,6 +25,7 @@ export default function HomePage() {
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,6 +50,28 @@ export default function HomePage() {
       })));
     });
   }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || bestSellers.length === 0) return;
+    let dir = 1;
+    let raf = 0;
+    let last = performance.now();
+    let hold = 0;
+    const step = (t: number) => {
+      const dt = t - last;
+      last = t;
+      if (t >= hold) {
+        el.scrollLeft += dir * (dt * 0.06);
+        const max = el.scrollWidth - el.clientWidth;
+        if (el.scrollLeft >= max - 0.5) { dir = -1; hold = t + 400; }
+        else if (el.scrollLeft <= 0.5) { dir = 1; hold = t + 400; }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [bestSellers.length]);
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -159,7 +182,7 @@ export default function HomePage() {
                 <p className="text-brand-200 text-sm font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
                 <h1 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line line-clamp-2">{s.title}</h1>
                 {s.subtitle && <p className="text-base text-brand-100/80 font-bold line-clamp-2 max-w-[90%]">{s.subtitle}</p>}
-                {i === 0 && discountCode && (
+                {discountCode && (
                   <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1">
                     <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>
                     <span className="font-black text-[11px] text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
@@ -205,14 +228,12 @@ export default function HomePage() {
             <StarIcon className="w-4 h-4 text-[#3b2a20]" />
             الأكثر طلباً
           </h2>
-          <div className="overflow-hidden -mx-4">
-            <div className="flex gap-3 w-max animate-[ticker_40s_linear_infinite] px-4">
-              {[...bestSellers, ...bestSellers].map((p, i) => (
-                <div key={`${p.id}-${i}`} className="w-36 shrink-0">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-            </div>
+          <div ref={scrollerRef} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+            {bestSellers.map((p) => (
+              <div key={p.id} className="w-36 shrink-0">
+                <ProductCard product={p} free={freeIds.has(p.id)} />
+              </div>
+            ))}
           </div>
         </section>
       )}
