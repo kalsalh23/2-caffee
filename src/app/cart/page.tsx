@@ -7,7 +7,7 @@ import { formatPrice, DELIVERY_FEE } from "@/lib/menu-config";
 import { CartIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 
 export default function CartPage() {
-  const { items, subtotal, hydrated, dispatch } = useCart();
+  const { items, subtotal, count, hydrated, dispatch } = useCart();
   const router = useRouter();
 
   if (!hydrated) {
@@ -47,7 +47,20 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
-      <div className="mt-2 space-y-3">
+      <section className="mt-4 mb-4 rounded-3xl bg-gradient-to-bl from-[#3b2a20] via-[#4a3527] to-[#5a4030] text-brand-50 p-5 relative overflow-hidden">
+        <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/5" />
+        <div className="relative flex items-center justify-between">
+          <div>
+            <p className="text-brand-200 text-xs font-bold">سلة التسوق</p>
+            <p className="text-xl font-extrabold mt-0.5">{count} عنصر</p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
+            <CartIcon className="w-6 h-6" />
+          </div>
+        </div>
+      </section>
+
+      <div className="space-y-3">
         {items.map((item) => (
           <div
             key={item.key}

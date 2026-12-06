@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { StarIcon, ArrowLeftIcon, GiftIcon, SparklesIcon, LockIcon } from "@/components/icons";
+import Logo from "@/components/Logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -83,14 +84,13 @@ export default function PointsPage() {
   
   // Calculate tier based on points
   const getTier = (points: number) => {
-    if (points >= 1000) return { name: "ذهبي", color: "from-amber-400 to-amber-600", icon: "👑", benefits: ["مشروب مجاني كل 500 نقطة", "خصم 15% دائم", "أولوية في الطلب"] };
-    if (points >= 500) return { name: "فضي", color: "from-slate-300 to-slate-500", icon: "🥈", benefits: ["مشروب مجاني كل 800 نقطة", "خصم 10% دائم"] };
-    if (points >= 100) return { name: "برونزي", color: "from-amber-600 to-amber-800", icon: "🥉", benefits: ["مشروب مجاني كل 1000 نقطة", "خصم 5%"] };
-    return { name: "مبتدئ", color: "from-[#3b2a20] to-[#5a4030]", icon: "☕", benefits: ["ابدأ بالجمع لكسب المكافآت"] };
+    if (points >= 1000) return { name: "vip3", color: "from-amber-400 to-amber-600", reward: 150, benefits: ["مكافأة 150 نقطة بعد تجاوز الحد", "خصم 15% دائم"] };
+    if (points >= 500) return { name: "vip2", color: "from-slate-300 to-slate-500", reward: 100, benefits: ["مكافأة 100 نقطة بعد تجاوز الحد", "خصم 10%"] };
+    return { name: "vip1", color: "from-[#3b2a20] to-[#5a4030]", reward: 50, benefits: ["مكافأة 50 نقطة بعد تجاوز الحد"] };
   };
 
   const tier = getTier(user.points);
-  const nextTierPoints = user.points >= 1000 ? null : user.points >= 500 ? 1000 : user.points >= 100 ? 500 : 100;
+  const nextTierPoints = user.points >= 1000 ? null : user.points >= 500 ? 1000 : 500;
   const progress = nextTierPoints ? Math.min(100, (user.points / nextTierPoints) * 100) : 100;
 
   return (
@@ -109,8 +109,8 @@ export default function PointsPage() {
           <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-white/5 rounded-full blur-2xl" />
           
           <div className="relative flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl">
-              {tier.icon}
+            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
+              <Logo size={44} />
             </div>
             <div className="flex-1">
               <p className="text-xs font-bold opacity-80 uppercase tracking-wider">مستوى {tier.name}</p>

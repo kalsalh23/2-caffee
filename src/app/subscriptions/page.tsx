@@ -41,7 +41,8 @@ export default function SubscriptionsPage() {
   const reqFor = (planId: string) => reqs.find((r) => r.plan_id === planId && r.phone === user?.phone);
   const computed = () => {
     const sum = products.filter((x) => selected.includes(x.id)).reduce((s, x) => s + Number(x.base_price), 0);
-    return Math.max(0, sum - 750);
+    const discount = period === "monthly" ? 35 : 15;
+    return Math.round(sum * (1 - discount / 100));
   };
 
   function openPlan(p: Plan) {
@@ -101,7 +102,7 @@ export default function SubscriptionsPage() {
               <div className="p-3">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{p.title}</p>
                 <p className="text-[11px] text-brand-800/60 font-semibold">{p.time_label} · {per}</p>
-                <p className="mt-1 font-black text-brand-700 text-sm">{lira(Number(p.price))}</p>
+                <p className="mt-1 font-black text-green-600 text-sm">خصم {per === "أسبوعي" ? 15 : 35}%</p>
               </div>
             </button>
           );
