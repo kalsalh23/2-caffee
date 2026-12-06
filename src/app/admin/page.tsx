@@ -13,7 +13,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs" | "subreq";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs" | "subreq" | "levels";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -21,6 +21,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "rewards", label: "المكافأة" },
   { key: "customers", label: "العملاء" },
   { key: "points", label: "النقاط" },
+  { key: "levels", label: "مستويات النقاط" },
   { key: "stats", label: "الإحصائيات" },
   { key: "sales", label: "المبيعات" },
   { key: "notifications", label: "الإشعارات" },
@@ -100,6 +101,7 @@ export default function AdminPage() {
           {tab === "rewards" && <Rewards notify={notify} />}
           {tab === "customers" && <Customers notify={notify} />}
           {tab === "points" && <Points notify={notify} />}
+          {tab === "levels" && <PointsLevels notify={notify} />}
           {tab === "stats" && <Statistics notify={notify} />}
           {tab === "sales" && <Sales />}
           {tab === "notifications" && <Notifications notify={notify} />}
@@ -823,6 +825,54 @@ function SubscriptionRequests({ notify }: { notify: (m: string) => void }) {
             )}
           </div>
         ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Points Levels ---------------- */
+type Level = { name: string; points: number; rewards: string[] };
+function PointsLevels({ notify }: { notify: (m: string) => void }) {
+  const [levels, setLevels] = useState<Level[]>([]);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle();
+    const lv = (data?.value as { levels?: Level[] })?.levels;
+    setLevels(lv && lv.length ? lv : [{ name: "vip1", points: 0, rewards: ["50 نقطة"] }]);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  function upd(i: number, patch: Partial<Level>) {
+    setLevels((p) => p.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+  }
+  async function save() {
+    const { error } = await supabase.from("settings").upsert({ key: "points_levels", value: { levels } });
+    if (error) return notify("تعذر الحفظ");
+    notify("تم الحفظ");
+  }
+
+  return (
+    <Card title="مستويات النقاط">
+      <div className="space-y-3">
+        {levels.map((l, i) => (
+          <div key={i} className="border border-brand-100 rounded-2xl p-3 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="اسم المستوى">
+                <input className={inputCls} placeholder="vip1" value={l.name} onChange={(e) => upd(i, { name: e.target.value })} />
+              </Field>
+              <Field label="عدد النقاط">
+                <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={String(l.points)} onChange={(e) => upd(i, { points: Number(e.target.value.replace(/[^\d]/g, "")) })} />
+              </Field>
+            </div>
+            <Field label="المكافآت (كل مكافأة في سطر)">
+              <textarea className={inputCls + " h-20"} value={l.rewards.join("\n")} onChange={(e) => upd(i, { rewards: e.target.value.split("\n") })} />
+            </Field>
+            <button className={btnDanger} onClick={() => setLevels((p) => p.filter((_, idx) => idx !== i))}>حذف المستوى</button>
+          </div>
+        ))}
+        <div className="flex gap-2">
+          <button className={btnGhost} onClick={() => setLevels((p) => [...p, { name: "", points: 0, rewards: [] }])}>إضافة مستوى</button>
+          <button className={btnPrimary} onClick={save}>حفظ</button>
+        </div>
       </div>
     </Card>
   );

@@ -82,15 +82,18 @@ export default function PointsPage() {
 
   const prodByName = new Map(products.map((p) => [p.name_ar, p]));
   
-  // Calculate tier based on points
-  const getTier = (points: number) => {
-    if (points >= 1000) return { name: "vip3", color: "from-amber-400 to-amber-600", reward: 150, benefits: ["مكافأة 150 نقطة بعد تجاوز الحد", "خصم 15% دائم"] };
-    if (points >= 500) return { name: "vip2", color: "from-slate-300 to-slate-500", reward: 100, benefits: ["مكافأة 100 نقطة بعد تجاوز الحد", "خصم 10%"] };
-    return { name: "vip1", color: "from-[#3b2a20] to-[#5a4030]", reward: 50, benefits: ["مكافأة 50 نقطة بعد تجاوز الحد"] };
-  };
+  type Level = { name: string; points: number; rewards: string[] };
+  const [levels, setLevels] = useState<Level[]>([]);
+  useEffect(() => {
+    supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle().then(({ data }) => {
+      const lv = (data?.value as { levels?: Level[] })?.levels;
+      if (lv && lv.length) setLevels(lv);
+    });
+  }, []);
 
-  const tier = getTier(user.points);
-  const nextTierPoints = user.points >= 1000 ? null : user.points >= 500 ? 1000 : 500;
+  const sorted = [...levels].sort((a, b) => a.points - b.points);
+  const tier = [...sorted].reverse().find((l) => user.points >= l.points) ?? sorted[0] ?? { name: "vip1", points: 0, rewards: [] };
+  const nextTierPoints = sorted.find((l) => l.points > user.points)?.points ?? null;
   const progress = nextTierPoints ? Math.min(100, (user.points / nextTierPoints) * 100) : 100;
 
   return (
@@ -104,7 +107,7 @@ export default function PointsPage() {
 
       {/* Tier Card */}
       <section className="mt-4">
-        <div className={`relative rounded-3xl bg-gradient-to-r ${tier.color} text-white p-5 shadow-xl shadow-brand-950/20 overflow-hidden`}>
+        <div className="relative rounded-3xl bg-gradient-to-r from-[#3b2a20] to-[#5a4030] text-white p-5 shadow-xl shadow-brand-950/20 overflow-hidden">
           <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
           <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-white/5 rounded-full blur-2xl" />
           
@@ -129,7 +132,7 @@ export default function PointsPage() {
           {/* Progress Bar */}
           <div className="mt-5">
             <div className="flex justify-between text-[11px] font-bold mb-1.5">
-              <span>تقدمك نحو {tier.name === "ذهبي" ? "المستوى الأقصى" : `مستوى ${getTier(nextTierPoints || 1000).name}`}</span>
+              <span>تقدمك نحو {nextTierPoints ? `المستوى التالي` : "المستوى الأقصى"}</span>
               <span>{progress.toFixed(0)}%</span>
             </div>
             <div className="h-2.5 bg-white/30 rounded-full overflow-hidden">
@@ -149,7 +152,7 @@ export default function PointsPage() {
           مزايا مستواك الحالي
         </h2>
         <div className="grid grid-cols-2 gap-2">
-          {tier.benefits.map((benefit, i) => (
+          {tier.rewards.map((benefit, i) => (
             <div key={i} className="bg-white border border-brand-100 rounded-2xl p-4 text-center">
               <div className="w-10 h-10 mx-auto rounded-xl bg-amber-50 flex items-center justify-center mb-2">
                 <StarIcon className="w-5 h-5 text-amber-500" />

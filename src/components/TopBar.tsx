@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/lib/supabase";
-import { BellIcon, CartIcon, UserIcon } from "@/components/icons";
+import { BellIcon, CartIcon, UserIcon, CrownIcon } from "@/components/icons";
 import Logo from "@/components/Logo";
 
 const SEEN_KEY = "twoqahwa_seen_notif";
@@ -56,6 +56,9 @@ export default function TopBar() {
 
         {user ? (
           <div className="flex items-center gap-1">
+            <Link href="/top-customers" className="p-2 rounded-xl text-brand-100 hover:bg-brand-800 transition-colors press" aria-label="العملاء المميزون">
+              <CrownIcon className="w-5 h-5" />
+            </Link>
             <Link href="/notifications" className="relative p-2 rounded-xl text-brand-100 hover:bg-brand-800 transition-colors press" aria-label="الإشعارات">
               <BellIcon className="w-5 h-5" />
               {unread && (
