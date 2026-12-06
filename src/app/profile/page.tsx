@@ -19,6 +19,22 @@ export default function ProfilePage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [showOrders, setShowOrders] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [distinguished, setDistinguished] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("settings").select("value").eq("key", `avatar_${user.phone}`).maybeSingle().then(({ data }) => {
+      setAvatar((data?.value as { url?: string } | null)?.url ?? null);
+    });
+    supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle().then(({ data }) => {
+      const lv = (data?.value as { levels?: Array<{ points: number }> } | null)?.levels;
+      if (lv && lv.length) {
+        const min = Math.min(...lv.map((l) => l.points));
+        setDistinguished(min > 0 && user.points >= min);
+      }
+    });
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -81,11 +97,19 @@ export default function ProfilePage() {
       <section className="mt-3 rounded-3xl bg-gradient-to-bl from-[#3b2a20] via-[#4a3527] to-[#5a4030] text-brand-50 p-5 shadow-lg shadow-brand-950/20 relative overflow-hidden">
         <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/5" />
         <div className="relative flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl font-extrabold ring-1 ring-white/20">
-            {user.name.charAt(0)}
+          <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl font-extrabold ring-1 ring-white/20 overflow-hidden">
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatar} alt="" className="w-full h-full object-cover" />
+            ) : (
+              user.name.charAt(0)
+            )}
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="font-extrabold text-lg truncate">{user.name}</h2>
+            <h2 className="font-extrabold text-lg truncate flex items-center gap-1.5">
+              {user.name}
+              {distinguished && <StarIcon className="w-4 h-4 text-amber-400 shrink-0" />}
+            </h2>
             <p className="text-sm font-semibold text-brand-200/80 mt-0.5" dir="ltr">{user.phone}</p>
           </div>
           <Link href="/points" className="flex items-center gap-1.5 bg-white/15 backdrop-blur rounded-2xl px-3.5 py-2 text-sm font-bold shrink-0">

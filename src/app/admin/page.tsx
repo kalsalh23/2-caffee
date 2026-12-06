@@ -518,8 +518,21 @@ async function fetchCustomers(): Promise<Cust[]> {
 
 function Customers({ notify }: { notify: (m: string) => void }) {
   const [rows, setRows] = useState<Cust[] | null>(null);
-  const load = useCallback(async () => setRows(await fetchCustomers()), []);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const load = useCallback(async () => {
+    setRows(await fetchCustomers());
+    const { data } = await supabase.from("settings").select("key,value").like("key", "avatar_%");
+    const m: Record<string, string> = {};
+    for (const r of (data as Array<{ key: string; value: { url?: string } }>) ?? []) m[r.key.replace("avatar_", "")] = r.value?.url ?? "";
+    setAvatars(m);
+  }, []);
   useEffect(() => { load(); }, [load]);
+
+  async function setAvatar(phone: string, url: string) {
+    setAvatars((p) => ({ ...p, [phone]: url }));
+    await supabase.from("settings").upsert({ key: `avatar_${phone}`, value: { url } });
+    notify("تم حفظ الصورة");
+  }
 
   async function toggleActive(c: Cust) {
     const { error } = await supabase.from("customers").update({ active: !c.active }).eq("phone", c.phone);
@@ -541,22 +554,27 @@ function Customers({ notify }: { notify: (m: string) => void }) {
       {rows?.length === 0 && <p className="text-sm text-brand-800/60">لا يوجد عملاء مسجلون</p>}
       <div className="space-y-2">
         {rows?.map((c) => (
-          <div key={c.phone} className="flex items-center justify-between gap-2 border border-brand-100 rounded-xl p-3">
-            <div className="min-w-0">
-              <p className="font-bold text-sm truncate">{c.name}</p>
-              <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
-              <p className="text-[10px] text-brand-800/50 font-semibold mt-0.5">
-                {c.orders} طلب · {formatPrice(c.total)} · {c.points} نقطة
-              </p>
+          <div key={c.phone} className="border border-brand-100 rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-bold text-sm truncate">{c.name}</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold" dir="ltr">{c.phone}</p>
+                <p className="text-[10px] text-brand-800/50 font-semibold mt-0.5">
+                  {c.orders} طلب · {formatPrice(c.total)} · {c.points} نقطة
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => toggleActive(c)}
+                  className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border ${c.active ? "bg-green-50 border-green-100 text-green-700" : "bg-brand-100 border-brand-200 text-brand-700"}`}
+                >
+                  {c.active ? "مفعّل" : "موقوف"}
+                </button>
+                <button className={btnDanger} onClick={() => remove(c)}>حذف</button>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => toggleActive(c)}
-                className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border ${c.active ? "bg-green-50 border-green-100 text-green-700" : "bg-brand-100 border-brand-200 text-brand-700"}`}
-              >
-                {c.active ? "مفعّل" : "موقوف"}
-              </button>
-              <button className={btnDanger} onClick={() => remove(c)}>حذف</button>
+            <div className="mt-2">
+              <ImageUpload value={avatars[c.phone] ?? ""} onChange={(u) => setAvatar(c.phone, u)} />
             </div>
           </div>
         ))}
