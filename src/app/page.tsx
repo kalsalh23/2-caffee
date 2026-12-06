@@ -34,13 +34,23 @@ export default function HomePage() {
     if (bestSellers.length === 0) return;
     const el = shelfRef.current;
     if (!el) return;
-    const step = 172;
-    const t = window.setInterval(() => {
-      const max = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: step, behavior: "smooth" });
-    }, 4000);
-    return () => window.clearInterval(t);
+    let raf = 0;
+    let last = performance.now();
+    let dir = 1;
+    let hold = 0;
+    const step = (t: number) => {
+      const dt = t - last;
+      last = t;
+      if (t >= hold) {
+        el.scrollLeft += dir * (dt * 0.045);
+        const max = el.scrollWidth - el.clientWidth;
+        if (el.scrollLeft >= max - 0.5) { dir = -1; hold = t + 700; }
+        else if (el.scrollLeft <= 0.5) { dir = 1; hold = t + 700; }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
   }, [bestSellers.length]);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -249,9 +259,9 @@ export default function HomePage() {
               </button>
             </div>
           </div>
-          <div ref={shelfRef} className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 pb-1">
+          <div ref={shelfRef} className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
             {bestSellers.map((p) => (
-              <div key={p.id} className="w-40 shrink-0 snap-start">
+              <div key={p.id} className="w-40 shrink-0">
                 <ProductCard product={p} free={freeIds.has(p.id)} />
               </div>
             ))}
