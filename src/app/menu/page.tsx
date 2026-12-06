@@ -14,6 +14,11 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string>("");
+
+  useEffect(() => {
+    const h = decodeURIComponent(window.location.hash.replace("#", ""));
+    if (h) setActiveCat(h);
+  }, []);
   const freeIds = useFreeProductIds();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
