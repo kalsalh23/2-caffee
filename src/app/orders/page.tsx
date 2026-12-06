@@ -73,11 +73,16 @@ export default function OrdersPage() {
             <Link
               key={ref.id}
               href={`/orders/${ref.id}`}
-              className={`block ${orderCardClass(order?.status ?? "new")} border rounded-3xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform`}
+              className={`block ${(order?.order_type as string) === "reward" ? "bg-violet-50 text-violet-700 border-violet-300" : orderCardClass(order?.status ?? "new")} border rounded-3xl p-4 shadow-lg shadow-brand-950/20 active:scale-[.99] transition-transform`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold opacity-70" dir="ltr">
-                  #{ref.id.slice(0, 8).toUpperCase()}
+                <span className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold opacity-70" dir="ltr">
+                    #{ref.id.slice(0, 8).toUpperCase()}
+                  </span>
+                  {(order?.order_type as string) === "reward" && (
+                    <span className="text-[10px] font-black bg-violet-200 text-violet-800 px-1.5 py-0.5 rounded">مكافأة</span>
+                  )}
                 </span>
                 {order ? (
                   <StatusChip status={order.status} />

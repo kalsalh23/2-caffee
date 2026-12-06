@@ -17,7 +17,8 @@ export default function MyRewardsPage() {
 
   const load = async () => {
     if (!user) return;
-    setItems(await fetchMyRewards(user.phone));
+    const all = await fetchMyRewards(user.phone);
+    setItems(all.filter((r) => r.status !== "requested" || Date.now() - new Date(r.created_at).getTime() < 2 * 86400000));
   };
   useEffect(() => { load(); }, [user]);
 
