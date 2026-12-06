@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { BellIcon, ArrowLeftIcon } from "@/components/icons";
+import { BellIcon, ArrowLeftIcon, TrashIcon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -128,6 +128,16 @@ export default function NotificationsPage() {
                     {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}
                   </p>
                 </div>
+                <button
+                  onClick={async () => {
+                    await supabase.from("notifications").delete().eq("id", n.id);
+                    setRows((p) => (p ?? []).filter((x) => x.id !== n.id));
+                  }}
+                  aria-label="حذف"
+                  className="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0"
+                >
+                  <TrashIcon className="w-4 h-4" />
+                </button>
               </div>
             </div>
           ))}

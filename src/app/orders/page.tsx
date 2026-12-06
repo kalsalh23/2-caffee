@@ -33,7 +33,7 @@ export default function OrdersPage() {
           };
         })
       );
-      if (active) setRows(settled);
+      if (active) setRows(settled.filter(({ order }) => !order || order.status !== "completed" || Date.now() - new Date(order.created_at).getTime() < 2 * 86400000));
     })();
     return () => {
       active = false;

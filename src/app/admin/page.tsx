@@ -704,13 +704,24 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [endHour, setEndHour] = useState(11);
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
+  const [discounts, setDiscounts] = useState<Record<string, { weekly: number; monthly: number }>>({});
   const load = useCallback(async () => {
     const { data } = await supabase.from("subscription_plans").select("*").order("sort_order");
     setRows((data as PlanRow[]) ?? []);
     const { data: prods } = await supabase.from("products").select("id,name_ar").order("name_ar");
     setProducts((prods as Product[]) ?? []);
+    const { data: dc } = await supabase.from("settings").select("key,value").like("key", "plan_discount_%");
+    const m: Record<string, { weekly: number; monthly: number }> = {};
+    for (const r of (dc as Array<{ key: string; value: { weekly?: number; monthly?: number } }>) ?? []) m[r.key.replace("plan_discount_", "")] = { weekly: r.value?.weekly ?? 15, monthly: r.value?.monthly ?? 35 };
+    setDiscounts(m);
   }, []);
   useEffect(() => { load(); }, [load]);
+  async function setDiscount(id: string, period: "weekly" | "monthly", val: number) {
+    const cur = discounts[id] ?? { weekly: 15, monthly: 35 };
+    const next = { ...cur, [period]: val };
+    setDiscounts((p) => ({ ...p, [id]: next }));
+    await supabase.from("settings").upsert({ key: `plan_discount_${id}`, value: next });
+  }
   function toggleProd(id: string) {
     setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   }
@@ -796,6 +807,14 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
               <button className={btnGhost} onClick={() => edit(r)}>تعديل</button>
               <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
               <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Field label="خصم أسبوعي %">
+                <input className={inputCls} type="text" inputMode="numeric" dir="ltr" value={String(discounts[r.id]?.weekly ?? 15)} onChange={(e) => setDiscount(r.id, "weekly", Number(e.target.value.replace(/[^\d]/g, "")))} />
+              </Field>
+              <Field label="خصم شهري %">
+                <input className={inputCls} type="text" inputMode="numeric" dir="ltr" value={String(discounts[r.id]?.monthly ?? 35)} onChange={(e) => setDiscount(r.id, "monthly", Number(e.target.value.replace(/[^\d]/g, "")))} />
+              </Field>
             </div>
           </div>
         ))}

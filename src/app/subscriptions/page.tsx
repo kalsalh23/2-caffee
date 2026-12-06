@@ -17,6 +17,7 @@ export default function SubscriptionsPage() {
   const [products, setProducts] = useState<Prod[]>([]);
   const [reqs, setReqs] = useState<SubRequest[]>([]);
   const [periods, setPeriods] = useState<Record<string, string>>({});
+  const [discounts, setDiscounts] = useState<Record<string, { weekly: number; monthly: number }>>({});
   const [open, setOpen] = useState<Plan | null>(null);
   const [period, setPeriod] = useState<"monthly" | "weekly">("monthly");
   const [selected, setSelected] = useState<string[]>([]);
@@ -33,16 +34,21 @@ export default function SubscriptionsPage() {
     const map: Record<string, string> = {};
     for (const r of (pm as Array<{ key: string; value: { period: string } }>) ?? []) map[r.key.replace("plan_period_", "")] = r.value?.period ?? "monthly";
     setPeriods(map);
+    const { data: dc } = await supabase.from("settings").select("key,value").like("key", "plan_discount_%");
+    const dm: Record<string, { weekly: number; monthly: number }> = {};
+    for (const r of (dc as Array<{ key: string; value: { weekly?: number; monthly?: number } }>) ?? []) dm[r.key.replace("plan_discount_", "")] = { weekly: r.value?.weekly ?? 15, monthly: r.value?.monthly ?? 35 };
+    setDiscounts(dm);
   };
 
   useEffect(() => { load(); }, [user]);
 
   const reqFor = (planId: string) => reqs.find((r) => r.plan_id === planId && r.phone === user?.phone);
+  const discountFor = (p: Plan, period: "monthly" | "weekly") => discounts[p.id]?.[period] ?? (period === "monthly" ? 35 : 15);
   const computed = () => {
     const sum = products.filter((x) => selected.includes(x.id)).reduce((s, x) => s + Number(x.base_price), 0);
-    const discount = period === "monthly" ? 35 : 15;
+    const d = open ? discountFor(open, period) : 0;
     const days = period === "monthly" ? 30 : 7;
-    return Math.round(sum * (1 - discount / 100) * days);
+    return Math.round(sum * (1 - d / 100) * days);
   };
 
   function openPlan(p: Plan) {
@@ -98,11 +104,12 @@ export default function SubscriptionsPage() {
                 ) : "🎁"}
                 {r?.status === "approved" && <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">مشترك</span>}
                 {r?.status === "pending" && <span className="absolute top-2 end-2 bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">قيد المراجعة</span>}
+                <span className="absolute bottom-2 left-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">خصم {discountFor(p, per === "أسبوعي" ? "weekly" : "monthly")}%</span>
               </div>
               <div className="p-3">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{p.title}</p>
                 <p className="text-[11px] text-brand-800/60 font-semibold">{p.time_label} · {per}</p>
-                <p className="mt-1 font-black text-green-600 text-sm">خصم {per === "أسبوعي" ? 15 : 35}%</p>
+                <p className="mt-1 font-black text-green-600 text-sm">خصم {discountFor(p, per === "أسبوعي" ? "weekly" : "monthly")}%</p>
               </div>
             </button>
           );

@@ -44,7 +44,10 @@ export default function ProfilePage() {
       try {
         const res = await supabase.rpc("get_user_orders", { p_phone: user.phone });
         if (!active) return;
-        if (!res.error && res.data) setOrders(res.data as OrderRow[]);
+        if (!res.error && res.data) {
+          const list = (res.data as OrderRow[]).filter(({ order }) => order.status !== "completed" || Date.now() - new Date(order.created_at).getTime() < 2 * 86400000);
+          if (active) setOrders(list);
+        }
       } catch {}
     })();
     return () => { active = false; };

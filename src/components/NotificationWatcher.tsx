@@ -55,6 +55,9 @@ export default function NotificationWatcher() {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
+    const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+    supabase.from("notifications").delete().lt("created_at", cutoff).then(() => {});
+
     const check = async () => {
       const { data } = await supabase
         .from("notifications")
