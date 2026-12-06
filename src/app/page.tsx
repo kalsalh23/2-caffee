@@ -180,7 +180,7 @@ export default function HomePage() {
                 />
               )}
               <div className="relative h-full p-6 flex flex-col items-center justify-center text-center gap-3">
-                <p className="text-brand-200 text-sm font-bold">{i === 0 ? "قهوة مختصة في حماة" : "إعلان"}</p>
+                {i === 0 && <p className="text-brand-200 text-sm font-bold">قهوة مختصة في حماة</p>}
                 <h1 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line line-clamp-2">{s.title}</h1>
                 {s.subtitle && <p className="text-base text-brand-100/80 font-bold line-clamp-2 max-w-[90%]">{s.subtitle}</p>}
                 {discountCode && (
