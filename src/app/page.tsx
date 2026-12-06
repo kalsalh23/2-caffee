@@ -145,8 +145,12 @@ export default function HomePage() {
     };
   }, []);
 
-  const featured = products.filter((p) => p.is_featured);
-  const grid = products.slice(0, 8);
+  const q = searchQuery.trim().toLowerCase();
+  const filteredProducts = q
+    ? products.filter((p) => p.name_ar.toLowerCase().includes(q) || (p.name_en ?? "").toLowerCase().includes(q))
+    : products;
+  const featured = filteredProducts.filter((p) => p.is_featured);
+  const grid = filteredProducts.slice(0, 8);
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
@@ -230,8 +234,8 @@ export default function HomePage() {
             الأكثر طلباً
           </h2>
           <div ref={scrollerRef} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
-            {bestSellers.map((p) => (
-              <div key={p.id} className="w-36 shrink-0">
+            {[...bestSellers, ...bestSellers].map((p, i) => (
+              <div key={`${p.id}-${i}`} className="w-36 shrink-0">
                 <ProductCard product={p} free={freeIds.has(p.id)} />
               </div>
             ))}

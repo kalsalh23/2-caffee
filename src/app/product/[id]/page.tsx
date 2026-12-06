@@ -17,7 +17,7 @@ export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { dispatch, count } = useCart();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, addPoints } = useAuth();
   const { isFav, toggle: toggleFav } = useFavorites();
   const freeIds = useFreeProductIds();
 
@@ -186,6 +186,15 @@ export default function ProductPage() {
         unit_price: finalUnit,
         line_total: Number((finalUnit * qty).toFixed(2)),
       });
+      try {
+        const earned = (product.points ?? 0) * qty;
+        if (earned > 0) {
+          const { data: cust } = await supabase.from("customers").select("points").eq("phone", user.phone).maybeSingle();
+          await supabase.from("customers").update({ points: ((cust as { points: number } | null)?.points ?? 0) + earned }).eq("phone", user.phone);
+          addPoints(earned);
+        }
+      } catch {}
+
       await supabase.from("sales").insert({ amount: total, type: "order", ref: orderId });
       const today = new Date().toISOString().slice(0, 10);
       const { data: st } = await supabase.from("site_stats").select("orders").eq("day", today).maybeSingle();

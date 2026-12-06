@@ -12,7 +12,7 @@ import { BagIcon, CartIcon, CheckIcon, MapPinIcon, UserIcon, PhoneIcon } from "@
 
 export default function CheckoutPage() {
   const { items, subtotal, hydrated, dispatch } = useCart();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, addPoints } = useAuth();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -171,6 +171,16 @@ export default function CheckoutPage() {
       );
 
       if (itemsError) throw itemsError;
+
+      try {
+        const { data: prods } = await supabase.from("products").select("id,points").in("id", items.map((i) => i.productId));
+        const earned = items.reduce((s, i) => s + ((prods as Array<{ id: string; points: number }>) ?? []).find((p) => p.id === i.productId)?.points ?? 0) * i.qty, 0);
+        if (earned > 0) {
+          const { data: cust } = await supabase.from("customers").select("points").eq("phone", phone.trim()).maybeSingle();
+          await supabase.from("customers").update({ points: ((cust as { points: number } | null)?.points ?? 0) + earned }).eq("phone", phone.trim());
+          addPoints(earned);
+        }
+      } catch {}
 
       await supabase.from("sales").insert({ amount: total, type: "order", ref: orderId });
       const today = new Date().toISOString().slice(0, 10);

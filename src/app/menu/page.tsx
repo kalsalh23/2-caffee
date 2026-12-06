@@ -112,38 +112,36 @@ export default function MenuPage() {
       {!loading && !error && grouped.length > 0 && (
         <nav className="sticky top-14 z-40 bg-cream/95 backdrop-blur pt-3 pb-2 border-b border-brand-100">
           <div className="mx-auto max-w-3xl px-4">
-            <div className="rounded-2xl bg-gradient-to-l from-[#3b2a20] to-[#5a4030] p-2.5 shadow-lg shadow-brand-950/20">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                <button
-                  onClick={() => setActiveCat("")}
-                  className={`shrink-0 rounded-xl px-4 py-2 text-sm font-extrabold transition-colors press ${
-                    activeCat === "" ? "bg-brand-50 text-brand-900" : "bg-white/10 text-brand-50"
-                  }`}
-                >
-                  الكل
-                </button>
-                {grouped.map(({ category }) => {
-                  const img = categoryImage(category.slug);
-                  const on = activeCat === category.slug;
-                  return (
-                    <button
-                      key={category.id}
-                      onClick={() => setActiveCat(category.slug)}
-                      className={`shrink-0 inline-flex items-center gap-2 rounded-xl ps-1.5 pe-3.5 py-1.5 text-sm font-extrabold transition-colors press ${
-                        on ? "bg-brand-50 text-brand-900" : "bg-white/10 text-brand-50"
-                      }`}
-                    >
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover" />
-                      ) : (
-                        <span>{category.emoji}</span>
-                      )}
-                      {category.name_ar}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="flex gap-2.5 overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setActiveCat("")}
+                className={`shrink-0 rounded-2xl px-4 py-2.5 text-sm font-extrabold shadow-sm transition-colors press ${
+                  activeCat === "" ? "bg-[#3b2a20] text-brand-50" : "bg-white border border-brand-100 text-brand-900"
+                }`}
+              >
+                الكل
+              </button>
+              {grouped.map(({ category }) => {
+                const img = categoryImage(category.slug);
+                const on = activeCat === category.slug;
+                return (
+                  <button
+                    key={category.id}
+                    onClick={() => setActiveCat(category.slug)}
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-2xl p-1.5 pe-3.5 text-sm font-extrabold shadow-sm transition-colors press ${
+                      on ? "bg-[#3b2a20] text-brand-50" : "bg-white border border-brand-100 text-brand-900"
+                    }`}
+                  >
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={img} alt="" loading="lazy" className="w-9 h-9 rounded-xl object-cover" />
+                    ) : (
+                      <span>{category.emoji}</span>
+                    )}
+                    {category.name_ar}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </nav>
