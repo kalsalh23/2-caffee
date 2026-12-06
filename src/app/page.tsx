@@ -218,10 +218,14 @@ export default function HomePage() {
             الأكثر طلباً
           </h2>
           <div className="overflow-hidden -mx-4">
-            <div className="flex gap-3 w-max animate-[ticker_30s_linear_infinite] px-4">
-              {[...bestSellers, ...bestSellers, ...bestSellers].map((p, i) => (
-                <div key={`${p.id}-${i}`} className="w-36 shrink-0">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
+            <div className="flex w-max animate-[ticker_30s_linear_infinite]">
+              {[0, 1, 2].map((g) => (
+                <div key={g} className="flex gap-3 pr-3 px-4">
+                  {bestSellers.map((p) => (
+                    <div key={`${g}-${p.id}`} className="w-36 shrink-0">
+                      <ProductCard product={p} free={freeIds.has(p.id)} />
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
