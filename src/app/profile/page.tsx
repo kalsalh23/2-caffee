@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
+import ImageUpload from "@/components/ImageUpload";
 import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
@@ -116,6 +117,15 @@ export default function ProfilePage() {
             <StarIcon className="w-4 h-4" />
             {user.points.toLocaleString()}
           </Link>
+        </div>
+        <div className="relative mt-3 pt-3 border-t border-white/10">
+          <ImageUpload
+            value={avatar ?? ""}
+            onChange={(u) => {
+              setAvatar(u || null);
+              supabase.from("settings").upsert({ key: `avatar_${user.phone}`, value: { url: u } }).then(() => {});
+            }}
+          />
         </div>
       </section>
 
