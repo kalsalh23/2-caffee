@@ -30,8 +30,9 @@ export default function HomePage() {
   const [showDevs, setShowDevs] = useState(false);
   const shelfRef = useRef<HTMLDivElement>(null);
 
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (bestSellers.length === 0) return;
+    if (bestSellers.length === 0 || paused) return;
     const el = shelfRef.current;
     if (!el) return;
     let raf = 0;
@@ -41,8 +42,8 @@ export default function HomePage() {
       const dt = t - last;
       last = t;
       const max = el.scrollWidth - el.clientWidth;
-      el.scrollLeft += dir * (dt * 0.05);
       if (max > 0) {
+        el.scrollLeft += dir * (dt * 0.05);
         if (el.scrollLeft >= max) dir = -1;
         else if (el.scrollLeft <= 0) dir = 1;
       }
@@ -50,7 +51,7 @@ export default function HomePage() {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [bestSellers.length]);
+  }, [bestSellers.length, paused]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const slides = [{ ...hero, link: "/menu" }, ...ads];
@@ -258,7 +259,13 @@ export default function HomePage() {
               </button>
             </div>
           </div>
-          <div ref={shelfRef} className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
+          <div
+            ref={shelfRef}
+            onPointerDown={() => setPaused(true)}
+            onPointerUp={() => setPaused(false)}
+            onPointerLeave={() => setPaused(false)}
+            className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1 cursor-grab active:cursor-grabbing"
+          >
             {[0, 1].map((g) =>
               bestSellers.map((p) => (
                 <div key={`${g}-${p.id}`} className="w-40 shrink-0">
