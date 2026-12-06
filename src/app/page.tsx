@@ -36,12 +36,16 @@ export default function HomePage() {
     if (!el) return;
     let raf = 0;
     let last = performance.now();
+    let dir = 1;
     const step = (t: number) => {
       const dt = t - last;
       last = t;
-      el.scrollLeft += dt * 0.05;
-      const copy = el.scrollWidth / 3;
-      if (copy > 0 && el.scrollLeft >= copy) el.scrollLeft -= copy;
+      const max = el.scrollWidth - el.clientWidth;
+      el.scrollLeft += dir * (dt * 0.05);
+      if (max > 0) {
+        if (el.scrollLeft >= max) dir = -1;
+        else if (el.scrollLeft <= 0) dir = 1;
+      }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -255,7 +259,7 @@ export default function HomePage() {
             </div>
           </div>
           <div ref={shelfRef} className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
-            {[0, 1, 2].map((g) =>
+            {[0, 1].map((g) =>
               bestSellers.map((p) => (
                 <div key={`${g}-${p.id}`} className="w-40 shrink-0">
                   <ProductCard product={p} free={freeIds.has(p.id)} />
