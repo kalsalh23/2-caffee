@@ -110,38 +110,41 @@ export default function MenuPage() {
   return (
     <main className="pb-4">
       {!loading && !error && grouped.length > 0 && (
-        <nav className="sticky top-14 z-40 bg-cream/95 backdrop-blur py-2.5 border-b border-brand-100">
-          <div className="mx-auto max-w-3xl flex gap-2 overflow-x-auto no-scrollbar px-4">
-            <button
-              onClick={() => setActiveCat("")}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors press ${
-                activeCat === "" ? "bg-brand-700 text-brand-50" : "bg-white border border-brand-100 text-brand-900"
-              }`}
-            >
-              الكل
-            </button>
-            {grouped.map(({ category }) => {
-              const img = categoryImage(category.slug);
-              return (
+        <nav className="sticky top-14 z-40 bg-cream/95 backdrop-blur pt-3 pb-2 border-b border-brand-100">
+          <div className="mx-auto max-w-3xl px-4">
+            <div className="rounded-2xl bg-gradient-to-l from-[#3b2a20] to-[#5a4030] p-2.5 shadow-lg shadow-brand-950/20">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar">
                 <button
-                  key={category.id}
-                  onClick={() => setActiveCat(category.slug)}
-                  className={`shrink-0 inline-flex items-center gap-2 rounded-full ps-1.5 pe-4 py-1.5 text-sm font-bold transition-colors press ${
-                    activeCat === category.slug
-                      ? "bg-brand-700 text-brand-50"
-                      : "bg-white border border-brand-100 text-brand-900"
+                  onClick={() => setActiveCat("")}
+                  className={`shrink-0 rounded-xl px-4 py-2 text-sm font-extrabold transition-colors press ${
+                    activeCat === "" ? "bg-brand-50 text-brand-900" : "bg-white/10 text-brand-50"
                   }`}
                 >
-                  {img ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover" />
-                  ) : (
-                    <span>{category.emoji}</span>
-                  )}
-                  {category.name_ar}
+                  الكل
                 </button>
-              );
-            })}
+                {grouped.map(({ category }) => {
+                  const img = categoryImage(category.slug);
+                  const on = activeCat === category.slug;
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => setActiveCat(category.slug)}
+                      className={`shrink-0 inline-flex items-center gap-2 rounded-xl ps-1.5 pe-3.5 py-1.5 text-sm font-extrabold transition-colors press ${
+                        on ? "bg-brand-50 text-brand-900" : "bg-white/10 text-brand-50"
+                      }`}
+                    >
+                      {img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={img} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover" />
+                      ) : (
+                        <span>{category.emoji}</span>
+                      )}
+                      {category.name_ar}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </nav>
       )}
@@ -152,13 +155,22 @@ export default function MenuPage() {
           <div className="relative">
             <SearchIcon className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input
-              type="search"
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن مشروب..."
-              className="w-full bg-white border border-brand-200 rounded-2xl py-2.5 pr-12 pl-4 text-sm font-medium text-brand-900 placeholder:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
+              className="w-full bg-white border border-brand-200 rounded-2xl py-2.5 pr-12 pl-10 text-sm font-medium text-brand-900 placeholder:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
               autoComplete="off"
             />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                aria-label="مسح البحث"
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-black flex items-center justify-center"
+              >
+                ✕
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
@@ -25,7 +25,6 @@ export default function HomePage() {
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [searchQuery, setSearchQuery] = useState("");
@@ -43,6 +42,11 @@ export default function HomePage() {
           });
         }
       }
+    });
+    supabase.from("ads").select("title,image_url,link").eq("active", true).order("sort_order").then(({ data }) => {
+      setAds(((data as Array<{ title: string | null; image_url: string | null; link: string | null }>) ?? []).map((a) => ({
+        title: a.title ?? "إعلان", subtitle: "", cta: "اكتشف المزيد", image: a.image_url ?? "", link: a.link ?? "/menu",
+      })));
     });
   }, []);
 
@@ -67,35 +71,6 @@ export default function HomePage() {
       }
     })();
   }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || bestSellers.length === 0) return;
-    let dir = 1;
-    let raf = 0;
-    let last = performance.now();
-    let pausedUntil = 0;
-    const step = (t: number) => {
-      if (t < pausedUntil) {
-        raf = requestAnimationFrame(step);
-        return;
-      }
-      const dt = t - last;
-      last = t;
-      el.scrollLeft += dir * (dt * 0.05);
-      const max = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= max - 0.5) {
-        dir = -1;
-        pausedUntil = t + 1500; // pause 1.5s at end
-      } else if (el.scrollLeft <= 0.5) {
-        dir = 1;
-        pausedUntil = t + 1500; // pause 1.5s at start
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [bestSellers.length]);
 
   useEffect(() => {
     let active = true;
@@ -230,12 +205,14 @@ export default function HomePage() {
             <StarIcon className="w-4 h-4 text-[#3b2a20]" />
             الأكثر طلباً
           </h2>
-          <div ref={scrollerRef} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
-            {bestSellers.map((p) => (
-              <div key={p.id} className="w-36 shrink-0">
-                <ProductCard product={p} free={freeIds.has(p.id)} />
-              </div>
-            ))}
+          <div className="overflow-hidden -mx-4">
+            <div className="flex gap-3 w-max animate-[ticker_40s_linear_infinite] px-4">
+              {[...bestSellers, ...bestSellers].map((p, i) => (
+                <div key={`${p.id}-${i}`} className="w-36 shrink-0">
+                  <ProductCard product={p} free={freeIds.has(p.id)} />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
