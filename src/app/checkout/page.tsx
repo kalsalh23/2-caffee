@@ -174,7 +174,8 @@ export default function CheckoutPage() {
 
       try {
         const { data: prods } = await supabase.from("products").select("id,points").in("id", items.map((i) => i.productId));
-        const earned = items.reduce((s, i) => s + ((prods as Array<{ id: string; points: number }>) ?? []).find((p) => p.id === i.productId)?.points ?? 0) * i.qty, 0);
+        const pointMap = new Map<string, number>(((prods as Array<{ id: string; points: number }>) ?? []).map((p) => [p.id, p.points]));
+        const earned = items.reduce((sum, i) => sum + (pointMap.get(i.productId) ?? 0) * i.qty, 0);
         if (earned > 0) {
           const { data: cust } = await supabase.from("customers").select("points").eq("phone", phone.trim()).maybeSingle();
           await supabase.from("customers").update({ points: ((cust as { points: number } | null)?.points ?? 0) + earned }).eq("phone", phone.trim());
