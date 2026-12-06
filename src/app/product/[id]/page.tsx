@@ -11,6 +11,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import { saveOrderRef } from "@/lib/orders";
 import { useFreeProductIds } from "@/lib/subscription";
+import { awardPointsLevel } from "@/lib/subscription";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function ProductPage() {
@@ -189,8 +190,7 @@ export default function ProductPage() {
       try {
         const earned = (product.points ?? 0) * qty;
         if (earned > 0) {
-          const { data: cust } = await supabase.from("customers").select("points").eq("phone", user.phone).maybeSingle();
-          await supabase.from("customers").update({ points: ((cust as { points: number } | null)?.points ?? 0) + earned }).eq("phone", user.phone);
+          await awardPointsLevel(user.phone, earned);
           addPoints(earned);
         }
       } catch {}

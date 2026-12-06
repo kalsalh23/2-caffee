@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { formatPrice, DELIVERY_FEE } from "@/lib/menu-config";
 import { saveOrderRef } from "@/lib/orders";
+import { awardPointsLevel } from "@/lib/subscription";
 import PageHeader from "@/components/PageHeader";
 import { BagIcon, CartIcon, CheckIcon, MapPinIcon, UserIcon, PhoneIcon } from "@/components/icons";
 
@@ -177,8 +178,7 @@ export default function CheckoutPage() {
         const pointMap = new Map<string, number>(((prods as Array<{ id: string; points: number }>) ?? []).map((p) => [p.id, p.points]));
         const earned = items.reduce((sum, i) => sum + (pointMap.get(i.productId) ?? 0) * i.qty, 0);
         if (earned > 0) {
-          const { data: cust } = await supabase.from("customers").select("points").eq("phone", phone.trim()).maybeSingle();
-          await supabase.from("customers").update({ points: ((cust as { points: number } | null)?.points ?? 0) + earned }).eq("phone", phone.trim());
+          await awardPointsLevel(phone.trim(), earned);
           addPoints(earned);
         }
       } catch {}

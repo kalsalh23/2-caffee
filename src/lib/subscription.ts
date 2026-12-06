@@ -41,6 +41,37 @@ export async function fetchSubRequests(): Promise<SubRequest[]> {
 
 export type MyReward = { id: string; title: string; product_id: string; status: string; created_at: string };
 
+export async function getLevels(): Promise<Array<{ name: string; points: number }>> {
+  const { data } = await supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle();
+  return ((data?.value as { levels?: Array<{ name: string; points: number }> } | null)?.levels ?? []).sort((a, b) => a.points - b.points);
+}
+
+export async function getLevelIndex(phone: string): Promise<number> {
+  const { data } = await supabase.from("settings").select("value").eq("key", `level_${phone}`).maybeSingle();
+  return (data?.value as { idx?: number } | null)?.idx ?? 0;
+}
+
+export async function awardPointsLevel(phone: string, earned: number): Promise<number> {
+  const levels = await getLevels();
+  const idx = await getLevelIndex(phone);
+  const { data: c } = await supabase.from("customers").select("points").eq("phone", phone).maybeSingle();
+  let pts = ((c as { points: number } | null)?.points ?? 0) + earned;
+  let ni = idx;
+  while (ni < levels.length - 1 && pts >= levels[ni + 1].points) {
+    pts -= levels[ni + 1].points;
+    ni++;
+  }
+  await supabase.from("customers").update({ points: pts }).eq("phone", phone);
+  await supabase.from("settings").upsert({ key: `level_${phone}`, value: { idx: ni } });
+  return pts;
+}
+
+export async function levelName(phone: string): Promise<string> {
+  const levels = await getLevels();
+  const idx = await getLevelIndex(phone);
+  return levels[idx]?.name ?? levels[0]?.name ?? "vip1";
+}
+
 export async function fetchMyRewards(phone: string): Promise<MyReward[]> {
   const { data } = await supabase.from("settings").select("value").eq("key", `myrewards_${phone}`).maybeSingle();
   return (data?.value as { items?: MyReward[] } | null)?.items ?? [];

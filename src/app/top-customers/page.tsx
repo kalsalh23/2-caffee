@@ -1,26 +1,25 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeftIcon, CrownIcon } from "@/components/icons";
+import { levelName } from "@/lib/subscription";
+import { ArrowLeftIcon, TrophyIcon } from "@/components/icons";
 
-type Level = { name: string; points: number; rewards: string[] };
 type Cust = { name: string; phone: string; points: number };
 
 export default function TopCustomersPage() {
   const router = useRouter();
   const [rows, setRows] = useState<Cust[] | null>(null);
-  const [levels, setLevels] = useState<Level[]>([]);
   const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [levelNames, setLevelNames] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    supabase.from("customers").select("name,phone,points").order("points", { ascending: false }).limit(10).then(({ data }) => {
-      setRows((data as Cust[]) ?? []);
-    });
-    supabase.from("settings").select("value").eq("key", "points_levels").maybeSingle().then(({ data }) => {
-      const lv = (data?.value as { levels?: Level[] })?.levels;
-      if (lv?.length) setLevels(lv);
+    supabase.from("customers").select("name,phone,points").order("points", { ascending: false }).limit(10).then(async ({ data }) => {
+      const list = (data as Cust[]) ?? [];
+      setRows(list);
+      const entries = await Promise.all(list.map(async (c) => [c.phone, await levelName(c.phone)] as const));
+      setLevelNames(Object.fromEntries(entries));
     });
     supabase.from("settings").select("key,value").like("key", "avatar_%").then(({ data }) => {
       const m: Record<string, string> = {};
@@ -28,11 +27,6 @@ export default function TopCustomersPage() {
       setAvatars(m);
     });
   }, []);
-
-  const levelOf = (points: number) => {
-    const sorted = [...levels].sort((a, b) => a.points - b.points);
-    return [...sorted].reverse().find((l) => points >= l.points)?.name ?? sorted[0]?.name ?? "vip1";
-  };
 
   const rankStyle = (i: number) => {
     if (i === 0) return "bg-cyan-50 border-cyan-300 text-cyan-700";
@@ -52,7 +46,7 @@ export default function TopCustomersPage() {
       <div className="mt-3 rounded-3xl bg-gradient-to-bl from-[#3b2a20] via-[#4a3527] to-[#5a4030] text-brand-50 p-5 relative overflow-hidden">
         <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/5" />
         <div className="relative flex items-center gap-3">
-          <CrownIcon className="w-8 h-8 text-amber-300" />
+          <TrophyIcon className="w-8 h-8 text-amber-300" />
           <div>
             <p className="text-brand-200 text-xs font-bold">الأكثر ولاءً</p>
             <p className="text-lg font-extrabold">أفضل 10 عملاء</p>
@@ -77,7 +71,7 @@ export default function TopCustomersPage() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-extrabold text-sm truncate">{c.name}</p>
-              <p className="text-[11px] font-semibold opacity-70">{levelOf(c.points)}</p>
+              <p className="text-[11px] font-semibold opacity-70">{levelNames[c.phone] ?? ""}</p>
             </div>
             <span className="font-black text-sm whitespace-nowrap">{c.points.toLocaleString("en-US")}</span>
           </div>
