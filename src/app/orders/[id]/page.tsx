@@ -201,7 +201,7 @@ export default function OrderDetailPage() {
           </div>
           <div className="flex justify-between text-sm font-black text-brand-700">
             <span>الإجمالي</span>
-            <span>{formatPrice(Number(order.total))}</span>
+            <span>{(order.order_type as string) === "reward" ? "مجاني 🎁" : formatPrice(Number(order.total))}</span>
           </div>
         </div>
       </section>
@@ -214,7 +214,7 @@ export default function OrderDetailPage() {
           ) : (
             <BagIcon className="w-4 h-4 text-brand-600" />
           )}
-          {order.order_type === "delivery" ? `توصيل إلى: ${order.address}` : "استلام من الفرع"}
+          {(order.order_type as string) === "reward" ? "طلب مكافأة 🎁" : order.order_type === "delivery" ? `توصيل إلى: ${order.address}` : "استلام من الفرع"}
         </div>
         <div className="flex items-center gap-2.5 font-semibold text-brand-900/80">
           <PhoneIcon className="w-4 h-4 text-brand-600" />
