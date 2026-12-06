@@ -283,6 +283,7 @@ export default function MenuPage() {
                 <div>
                   <p className="font-extrabold text-sm text-brand-900">قصي مهند الصالح</p>
                   <p className="text-[11px] text-brand-800/60 font-semibold">مطور التطبيق</p>
+                  <a href="tel:0952639157" className="text-[11px] font-bold text-brand-700" dir="ltr">0952639157</a>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-brand-50 border border-brand-100">
@@ -290,6 +291,7 @@ export default function MenuPage() {
                 <div>
                   <p className="font-extrabold text-sm text-brand-900">براء علي دهبية</p>
                   <p className="text-[11px] text-brand-800/60 font-semibold">مطورة التطبيق</p>
+                  <a href="tel:0966333006" className="text-[11px] font-bold text-brand-700" dir="ltr">0966333006</a>
                 </div>
               </div>
             </div>
