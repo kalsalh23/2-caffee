@@ -1,11 +1,10 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
-import ImageUpload from "@/components/ImageUpload";
 import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
@@ -22,6 +21,19 @@ export default function ProfilePage() {
   const [supportOpen, setSupportOpen] = useState(false);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [distinguished, setDistinguished] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f || !user) return;
+    const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("admin-images").upload(path, f, { upsert: true, contentType: f.type });
+    if (error) return;
+    const { data } = supabase.storage.from("admin-images").getPublicUrl(path);
+    setAvatar(data.publicUrl);
+    await supabase.from("settings").upsert({ key: `avatar_${user.phone}`, value: { url: data.publicUrl } });
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -121,15 +133,13 @@ export default function ProfilePage() {
             {user.points.toLocaleString()}
           </Link>
         </div>
-        <div className="relative mt-3 pt-3 border-t border-white/10">
-          <ImageUpload
-            value={avatar ?? ""}
-            onChange={(u) => {
-              setAvatar(u || null);
-              supabase.from("settings").upsert({ key: `avatar_${user.phone}`, value: { url: u } }).then(() => {});
-            }}
-          />
-        </div>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
+        <button
+          onClick={() => fileRef.current?.click()}
+          className="mt-3 w-full rounded-xl bg-white/15 backdrop-blur text-brand-50 font-bold text-xs py-2.5 active:scale-95 transition-transform"
+        >
+          تعديل الصورة
+        </button>
       </section>
 
       <section className="mt-3 bg-white border border-brand-100 rounded-3xl p-3 shadow-sm shadow-brand-950/5">
