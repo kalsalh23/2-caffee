@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon, InfoIcon, MapPinIcon, ClockIcon, PhoneIcon, InstagramIcon, UserIcon } from "@/components/icons";
@@ -77,7 +77,7 @@ export default function AboutPage() {
               ب
             </div>
             <div>
-              <p className="font-extrabold text-sm text-brand-900">براء دهبية</p>
+              <p className="font-extrabold text-sm text-brand-900">براء علي دهبية</p>
               <p className="text-[11px] text-brand-800/60 font-semibold">مطورة التطبيق</p>
             </div>
           </div>

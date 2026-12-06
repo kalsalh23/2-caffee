@@ -290,7 +290,7 @@ export default function MenuPage() {
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-brand-50 border border-brand-100">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-brand-50 font-extrabold">ب</div>
                 <div>
-                  <p className="font-extrabold text-sm text-brand-900">براء دهبية</p>
+                  <p className="font-extrabold text-sm text-brand-900">براء علي دهبية</p>
                   <p className="text-[11px] text-brand-800/60 font-semibold">مطورة التطبيق</p>
                 </div>
               </div>
@@ -302,4 +302,5 @@ export default function MenuPage() {
     </main>
   );
 }
+
 

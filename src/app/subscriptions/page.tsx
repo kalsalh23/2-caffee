@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { formatPrice } from "@/lib/menu-config";
 import { ClockIcon, CheckIcon } from "@/components/icons";
 import { fetchSubRequests, SubRequest } from "@/lib/subscription";
-
-const lira = (n: number) => `${Number(n || 0).toLocaleString("en-US")} ل.س`;
 
 type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
 type Prod = { id: string; name_ar: string; base_price: number; image_url: string | null };
@@ -150,7 +149,7 @@ export default function SubscriptionsPage() {
                   <div>
                     <p className="text-xs font-bold text-brand-800/70 mb-1.5">اختر المنتجات المشمولة</p>
                     <div className="space-y-1.5 max-h-52 overflow-y-auto">
-                      {products.map((pr) => {
+                      {products.filter((pr) => open.product_ids.includes(pr.id)).map((pr) => {
                         const on = selected.includes(pr.id);
                         return (
                           <button
@@ -165,7 +164,7 @@ export default function SubscriptionsPage() {
                               ) : "☕"}
                             </span>
                             <span className="flex-1 truncate text-sm font-bold">{pr.name_ar}</span>
-                            <span className="text-[11px] font-semibold opacity-80">{lira(Number(pr.base_price))}</span>
+                            <span className="text-[11px] font-semibold opacity-80">{formatPrice(Number(pr.base_price))}</span>
                             <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${on ? "bg-brand-50 border-brand-50" : "border-brand-300"}`}>
                               {on && <CheckIcon className="w-3.5 h-3.5 text-brand-900" />}
                             </span>
@@ -177,7 +176,7 @@ export default function SubscriptionsPage() {
 
                   <div className="rounded-2xl bg-brand-50 border border-brand-100 p-3 flex items-center justify-between">
                     <span className="text-sm font-bold text-brand-800/70">سعر الباقة</span>
-                    <span className="font-black text-brand-700">{lira(computed())}</span>
+                    <span className="font-black text-brand-700">{formatPrice(computed())}</span>
                   </div>
 
                   {!user ? (
