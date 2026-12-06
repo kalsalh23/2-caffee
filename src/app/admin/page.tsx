@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -272,7 +272,7 @@ function Orders({ notify }: { notify: (m: string) => void }) {
       {orders?.length === 0 && <p className="text-sm text-brand-800/60">لا توجد طلبات</p>}
       <div className="space-y-2.5">
         {orders?.map((o) => (
-          <div key={o.id} className={`${o.order_type === "reward" ? "bg-violet-50 text-violet-700 border-violet-300" : orderCardClass(o.status)} border rounded-2xl p-4 shadow-lg shadow-brand-950/20`}>
+          <div key={o.id} className={`${(o.order_type as string) === "reward" ? "bg-violet-50 text-violet-700 border-violet-300" : orderCardClass(o.status)} border rounded-2xl p-4 shadow-lg shadow-brand-950/20`}>
             <div className="flex items-center justify-between gap-3">
               <button onClick={() => toggle(o.id)} className="text-start flex-1 min-w-0">
                 <p className="font-extrabold text-sm" dir="ltr">#{o.id.slice(0, 8).toUpperCase()}</p>
@@ -282,7 +282,7 @@ function Orders({ notify }: { notify: (m: string) => void }) {
             </div>
             <div className="mt-3 flex items-center gap-2">
               <span className="text-[11px] font-bold bg-black/10 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
-                {o.order_type === "reward" ? "مكافأة" : o.order_type === "delivery" ? "توصيل" : "استلام"}
+                {(o.order_type as string) === "reward" ? "مكافأة" : o.order_type === "delivery" ? "توصيل" : "استلام"}
               </span>
               <select
                 value={o.status}
