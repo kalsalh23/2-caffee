@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { fetchMyRewards, setMyRewardStatus, MyReward } from "@/lib/subscription";
+import { saveOrderRef } from "@/lib/orders";
 import { ArrowLeftIcon, GiftIcon } from "@/components/icons";
 
 export default function MyRewardsPage() {
@@ -22,7 +23,43 @@ export default function MyRewardsPage() {
 
   async function request(r: MyReward) {
     if (!user) return;
+    const orderId = crypto.randomUUID();
+    let price = 0;
+    let image: string | null = null;
+    let nameEn: string | null = null;
+    if (r.product_id) {
+      const { data: p } = await supabase.from("products").select("base_price,image_url,name_en").eq("id", r.product_id).maybeSingle();
+      const prod = p as { base_price: number; image_url: string | null; name_en: string | null } | null;
+      price = Number(prod?.base_price ?? 0);
+      image = prod?.image_url ?? null;
+      nameEn = prod?.name_en ?? null;
+    }
+    await supabase.from("orders").insert({
+      id: orderId,
+      customer_name: user.name,
+      phone: user.phone,
+      order_type: "reward",
+      address: null,
+      notes: `طلب مكافأة: ${r.title}`,
+      subtotal: price,
+      delivery_fee: 0,
+      total: 0,
+      status: "new",
+    });
+    await supabase.from("order_items").insert({
+      order_id: orderId,
+      product_id: r.product_id || null,
+      product_name: r.title,
+      product_name_en: nameEn,
+      size: null,
+      image_url: image,
+      extras: [],
+      quantity: 1,
+      unit_price: price,
+      line_total: price,
+    });
     await setMyRewardStatus(user.phone, r.id, "requested");
+    saveOrderRef(orderId);
     setMsg("تم إرسال طلب المكافأة");
     load();
   }
