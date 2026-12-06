@@ -39,6 +39,26 @@ export async function fetchSubRequests(): Promise<SubRequest[]> {
   return list;
 }
 
+export type MyReward = { id: string; title: string; product_id: string; status: string; created_at: string };
+
+export async function fetchMyRewards(phone: string): Promise<MyReward[]> {
+  const { data } = await supabase.from("settings").select("value").eq("key", `myrewards_${phone}`).maybeSingle();
+  return (data?.value as { items?: MyReward[] } | null)?.items ?? [];
+}
+
+export async function addMyReward(phone: string, r: MyReward): Promise<void> {
+  const items = await fetchMyRewards(phone);
+  items.unshift(r);
+  await supabase.from("settings").upsert({ key: `myrewards_${phone}`, value: { items } });
+}
+
+export async function setMyRewardStatus(phone: string, id: string, status: string): Promise<void> {
+  const items = await fetchMyRewards(phone);
+  const it = items.find((x) => x.id === id);
+  if (it) it.status = status;
+  await supabase.from("settings").upsert({ key: `myrewards_${phone}`, value: { items } });
+}
+
 export function useFreeProductIds(): Set<string> {
   const { user } = useAuth();
   const [ids, setIds] = useState<Set<string>>(new Set());

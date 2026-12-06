@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
-import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon } from "@/components/icons";
+import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon, GiftIcon } from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
 
@@ -96,6 +96,7 @@ export default function ProfilePage() {
   const shortcuts = [
     { href: "/orders", label: "طلباتي", Icon: BagIcon, color: "bg-brand-100 text-brand-700" },
     { href: "/favorites", label: "المفضلة", Icon: HeartIcon, color: "bg-red-50 text-red-500" },
+    { href: "/my-rewards", label: "مكافآتي", Icon: GiftIcon, color: "bg-amber-50 text-amber-600" },
     { href: "/points", label: "النقاط", Icon: StarIcon, color: "bg-amber-50 text-amber-600" },
     { href: "/notifications", label: "الإشعارات", Icon: BellIcon, color: "bg-brand-100 text-brand-700" },
     { href: "/about", label: "عن المحل", Icon: InfoIcon, color: "bg-brand-100 text-brand-700" },

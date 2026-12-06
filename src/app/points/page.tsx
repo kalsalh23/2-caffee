@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { StarIcon, ArrowLeftIcon, GiftIcon, SparklesIcon, LockIcon } from "@/components/icons";
 import Logo from "@/components/Logo";
+import { addMyReward } from "@/lib/subscription";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -56,7 +57,9 @@ export default function PointsPage() {
     const { data: st } = await supabase.from("site_stats").select("rewards").eq("day", today).maybeSingle();
     await supabase.from("site_stats").upsert({ day: today, rewards: (st?.rewards ?? 0) + 1, updated_at: new Date().toISOString() });
     addPoints(-r.points);
-    setMsg("تم استبدال المكافأة بنجاح 🎉");
+    const prod = products.find((p) => p.name_ar === r.title);
+    await addMyReward(user.phone, { id: crypto.randomUUID(), title: r.title, product_id: prod?.id ?? "", status: "available", created_at: new Date().toISOString() });
+    setMsg("تم استبدال المكافأة، طلبها من مكافآتي 🎉");
     window.setTimeout(() => setMsg(null), 2500);
     setShowConfirm(false);
     setSelectedReward(null);
