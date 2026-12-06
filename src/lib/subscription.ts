@@ -4,8 +4,24 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 
-type Plan = { product_ids: string[]; start_hour: number; end_hour: number };
-type Row = { status: string; subscription_plans: Plan | Plan[] | null };
+export type SubRequest = {
+  id: string;
+  phone: string;
+  name: string;
+  plan_id: string;
+  plan_title: string;
+  product_ids: string[];
+  amount: number;
+  start_hour: number;
+  end_hour: number;
+  status: string;
+  created_at: string;
+};
+
+export async function fetchSubRequests(): Promise<SubRequest[]> {
+  const { data } = await supabase.from("settings").select("key,value").like("key", "subreq_%");
+  return ((data as Array<{ key: string; value: SubRequest }>) ?? []).map((r) => ({ ...r.value, id: r.key }));
+}
 
 export function useFreeProductIds(): Set<string> {
   const { user } = useAuth();
@@ -15,18 +31,13 @@ export function useFreeProductIds(): Set<string> {
     if (!user) { setIds(new Set()); return; }
     let active = true;
     (async () => {
-      const { data } = await supabase
-        .from("subscription_requests")
-        .select("status,subscription_plans(product_ids,start_hour,end_hour)")
-        .eq("phone", user.phone)
-        .eq("status", "approved");
+      const reqs = await fetchSubRequests();
       if (!active) return;
       const h = new Date().getHours();
       const s = new Set<string>();
-      for (const r of (data as unknown as Row[]) ?? []) {
-        const p = Array.isArray(r.subscription_plans) ? r.subscription_plans[0] : r.subscription_plans;
-        if (p && h >= p.start_hour && h < p.end_hour) {
-          (p.product_ids ?? []).forEach((id) => s.add(id));
+      for (const r of reqs) {
+        if (r.status === "approved" && r.phone === user.phone && h >= r.start_hour && h < r.end_hour) {
+          (r.product_ids ?? []).forEach((id) => s.add(id));
         }
       }
       setIds(s);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import ImageUpload from "@/components/ImageUpload";
+import { fetchSubRequests, SubRequest } from "@/lib/subscription";
 import type { OrderRecord, OrderItemRecord, Product, Category } from "@/lib/types";
 
 const SESSION_KEY = "twoqahwa_admin_session";
@@ -785,14 +786,16 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
 
 /* ---------------- Subscription Requests ---------------- */
 function SubscriptionRequests({ notify }: { notify: (m: string) => void }) {
-  const [rows, setRows] = useState<Array<{ id: string; plan_id: string; phone: string; name: string; status: string; created_at: string; plan_title?: string }>>([]);
+  const [rows, setRows] = useState<SubRequest[]>([]);
   const load = useCallback(async () => {
-    const { data } = await supabase.from("subscription_requests").select("*, subscription_plans(title)").order("created_at", { ascending: false });
-    setRows(((data as Array<{ id: string; plan_id: string; phone: string; name: string; status: string; created_at: string; subscription_plans?: { title: string } }>) ?? []).map((r) => ({ ...r, plan_title: r.subscription_plans?.title })));
+    const all = await fetchSubRequests();
+    setRows(all.sort((a, b) => (a.created_at < b.created_at ? 1 : -1)));
   }, []);
   useEffect(() => { load(); }, [load]);
   async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("subscription_requests").update({ status }).eq("id", id);
+    const cur = rows.find((r) => r.id === id);
+    if (!cur) return;
+    const { error } = await supabase.from("settings").update({ value: { ...cur, status } }).eq("key", id);
     if (error) return notify("تعذر التحديث");
     notify("تم التحديث"); load();
   }
@@ -807,7 +810,8 @@ function SubscriptionRequests({ notify }: { notify: (m: string) => void }) {
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-extrabold text-sm truncate">{r.name || r.phone}</p>
-                <p className="text-[11px] font-semibold opacity-80" dir="ltr">{r.phone} · {r.plan_title ?? ""}</p>
+                <p className="text-[11px] font-semibold opacity-80" dir="ltr">{r.phone} · {r.plan_title}</p>
+                <p className="text-[11px] font-semibold opacity-70">{r.product_ids?.length ?? 0} منتج · {Number(r.amount).toLocaleString("en-US")} ل.س</p>
               </div>
               <span className="text-[11px] font-black shrink-0">{labels[r.status]}</span>
             </div>

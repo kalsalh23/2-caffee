@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/menu-config";
 import { PlusIcon, StarIcon } from "./icons";
+import Logo from "./Logo";
 
 export default function ProductCard({ product, free = false }: { product: Product; free?: boolean }) {
   const [loaded, setLoaded] = useState(false);
@@ -38,6 +39,10 @@ export default function ProductCard({ product, free = false }: { product: Produc
             <StarIcon className="w-4 h-4" />
           </span>
         )}
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-brand-950/35 to-transparent pointer-events-none" />
+        <span className="absolute bottom-1.5 start-1.5 w-6 h-6 rounded-lg bg-white/90 backdrop-blur flex items-center justify-center shadow z-10">
+          <Logo size={16} />
+        </span>
       </div>
 
       <div className="flex flex-col flex-1 p-2.5">

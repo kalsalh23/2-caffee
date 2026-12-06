@@ -5,48 +5,60 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { ClockIcon } from "@/components/icons";
+import { fetchSubRequests, SubRequest } from "@/lib/subscription";
 
 const lira = (n: number) => `${Number(n || 0).toLocaleString("en-US")} ل.س`;
 
 type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
-type Req = { id: string; plan_id: string; status: string };
+type Prod = { id: string; name_ar: string; base_price: number; image_url: string | null };
 
 export default function SubscriptionsPage() {
   const { user } = useAuth();
   const [plans, setPlans] = useState<Plan[] | null>(null);
-  const [reqs, setReqs] = useState<Req[]>([]);
+  const [products, setProducts] = useState<Prod[]>([]);
+  const [reqs, setReqs] = useState<SubRequest[]>([]);
   const [open, setOpen] = useState<Plan | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = async () => {
     const { data } = await supabase.from("subscription_plans").select("*").eq("active", true).order("sort_order");
     setPlans((data as Plan[]) ?? []);
-    if (user) {
-      const { data: r } = await supabase.from("subscription_requests").select("id,plan_id,status").eq("phone", user.phone);
-      setReqs((r as Req[]) ?? []);
-    }
+    const { data: prods } = await supabase.from("products").select("id,name_ar,base_price,image_url").order("name_ar");
+    setProducts((prods as Prod[]) ?? []);
+    setReqs(await fetchSubRequests());
   };
 
   useEffect(() => { load(); }, [user]);
 
-  function reqFor(planId: string) {
-    return reqs.find((r) => r.plan_id === planId);
+  const reqFor = (planId: string) => reqs.find((r) => r.plan_id === planId && r.phone === user?.phone);
+
+  const computed = (p: Plan) => {
+    const sum = products.filter((x) => selected.includes(x.id)).reduce((s, x) => s + Number(x.base_price), 0);
+    return Math.max(0, sum - 750);
+  };
+
+  function openPlan(p: Plan) {
+    setOpen(p);
+    setSelected([]);
   }
 
   async function subscribe(p: Plan) {
     if (!user) return;
+    if (selected.length === 0) { setMsg("اختر منتجاً واحداً على الأقل"); return; }
     const existing = reqFor(p.id);
     if (existing?.status === "approved") {
-      await supabase.from("subscription_requests").delete().eq("id", existing.id);
-      setMsg("تم إلغاء الاشتراك");
-      load();
-      return;
+      await supabase.from("settings").delete().eq("key", existing.id);
+      setMsg("تم إلغاء الاشتراك"); load(); return;
     }
-    if (existing) return;
-    const { error } = await supabase.from("subscription_requests").insert({ plan_id: p.id, phone: user.phone, name: user.name, status: "pending" });
-    if (error) { setMsg("تعذر إرسال الطلب"); return; }
+    if (existing) { setMsg("طلبك قيد المراجعة"); return; }
+    const id = `subreq_${crypto.randomUUID()}`;
+    await supabase.from("settings").insert({
+      key: id,
+      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, product_ids: selected, amount: computed(p), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString() },
+    });
     setMsg("تم إرسال طلب الاشتراك، بانتظار الموافقة");
-    load();
+    setOpen(null); load();
   }
 
   useEffect(() => {
@@ -59,7 +71,7 @@ export default function SubscriptionsPage() {
         <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/5" />
         <p className="text-brand-200 text-xs font-bold">اشتراكات شهرية</p>
         <h1 className="text-2xl font-extrabold mt-1.5">باقات قهوة 2</h1>
-        <p className="text-sm text-brand-100/80 mt-2 font-bold">اختر الباقة المناسبة لوقتك واستمتع بالقهوة المختصة</p>
+        <p className="text-sm text-brand-100/80 mt-2 font-bold">اختر الباقة والمنتجات ثم اشترك</p>
       </div>
 
       {plans === null && <p className="mt-6 text-sm text-brand-800/60 font-bold text-center">جاري التحميل...</p>}
@@ -69,18 +81,14 @@ export default function SubscriptionsPage() {
         {plans?.map((p) => {
           const r = reqFor(p.id);
           return (
-            <button key={p.id} onClick={() => setOpen(p)} className="bg-white border border-brand-100 rounded-2xl overflow-hidden shadow-sm shadow-brand-950/5 text-start active:scale-[.98] transition-transform">
+            <button key={p.id} onClick={() => openPlan(p)} className="bg-white border border-brand-100 rounded-2xl overflow-hidden shadow-sm shadow-brand-950/5 text-start active:scale-[.98] transition-transform">
               <div className="relative aspect-[4/3] bg-brand-100 flex items-center justify-center text-4xl overflow-hidden">
                 {p.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image_url} alt="" className="w-full h-full object-cover" />
                 ) : "🎁"}
-                {r?.status === "approved" && (
-                  <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">مشترك</span>
-                )}
-                {r?.status === "pending" && (
-                  <span className="absolute top-2 end-2 bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">قيد المراجعة</span>
-                )}
+                {r?.status === "approved" && <span className="absolute top-2 end-2 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">مشترك</span>}
+                {r?.status === "pending" && <span className="absolute top-2 end-2 bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">قيد المراجعة</span>}
               </div>
               <div className="p-3">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{p.title}</p>
@@ -104,21 +112,36 @@ export default function SubscriptionsPage() {
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-extrabold text-brand-900">{open.title}</h3>
-                <span className="font-black text-brand-700">{lira(Number(open.price))}</span>
+                <span className="font-black text-brand-700">{open.time_label}</span>
               </div>
-              <p className="flex items-center gap-2 text-sm font-bold text-brand-800/70">
-                <ClockIcon className="w-4 h-4 text-brand-600" />
-                {open.time_label}
-              </p>
-              <p className="text-xs font-semibold text-brand-800/60">{open.product_ids?.length ?? 0} منتج مشمول</p>
+
+              <div>
+                <p className="text-xs font-bold text-brand-800/70 mb-1.5">اختر المنتجات المشمولة (يمكن اختيار عدة)</p>
+                <div className="max-h-48 overflow-y-auto border border-brand-100 rounded-2xl p-2 space-y-1">
+                  {products.map((pr) => (
+                    <label key={pr.id} className="flex items-center gap-2 text-sm font-semibold text-brand-900 p-1.5 rounded-lg hover:bg-brand-50">
+                      <input type="checkbox" checked={selected.includes(pr.id)} onChange={() => setSelected((s) => s.includes(pr.id) ? s.filter((x) => x !== pr.id) : [...s, pr.id])} />
+                      <span className="flex-1 truncate">{pr.name_ar}</span>
+                      <span className="text-[11px] text-brand-800/60">{lira(Number(pr.base_price))}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-brand-50 border border-brand-100 p-3 flex items-center justify-between">
+                <span className="text-sm font-bold text-brand-800/70">سعر الباقة</span>
+                <span className="font-black text-brand-700">{lira(computed(open))}</span>
+              </div>
+
               {!user ? (
                 <Link href="/login" className="block text-center rounded-2xl bg-brand-900 text-brand-50 font-extrabold text-sm py-3.5">تسجيل الدخول للاشتراك</Link>
               ) : (
                 <button
                   onClick={() => subscribe(open)}
-                  className={`w-full rounded-2xl font-extrabold text-sm py-3.5 active:scale-95 transition-transform ${reqFor(open.id)?.status === "approved" ? "bg-red-50 border border-red-100 text-red-600" : "bg-green-600 text-white"}`}
+                  disabled={selected.length === 0 || reqFor(open.id)?.status === "pending"}
+                  className={`w-full rounded-2xl font-extrabold text-sm py-3.5 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed ${reqFor(open.id)?.status === "approved" ? "bg-red-50 border border-red-100 text-red-600" : "bg-green-600 text-white"}`}
                 >
-                  {reqFor(open.id)?.status === "approved" ? "إلغاء الاشتراك" : reqFor(open.id)?.status === "pending" ? "بانتظار الموافقة" : "اشتراك"}
+                  {reqFor(open.id)?.status === "approved" ? "إلغاء الاشتراك" : reqFor(open.id)?.status === "pending" ? "بانتظار الموافقة" : selected.length === 0 ? "اختر منتجات أولاً" : "اشتراك"}
                 </button>
               )}
             </div>
