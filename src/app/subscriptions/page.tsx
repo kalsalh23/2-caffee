@@ -17,6 +17,7 @@ export default function SubscriptionsPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [products, setProducts] = useState<Prod[]>([]);
   const [reqs, setReqs] = useState<SubRequest[]>([]);
+  const [periods, setPeriods] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<Plan | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
@@ -27,6 +28,10 @@ export default function SubscriptionsPage() {
     const { data: prods } = await supabase.from("products").select("id,name_ar,base_price,image_url").order("name_ar");
     setProducts((prods as Prod[]) ?? []);
     setReqs(await fetchSubRequests());
+    const { data: pm } = await supabase.from("settings").select("key,value").like("key", "plan_period_%");
+    const map: Record<string, string> = {};
+    for (const r of (pm as Array<{ key: string; value: { period: string } }>) ?? []) map[r.key.replace("plan_period_", "")] = r.value?.period ?? "monthly";
+    setPeriods(map);
   };
 
   useEffect(() => { load(); }, [user]);
@@ -55,7 +60,7 @@ export default function SubscriptionsPage() {
     const id = `subreq_${crypto.randomUUID()}`;
     await supabase.from("settings").insert({
       key: id,
-      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, product_ids: selected, amount: computed(p), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString() },
+      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, period: periods[p.id] ?? "monthly", product_ids: selected, amount: computed(p), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString() },
     });
     setMsg("تم إرسال طلب الاشتراك، بانتظار الموافقة");
     setOpen(null); load();
@@ -92,7 +97,7 @@ export default function SubscriptionsPage() {
               </div>
               <div className="p-3">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{p.title}</p>
-                <p className="text-[11px] text-brand-800/60 font-semibold">{p.time_label}</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{p.time_label} · {periods[p.id] === "weekly" ? "أسبوعي" : "شهري"}</p>
                 <p className="mt-1 font-black text-brand-700 text-sm">{lira(Number(p.price))}</p>
               </div>
             </button>
@@ -112,7 +117,7 @@ export default function SubscriptionsPage() {
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-extrabold text-brand-900">{open.title}</h3>
-                <span className="font-black text-brand-700">{open.time_label}</span>
+                <span className="font-black text-brand-700">{open.time_label} · {periods[open.id] === "weekly" ? "أسبوعي" : "شهري"}</span>
               </div>
 
               <div>

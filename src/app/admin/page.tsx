@@ -684,13 +684,22 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [endHour, setEndHour] = useState(11);
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
+  const [periods, setPeriods] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data } = await supabase.from("subscription_plans").select("*").order("sort_order");
     setRows((data as PlanRow[]) ?? []);
     const { data: prods } = await supabase.from("products").select("id,name_ar").order("name_ar");
     setProducts((prods as Product[]) ?? []);
+    const { data: pm } = await supabase.from("settings").select("key,value").like("key", "plan_period_%");
+    const map: Record<string, string> = {};
+    for (const r of (pm as Array<{ key: string; value: { period: string } }>) ?? []) map[r.key.replace("plan_period_", "")] = r.value?.period ?? "monthly";
+    setPeriods(map);
   }, []);
   useEffect(() => { load(); }, [load]);
+  async function setPeriod(id: string, period: string) {
+    setPeriods((p) => ({ ...p, [id]: period }));
+    await supabase.from("settings").upsert({ key: `plan_period_${id}`, value: { period } });
+  }
   function toggleProd(id: string) {
     setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   }
@@ -772,7 +781,15 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
                 <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج</p>
               </div>
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <select
+                value={periods[r.id] ?? "monthly"}
+                onChange={(e) => setPeriod(r.id, e.target.value)}
+                className="rounded-lg border border-brand-200 bg-white px-2 py-1.5 text-xs font-bold"
+              >
+                <option value="monthly">شهري</option>
+                <option value="weekly">أسبوعي</option>
+              </select>
               <button className={btnGhost} onClick={() => edit(r)}>تعديل</button>
               <button className={btnGhost} onClick={() => toggle(r)}>{r.active ? "تعطيل" : "تفعيل"}</button>
               <button className={btnDanger} onClick={() => del(r.id)}>حذف</button>

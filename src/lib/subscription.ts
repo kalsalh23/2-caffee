@@ -12,6 +12,7 @@ export type SubRequest = {
   plan_title: string;
   product_ids: string[];
   amount: number;
+  period?: string;
   start_hour: number;
   end_hour: number;
   status: string;
