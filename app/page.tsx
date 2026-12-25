@@ -28,6 +28,7 @@ export default function HomePage() {
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("");
+  const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -304,6 +305,14 @@ export default function HomePage() {
         <>
           <section className="mt-8">
             <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              <button
+                  onClick={() => setFilterCat("")}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold border transition-colors ${
+                    filterCat === "" ? "bg-[#3b2a20] text-brand-50 border-[#3b2a20]" : "bg-white border-brand-100 text-brand-900 hover:bg-brand-50 shadow-sm shadow-brand-950/5"
+                  }`}
+                >
+                  الكل
+                </button>
               {categories.map((c) => {
                 const img = categoryImage(c.slug);
                 const on = filterCat === c.slug;
@@ -353,14 +362,28 @@ export default function HomePage() {
             {(filterCat && activeCategory ? [activeCategory] : categories).map((c) => {
               const items = grid.filter((p) => p.category_id === c.id);
               if (items.length === 0) return null;
+              const expanded = expandedCats.has(c.id);
+              const shown = expanded ? items : items.slice(0, 6);
               return (
                 <div key={c.id}>
                   <h3 className="text-base font-black mb-2 text-brand-900">{c.name_ar}</h3>
                   <div className="grid grid-cols-2 gap-3">
-                    {items.map((p) => (
+                    {shown.map((p) => (
                       <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
                     ))}
                   </div>
+                  {items.length > 6 && (
+                    <button
+                      onClick={() => setExpandedCats((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(c.id)) next.delete(c.id); else next.add(c.id);
+                        return next;
+                      })}
+                      className="mt-2 w-full text-sm font-bold text-brand-700 bg-brand-900/5 border border-brand-200/70 rounded-full py-1.5"
+                    >
+                      {expanded ? "عرض أقل" : `عرض المزيد (${items.length - 6})`}
+                    </button>
+                  )}
                 </div>
               );
             })}
