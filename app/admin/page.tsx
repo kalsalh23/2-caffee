@@ -808,7 +808,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{r.title}</p>
-                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج · {Number(r.replacements_total ?? 0)} استبدال</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج · أسبوعي: {Number(r.replacements_total_weekly ?? 0)} · شهري: {Number(r.replacements_total_monthly ?? 0)} استبدال</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
