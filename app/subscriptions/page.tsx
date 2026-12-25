@@ -154,7 +154,7 @@ export default function SubscriptionsPage() {
                         <span className="font-bold text-brand-900">{remainingDuration(reqFor(open.id)!).days} يوم · {remainingDuration(reqFor(open.id)!).hours} ساعة</span>
                       </div>
                       <p className="text-xs font-bold text-brand-800/70 mb-1">المنتجات المشمولة</p>
-                      <div className="space-y-1">
+                      <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                         {products.filter((pr) => open.product_ids.includes(pr.id)).map((pr) => (
                           <div key={pr.id} className="flex items-center justify-between text-sm font-semibold">
                             <span>{pr.name_ar}</span>
