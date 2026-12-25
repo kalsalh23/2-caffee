@@ -170,7 +170,7 @@ export default function SubscriptionsPage() {
                           <div className="bg-brand-700 h-2 rounded-full" style={{ width: `${replacementProgress(reqFor(open.id)!).pct}%` }} />
                         </div>
                         <p className="text-[11px] text-brand-800/60 font-bold text-center mt-1">
-                          تم استخدامها {replacementProgress(reqFor(open.id)!).used} من {replacementProgress(reqFor(open.id)!).total === 0 ? "غير محدودة" : replacementProgress(reqFor(open.id)!).total} · المتبقي {replacementProgress(reqFor(open.id)!).total === 0 ? "∞" : Math.max(0, replacementProgress(reqFor(open.id)!).total - replacementProgress(reqFor(open.id)!).used}
+                          {`تم استخدامها ${replacementProgress(reqFor(open.id)!).used} من ${replacementProgress(reqFor(open.id)!).total === 0 ? "غير محدودة" : replacementProgress(reqFor(open.id)!).total} · المتبقي ${replacementProgress(reqFor(open.id)!).total === 0 ? "∞" : Math.max(0, replacementProgress(reqFor(open.id)!).total - replacementProgress(reqFor(open.id)!).used)}`}
                         </p>
                       </div>
                     </div>
