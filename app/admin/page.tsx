@@ -692,7 +692,7 @@ function Discounts({ notify }: { notify: (m: string) => void }) {
 }
 
 /* ---------------- Subscriptions ---------------- */
-type PlanRow = { id: string; title: string; time_label: string; price: number; active: boolean; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total: number };
+type PlanRow = { id: string; title: string; time_label: string; price: number; active: boolean; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total_weekly: number; replacements_total_monthly: number };
 function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [rows, setRows] = useState<PlanRow[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -702,7 +702,8 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [image, setImage] = useState("");
   const [startHour, setStartHour] = useState(9);
   const [endHour, setEndHour] = useState(11);
-  const [replacementsTotal, setReplacementsTotal] = useState("");
+  const [replacementsWeekly, setReplacementsWeekly] = useState("");
+  const [replacementsMonthly, setReplacementsMonthly] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [discounts, setDiscounts] = useState<Record<string, { weekly: number; monthly: number }>>({});
@@ -727,15 +728,15 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
     setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   }
   function reset() {
-    setEditing(null); setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); setStartHour(9); setEndHour(11); setReplacementsTotal("");
+    setEditing(null); setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); setStartHour(9); setEndHour(11); setReplacementsWeekly(""); setReplacementsMonthly("");
   }
   function edit(r: PlanRow) {
-    setEditing(r.id); setTitle(r.title); setTimeLabel(r.time_label); setPrice(String(r.price ?? "")); setImage(r.image_url ?? ""); setSelected(r.product_ids ?? []); setStartHour(r.start_hour); setEndHour(r.end_hour); setReplacementsTotal(String(r.replacements_total ?? ""));
+    setEditing(r.id); setTitle(r.title); setTimeLabel(r.time_label); setPrice(String(r.price ?? "")); setImage(r.image_url ?? ""); setSelected(r.product_ids ?? []); setStartHour(r.start_hour); setEndHour(r.end_hour); setReplacementsWeekly(String(r.replacements_total_weekly ?? "")); setReplacementsMonthly(String(r.replacements_total_monthly ?? ""));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function save() {
     if (!title.trim()) return notify("اسم الباقة مطلوب");
-    const payload = { title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, replacements_total: Number(replacementsTotal) || 0 };
+    const payload = { title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, replacements_total_weekly: Number(replacementsWeekly) || 0, replacements_total_monthly: Number(replacementsMonthly) || 0 };
     const { error } = editing
       ? await supabase.from("subscription_plans").update(payload).eq("id", editing)
       : await supabase.from("subscription_plans").insert({ ...payload, sort_order: rows.length });
@@ -769,8 +770,11 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
         <Field label="السعر (ل.س)">
           <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} />
         </Field>
-        <Field label="عدد الاستبدالات في الباقة (مثال: 38 شهري، 10 أسبوعي)">
-          <input className={inputCls} type="number" placeholder="0" value={replacementsTotal} onChange={(e) => setReplacementsTotal(e.target.value)} />
+        <Field label="استبدالات أسبوعية">
+          <input className={inputCls} type="number" placeholder="0" value={replacementsWeekly} onChange={(e) => setReplacementsWeekly(e.target.value)} />
+        </Field>
+        <Field label="استبدالات شهرية">
+          <input className={inputCls} type="number" placeholder="0" value={replacementsMonthly} onChange={(e) => setReplacementsMonthly(e.target.value)} />
         </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>

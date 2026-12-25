@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/menu-config";
 import { ClockIcon, CheckIcon } from "@/components/icons";
 import { fetchSubRequests, SubRequest, remainingDuration, replacementProgress, hasReplacementsRemaining } from "@/lib/subscription";
 
-type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total: number };
+type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total_weekly: number; replacements_total_monthly: number };
 type Prod = { id: string; name_ar: string; base_price: number; image_url: string | null };
 
 export default function SubscriptionsPage() {
@@ -62,7 +62,7 @@ export default function SubscriptionsPage() {
     const id = `subreq_${crypto.randomUUID()}`;
     await supabase.from("settings").insert({
       key: id,
-      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, period, product_ids: selected, amount: computed(), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString(), replacements_total: Number(p.replacements_total ?? 0), replacements_used: 0 },
+      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, period, product_ids: selected, amount: computed(), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString(), replacements_total: period === "weekly" ? Number(p.replacements_total_weekly ?? 0) : Number(p.replacements_total_monthly ?? 0), replacements_used: 0 },
     });
     setMsg("تم إرسال طلب الاشتراك، بانتظار الموافقة");
     setOpen(null); load();

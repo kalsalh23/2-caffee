@@ -125,7 +125,8 @@ create table if not exists public.subscription_plans (
   end_hour int not null default 11,
   active boolean not null default true,
   sort_order int not null default 0,
-  replacements_total int not null default 0,
+  replacements_total_weekly int not null default 0,
+  replacements_total_monthly int not null default 0,
   created_at timestamptz not null default now()
 );
 
@@ -135,7 +136,8 @@ drop policy if exists subscription_plans_public_read on public.subscription_plan
 create policy subscription_plans_public_read on public.subscription_plans for select using (true);
 
 -- migration for existing installs
-alter table public.subscription_plans add column if not exists replacements_total int not null default 0;
+alter table public.subscription_plans add column if not exists replacements_total_weekly int not null default 0;
+alter table public.subscription_plans add column if not exists replacements_total_monthly int not null default 0;
 
 -- Add points column to customers if not exists
 alter table public.customers add column if not exists points int not null default 0;
