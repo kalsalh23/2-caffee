@@ -231,7 +231,7 @@ export default function OrderDetailPage() {
       <div className="fixed bottom-0 inset-x-0 z-40">
         <div className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-2">
           <Link
-            href="/menu"
+            href="/"
             className="block text-center rounded-3xl bg-brand-900 text-brand-50 shadow-xl shadow-brand-950/25 py-4 font-extrabold text-sm active:scale-[.98] transition-transform"
           >
             طلب مرة ثانية

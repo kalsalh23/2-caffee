@@ -17,6 +17,8 @@ export type SubRequest = {
   end_hour: number;
   status: string;
   created_at: string;
+  replacements_total: number;
+  replacements_used: number;
 };
 
 function isExpired(r: SubRequest): boolean {
@@ -25,9 +27,32 @@ function isExpired(r: SubRequest): boolean {
   return Date.now() - new Date(r.created_at).getTime() > days * 86400000;
 }
 
+export function remainingDuration(r: SubRequest): { days: number; hours: number } {
+  if (r.status !== "approved") return { days: 0, hours: 0 };
+  const totalMs = (r.period === "weekly" ? 7 : 30) * 86400000;
+  const left = totalMs - (Date.now() - new Date(r.created_at).getTime());
+  if (left <= 0) return { days: 0, hours: 0 };
+  const days = Math.floor(left / 86400000);
+  const hours = Math.floor((left % 86400000) / 3600000);
+  return { days, hours };
+}
+
+export function hasReplacementsRemaining(r: SubRequest): boolean {
+  const total = Number(r.replacements_total ?? 0);
+  if (total <= 0) return true;
+  return Number(r.replacements_used ?? 0) < total;
+}
+
+export function replacementProgress(r: SubRequest): { used: number; total: number; pct: number } {
+  const total = Number(r.replacements_total ?? 0);
+  const used = Number(r.replacements_used ?? 0);
+  const pct = total <= 0 ? 0 : Math.min(100, Math.round((used / total) * 100));
+  return { used, total, pct };
+}
+
 export async function fetchSubRequests(): Promise<SubRequest[]> {
   const { data } = await supabase.from("settings").select("key,value").like("key", "subreq_%");
-  const list = ((data as Array<{ key: string; value: SubRequest }>) ?? []).map((r) => ({ ...r.value, id: r.key }));
+  const list = ((data as Array<{ key: string; value: SubRequest }>) ?? []).map((r) => ({ ...r.value, id: r.key, replacements_total: r.value.replacements_total ?? 0, replacements_used: r.value.replacements_used ?? 0 }));
 
   for (const r of list) {
     if (isExpired(r)) {
@@ -37,6 +62,23 @@ export async function fetchSubRequests(): Promise<SubRequest[]> {
     }
   }
   return list;
+}
+
+export async function deductReplacement(phone: string, productId: string): Promise<boolean> {
+  const reqs = await fetchSubRequests();
+  const h = new Date().getHours();
+  const target = reqs.find((r) =>
+    r.status === "approved" &&
+    r.phone === phone &&
+    (r.product_ids ?? []).includes(productId) &&
+    h >= r.start_hour &&
+    h < r.end_hour &&
+    hasReplacementsRemaining(r)
+  );
+  if (!target) return false;
+  target.replacements_used = Number(target.replacements_used ?? 0) + 1;
+  const { error } = await supabase.from("settings").update({ value: { ...target } }).eq("key", target.id);
+  return !error;
 }
 
 export type MyReward = { id: string; title: string; product_id: string; status: string; created_at: string };
@@ -103,7 +145,7 @@ export function useFreeProductIds(): Set<string> {
       const h = new Date().getHours();
       const s = new Set<string>();
       for (const r of reqs) {
-        if (r.status === "approved" && r.phone === user.phone && h >= r.start_hour && h < r.end_hour) {
+        if (r.status === "approved" && r.phone === user.phone && h >= r.start_hour && h < r.end_hour && hasReplacementsRemaining(r)) {
           (r.product_ids ?? []).forEach((id) => s.add(id));
         }
       }

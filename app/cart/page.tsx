@@ -35,10 +35,10 @@ export default function CartPage() {
             تصفح المنيو واخترلك شي يشدك
           </p>
           <Link
-            href="/menu"
+            href="/"
             className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform"
           >
-            تصفح الممنو
+            تصفح المنتجات
           </Link>
         </div>
       </main>

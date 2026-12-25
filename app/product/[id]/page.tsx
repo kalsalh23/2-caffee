@@ -11,7 +11,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import { saveOrderRef } from "@/lib/orders";
 import { useFreeProductIds } from "@/lib/subscription";
-import { awardPointsLevel } from "@/lib/subscription";
+import { awardPointsLevel, deductReplacement } from "@/lib/subscription";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from "@/components/icons";
 
 export default function ProductPage() {
@@ -95,30 +95,33 @@ export default function ProductPage() {
     setExtraIds((prev) => (prev.includes(exId) ? prev.filter((x) => x !== exId) : [...prev, exId]));
   }
 
-  function addItemToCart() {
-    if (!product) return;
-    const item: CartItem = {
-      key: [product.id, sizeId, ...extraIds.slice().sort()].join("|"),
-      productId: product.id,
-      nameAr: product.name_ar,
-      nameEn: product.name_en,
-      emoji: product.emoji,
-      imageUrl: product.image_url ?? null,
-      size,
-      extras: chosenExtras,
-      qty,
-      unitPrice,
-    };
-    dispatch({ type: "ADD", item });
-  }
-
-  function handleAddToCart() {
+  async function handleAddToCart() {
     if (authLoading) return;
     if (!user) {
       setShowAuthPrompt(true);
       return;
     }
-    addItemToCart();
+    let chargePrice = unitPrice;
+    if (isFree) {
+      const ok = await deductReplacement(user.phone, product!.id);
+      if (!ok) {
+        chargePrice = Number(product!.base_price) + (size?.delta ?? 0) + chosenExtras.reduce((s, e) => s + e.price, 0);
+        showToast("انتهت الاستبدالات المجانية، تمت الإضافة بالسعر");
+      }
+    }
+    const item: CartItem = {
+      key: [product!.id, sizeId, ...extraIds.slice().sort()].join("|"),
+      productId: product!.id,
+      nameAr: product!.name_ar,
+      nameEn: product!.name_en,
+      emoji: product!.emoji,
+      imageUrl: product!.image_url ?? null,
+      size,
+      extras: chosenExtras,
+      qty,
+      unitPrice: chargePrice,
+    };
+    dispatch({ type: "ADD", item });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2500);
   }
@@ -257,12 +260,12 @@ export default function ProductPage() {
             <BagIcon className="w-9 h-9 text-brand-600" />
           </div>
           <p className="mt-4 font-bold">{error ?? "لم نجد هذا المنتج"}</p>
-          <Link
-            href="/menu"
-            className="mt-5 inline-block bg-brand-700 text-brand-50 font-bold text-sm px-6 py-3 rounded-full"
-          >
-            رجوع للمنيو
-          </Link>
+            <Link
+              href="/"
+              className="mt-5 inline-block bg-brand-700 text-brand-50 font-bold text-sm px-6 py-3 rounded-full"
+            >
+              رجوع للرئيسية
+            </Link>
         </div>
       </main>
     );

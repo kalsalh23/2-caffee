@@ -54,8 +54,8 @@ export default function FavoritesPage() {
           </div>
           <h2 className="mt-5 text-lg font-black">لا توجد منتجات في المفضلة</h2>
           <p className="mt-1 text-sm text-brand-800/70 font-bold">اضغط على القلب في صفحة المنتج لإضافته</p>
-          <Link href="/menu" className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform">
-            تصفح المنيو
+          <Link href="/" className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform">
+            تصفح المنتجات
           </Link>
         </div>
       )}

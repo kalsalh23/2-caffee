@@ -81,8 +81,8 @@ export default function CheckoutPage() {
             <CartIcon className="w-10 h-10 text-brand-600" />
           </div>
           <p className="mt-4 font-bold">ما فيه شي في السلة</p>
-          <button onClick={() => router.push("/menu")} className="mt-5 bg-brand-700 text-brand-50 font-bold text-sm px-6 py-3 rounded-full">
-            تصفح المنيو
+          <button onClick={() => router.push("/")} className="mt-5 bg-brand-700 text-brand-50 font-bold text-sm px-6 py-3 rounded-full">
+            تصفح المنتجات
           </button>
         </div>
       </main>

@@ -113,6 +113,30 @@ $$;
 revoke all on function public.get_user_orders(text) from public;
 grant execute on function public.get_user_orders(text) to anon, authenticated;
 
+-- باقات الاشتراك
+create table if not exists public.subscription_plans (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  time_label text not null,
+  price numeric(10,2) not null default 0,
+  image_url text,
+  product_ids text[] not null default '{}',
+  start_hour int not null default 9,
+  end_hour int not null default 11,
+  active boolean not null default true,
+  sort_order int not null default 0,
+  replacements_total int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.subscription_plans enable row level security;
+
+drop policy if exists subscription_plans_public_read on public.subscription_plans;
+create policy subscription_plans_public_read on public.subscription_plans for select using (true);
+
+-- migration for existing installs
+alter table public.subscription_plans add column if not exists replacements_total int not null default 0;
+
 -- Add points column to customers if not exists
 alter table public.customers add column if not exists points int not null default 0;
 

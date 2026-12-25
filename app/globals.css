@@ -128,6 +128,14 @@
     transform: translateX(-33.3333%);
   }
 }
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 .animate-fade-up {
   animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -155,6 +163,20 @@
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   animation: shimmer 1.4s infinite;
+}
+
+.marquee-container {
+  overflow: hidden;
+}
+.marquee-track {
+  display: inline-flex;
+  gap: 6px;
+  animation: marquee 20s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+  }
 }
 
 .press {

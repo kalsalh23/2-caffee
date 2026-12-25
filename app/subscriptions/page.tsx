@@ -6,9 +6,9 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/menu-config";
 import { ClockIcon, CheckIcon } from "@/components/icons";
-import { fetchSubRequests, SubRequest } from "@/lib/subscription";
+import { fetchSubRequests, SubRequest, remainingDuration, replacementProgress, hasReplacementsRemaining } from "@/lib/subscription";
 
-type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
+type Plan = { id: string; title: string; time_label: string; price: number; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total: number };
 type Prod = { id: string; name_ar: string; base_price: number; image_url: string | null };
 
 export default function SubscriptionsPage() {
@@ -62,7 +62,7 @@ export default function SubscriptionsPage() {
     const id = `subreq_${crypto.randomUUID()}`;
     await supabase.from("settings").insert({
       key: id,
-      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, period, product_ids: selected, amount: computed(), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString() },
+      value: { id, phone: user.phone, name: user.name, plan_id: p.id, plan_title: p.title, period, product_ids: selected, amount: computed(), start_hour: p.start_hour, end_hour: p.end_hour, status: "pending", created_at: new Date().toISOString(), replacements_total: Number(p.replacements_total ?? 0), replacements_used: 0 },
     });
     setMsg("تم إرسال طلب الاشتراك، بانتظار الموافقة");
     setOpen(null); load();
@@ -138,12 +138,44 @@ export default function SubscriptionsPage() {
                       سيتم فقدان اشتراكك ومزايا المشروبات المجانية. هل تريد التأكيد؟
                     </p>
                     <div className="grid grid-cols-2 gap-3">
-                      <button onClick={() => setConfirmCancel(false)} className="rounded-2xl bg-white border border-brand-200 text-brand-900 font-extrabold text-sm py-3">تراجع</button>
+                      <button onClick={() => setConfirmCancel(false)} className="rounded-2xl bg-white border-brand-200 text-brand-900 font-extrabold text-sm py-3">تراجع</button>
                       <button onClick={() => cancelSub(open)} className="rounded-2xl bg-red-600 text-white font-extrabold text-sm py-3">تأكيد الإلغاء</button>
                     </div>
                   </div>
                 ) : (
-                  <button onClick={() => setConfirmCancel(true)} className="w-full rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5">إلغاء الاشتراك</button>
+                  <div className="space-y-3">
+                    <div className="rounded-2xl bg-brand-50 border border-brand-100 p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-bold text-brand-800/70">نوع الاشتراك</span>
+                        <span className="font-bold text-brand-900">{reqFor(open.id)?.period === "weekly" ? "أسبوعي" : "شهري"}</span>
+                      </div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-bold text-brand-800/70">المدة المتبقية</span>
+                        <span className="font-bold text-brand-900">{remainingDuration(reqFor(open.id)!).days} يوم · {remainingDuration(reqFor(open.id)!).hours} ساعة</span>
+                      </div>
+                      <p className="text-xs font-bold text-brand-800/70 mb-1">المنتجات المشمولة</p>
+                      <div className="space-y-1">
+                        {products.filter((pr) => open.product_ids.includes(pr.id)).map((pr) => (
+                          <div key={pr.id} className="flex items-center justify-between text-sm font-semibold">
+                            <span>{pr.name_ar}</span>
+                            <span className={hasReplacementsRemaining(reqFor(open.id)!) ? "text-green-600" : "text-brand-400"}>
+                              {hasReplacementsRemaining(reqFor(open.id)!) ? "مجاني" : "مدفوع"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-2 pt-2 border-t border-brand-100/50">
+                        <p className="text-xs font-bold text-brand-800/70 mb-1">استبدالات الباقة</p>
+                        <div className="w-full bg-brand-200/40 rounded-full h-2">
+                          <div className="bg-brand-700 h-2 rounded-full" style={{ width: `${replacementProgress(reqFor(open.id)!).pct}%` }} />
+                        </div>
+                        <p className="text-[11px] text-brand-800/60 font-bold text-center mt-1">
+                          تم استخدامها {replacementProgress(reqFor(open.id)!).used} من {replacementProgress(reqFor(open.id)!).total === 0 ? "غير محدودة" : replacementProgress(reqFor(open.id)!).total} · المتبقي {replacementProgress(reqFor(open.id)!).total === 0 ? "∞" : Math.max(0, replacementProgress(reqFor(open.id)!).total - replacementProgress(reqFor(open.id)!).used}
+                        </p>
+                      </div>
+                    </div>
+                    <button onClick={() => setConfirmCancel(true)} className="w-full rounded-2xl bg-red-50 border border-red-100 text-red-600 font-extrabold text-sm py-3.5">إلغاء الاشتراك</button>
+                  </div>
                 )
               ) : reqFor(open.id)?.status === "pending" ? (
                 <button disabled className="w-full rounded-2xl bg-brand-100 text-brand-400 font-extrabold text-sm py-3.5">بانتظار الموافقة</button>

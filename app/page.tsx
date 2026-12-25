@@ -1,13 +1,12 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
 import { useFreeProductIds } from "@/lib/subscription";
 import ProductCard from "@/components/ProductCard";
-import { StarIcon, InstagramIcon, PhoneIcon, CodeIcon, SearchIcon, ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { StarIcon, InstagramIcon, PhoneIcon, CodeIcon, SearchIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -28,33 +27,11 @@ export default function HomePage() {
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
-  const shelfRef = useRef<HTMLDivElement>(null);
+  const [filterCat, setFilterCat] = useState<string>("");
 
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (bestSellers.length === 0 || paused) return;
-    const el = shelfRef.current;
-    if (!el) return;
-    let raf = 0;
-    let last = performance.now();
-    let dir = 1;
-    const step = (t: number) => {
-      const dt = t - last;
-      last = t;
-      const max = el.scrollWidth - el.clientWidth;
-      if (max > 0) {
-        el.scrollLeft += dir * (dt * 0.05);
-        if (el.scrollLeft >= max) dir = -1;
-        else if (el.scrollLeft <= 0) dir = 1;
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [bestSellers.length, paused]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const slides = [{ ...hero, link: "/menu" }, ...ads];
+  const slides = [{ ...hero, link: "/" }, ...ads];
 
   useEffect(() => {
     supabase.from("discounts").select("code,percent,product_ids").eq("active", true).limit(1).then(({ data }) => {
@@ -77,7 +54,7 @@ export default function HomePage() {
         subtitle: map[a.id]?.desc ?? "",
         cta: "اكتشف المزيد",
         image: a.image_url ?? "",
-        link: a.link ?? "/menu",
+        link: a.link ?? "/",
       })));
     });
   }, []);
@@ -157,8 +134,10 @@ export default function HomePage() {
   const filteredProducts = q
     ? products.filter((p) => p.name_ar.toLowerCase().includes(q) || (p.name_en ?? "").toLowerCase().includes(q))
     : products;
+  const activeCategory = filterCat ? categories.find((c) => c.slug === filterCat) : undefined;
+  const catProducts = filterCat && activeCategory ? products.filter((p) => p.category_id === activeCategory.id) : filteredProducts;
   const featured = filteredProducts.filter((p) => p.is_featured);
-  const grid = filteredProducts.slice(0, 8);
+  const grid = catProducts.slice(0, 8);
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
@@ -242,37 +221,20 @@ export default function HomePage() {
               <StarIcon className="w-4 h-4 text-[#3b2a20]" />
               الأكثر طلباً
             </h2>
-            <div className="flex gap-1.5">
-              <button
-                onClick={() => shelfRef.current?.scrollBy({ left: -172, behavior: "smooth" })}
-                aria-label="السابق"
-                className="w-8 h-8 rounded-full bg-white border border-brand-200 text-brand-700 flex items-center justify-center active:scale-95 press"
-              >
-                <ArrowRightIcon className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => shelfRef.current?.scrollBy({ left: 172, behavior: "smooth" })}
-                aria-label="التالي"
-                className="w-8 h-8 rounded-full bg-white border border-brand-200 text-brand-700 flex items-center justify-center active:scale-95 press"
-              >
-                <ArrowLeftIcon className="w-4 h-4" />
-              </button>
-            </div>
           </div>
-          <div
-            ref={shelfRef}
-            onPointerDown={() => setPaused(true)}
-            onPointerUp={() => setPaused(false)}
-            onPointerLeave={() => setPaused(false)}
-            className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1 cursor-grab active:cursor-grabbing"
-          >
-            {[0, 1].map((g) =>
-              bestSellers.map((p) => (
-                <div key={`${g}-${p.id}`} className="w-40 shrink-0">
+          <div className="marquee-container relative overflow-hidden h-64">
+            <div className="marquee-track inline-flex animate-marquee gap-6 px-4">
+              {bestSellers.map((p) => (
+                <div key={p.id} className="shrink-0 w-40">
                   <ProductCard product={p} free={freeIds.has(p.id)} />
                 </div>
-              ))
-            )}
+              ))}
+              {bestSellers.map((p) => (
+                <div key={"dup-" + p.id} className="shrink-0 w-40">
+                  <ProductCard product={p} free={freeIds.has(p.id)} />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -324,11 +286,14 @@ export default function HomePage() {
             <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
               {categories.map((c) => {
                 const img = categoryImage(c.slug);
+                const on = filterCat === c.slug;
                 return (
-                  <Link
+                  <button
                     key={c.id}
-                    href={`/menu#${c.slug}`}
-                    className="shrink-0 inline-flex items-center gap-2 bg-white border border-brand-100 shadow-sm shadow-brand-950/5 rounded-full ps-1.5 pe-4 py-1.5 text-sm font-bold text-brand-900 hover:bg-brand-50 transition-colors"
+                    onClick={() => setFilterCat(c.slug)}
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-1.5 pe-4 py-1.5 text-sm font-bold border transition-colors ${
+                      on ? "bg-[#3b2a20] text-brand-50 border-[#3b2a20]" : "bg-white border-brand-100 text-brand-900 hover:bg-brand-50 shadow-sm shadow-brand-950/5"
+                    }`}
                   >
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -342,7 +307,7 @@ export default function HomePage() {
                       <span className="text-base">{c.emoji}</span>
                     )}
                     {c.name_ar}
-                  </Link>
+                  </button>
                 );
               })}
             </div>
@@ -366,10 +331,13 @@ export default function HomePage() {
 
           <section className="mt-8">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-black">استكشف المنيو</h2>
-              <Link href="/menu" className="text-sm font-bold text-brand-700 bg-brand-900/5 backdrop-blur border border-brand-200/70 rounded-full px-3 py-1.5">
+              <h2 className="text-lg font-black">استكشف المنتجات</h2>
+              <button
+                onClick={() => setFilterCat("")}
+                className={`text-sm font-bold text-brand-700 bg-brand-900/5 backdrop-blur border border-brand-200/70 rounded-full px-3 py-1.5 ${filterCat ? "opacity-100" : "opacity-60"}`}
+              >
                 عرض الكل
-              </Link>
+              </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {grid.map((p) => (

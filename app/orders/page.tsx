@@ -58,12 +58,12 @@ export default function OrdersPage() {
           </div>
           <h2 className="mt-5 text-lg font-black">ما عندك طلبات بعد</h2>
           <p className="mt-1 text-sm text-brand-800/70 font-medium">أول طلب لك يظهر هنا مباشرة</p>
-          <Link
-            href="/menu"
-            className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform"
-          >
-            ابدأ الطلب
-          </Link>
+            <Link
+              href="/"
+              className="mt-6 inline-block bg-brand-700 text-brand-50 font-extrabold text-sm px-8 py-3.5 rounded-full active:scale-95 transition-transform"
+            >
+              ابدأ الطلب
+            </Link>
         </div>
       )}
 

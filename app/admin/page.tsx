@@ -692,7 +692,7 @@ function Discounts({ notify }: { notify: (m: string) => void }) {
 }
 
 /* ---------------- Subscriptions ---------------- */
-type PlanRow = { id: string; title: string; time_label: string; price: number; active: boolean; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number };
+type PlanRow = { id: string; title: string; time_label: string; price: number; active: boolean; image_url: string | null; product_ids: string[]; start_hour: number; end_hour: number; replacements_total: number };
 function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [rows, setRows] = useState<PlanRow[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -702,6 +702,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
   const [image, setImage] = useState("");
   const [startHour, setStartHour] = useState(9);
   const [endHour, setEndHour] = useState(11);
+  const [replacementsTotal, setReplacementsTotal] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [discounts, setDiscounts] = useState<Record<string, { weekly: number; monthly: number }>>({});
@@ -726,15 +727,15 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
     setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   }
   function reset() {
-    setEditing(null); setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); setStartHour(9); setEndHour(11);
+    setEditing(null); setTitle(""); setTimeLabel(""); setPrice(""); setImage(""); setSelected([]); setStartHour(9); setEndHour(11); setReplacementsTotal("");
   }
   function edit(r: PlanRow) {
-    setEditing(r.id); setTitle(r.title); setTimeLabel(r.time_label); setPrice(String(r.price ?? "")); setImage(r.image_url ?? ""); setSelected(r.product_ids ?? []); setStartHour(r.start_hour); setEndHour(r.end_hour);
+    setEditing(r.id); setTitle(r.title); setTimeLabel(r.time_label); setPrice(String(r.price ?? "")); setImage(r.image_url ?? ""); setSelected(r.product_ids ?? []); setStartHour(r.start_hour); setEndHour(r.end_hour); setReplacementsTotal(String(r.replacements_total ?? ""));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function save() {
     if (!title.trim()) return notify("اسم الباقة مطلوب");
-    const payload = { title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true };
+    const payload = { title: title.trim(), time_label: timeLabel.trim(), price: Number(price) || 0, image_url: image || null, product_ids: selected, start_hour: startHour, end_hour: endHour, active: true, replacements_total: Number(replacementsTotal) || 0 };
     const { error } = editing
       ? await supabase.from("subscription_plans").update(payload).eq("id", editing)
       : await supabase.from("subscription_plans").insert({ ...payload, sort_order: rows.length });
@@ -768,6 +769,9 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
         <Field label="السعر (ل.س)">
           <input className={inputCls} type="text" inputMode="numeric" dir="ltr" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} />
         </Field>
+        <Field label="عدد الاستبدالات في الباقة (مثال: 38 شهري، 10 أسبوعي)">
+          <input className={inputCls} type="number" placeholder="0" value={replacementsTotal} onChange={(e) => setReplacementsTotal(e.target.value)} />
+        </Field>
         <div>
           <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الباقة</label>
           <ImageUpload value={image} onChange={setImage} />
@@ -800,7 +804,7 @@ function Subscriptions({ notify }: { notify: (m: string) => void }) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-extrabold text-sm text-brand-900 truncate">{r.title}</p>
-                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج</p>
+                <p className="text-[11px] text-brand-800/60 font-semibold">{r.time_label} · {Number(r.price).toLocaleString("en-US")} ل.س · {r.product_ids?.length ?? 0} منتج · {Number(r.replacements_total ?? 0)} استبدال</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
