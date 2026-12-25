@@ -137,7 +137,7 @@ export default function HomePage() {
   const activeCategory = filterCat ? categories.find((c) => c.slug === filterCat) : undefined;
   const catProducts = filterCat && activeCategory ? products.filter((p) => p.category_id === activeCategory.id) : filteredProducts;
   const featured = filteredProducts.filter((p) => p.is_featured);
-  const grid = catProducts.slice(0, 8);
+  const grid = catProducts;
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
@@ -329,21 +329,31 @@ export default function HomePage() {
             </section>
           )}
 
-          <section className="mt-8">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-black">استكشف المنتجات</h2>
-              <button
-                onClick={() => setFilterCat("")}
-                className={`text-sm font-bold text-brand-700 bg-brand-900/5 backdrop-blur border border-brand-200/70 rounded-full px-3 py-1.5 ${filterCat ? "opacity-100" : "opacity-60"}`}
-              >
-                عرض الكل
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {grid.map((p) => (
-                <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
-              ))}
-            </div>
+<section className="mt-8 space-y-6">
+            {(filterCat && activeCategory ? [activeCategory] : categories).map((c) => {
+              const items = grid.filter((p) => p.category_id === c.id);
+              if (items.length === 0) return null;
+              return (
+                <div key={c.id}>
+                  <h3 className="text-base font-black mb-2 text-brand-900">{c.name_ar}</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {items.map((p) => (
+                      <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {(!filterCat && grid.filter((p) => !p.category_id).length > 0) && (
+              <div>
+                <h3 className="text-base font-black mb-2 text-brand-900">أخرى</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {grid.filter((p) => !p.category_id).map((p) => (
+                    <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           <div className="mt-8 mb-2 flex items-center justify-center gap-3">
