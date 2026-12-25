@@ -28,6 +28,7 @@ export default function HomePage() {
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("");
+  const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -234,6 +235,16 @@ export default function HomePage() {
                   <ProductCard product={p} free={freeIds.has(p.id)} />
                 </div>
               ))}
+              {bestSellers.map((p) => (
+                <div key={"dup2-" + p.id} className="shrink-0 w-40">
+                  <ProductCard product={p} free={freeIds.has(p.id)} />
+                </div>
+              ))}
+              {bestSellers.map((p) => (
+                <div key={"dup3-" + p.id} className="shrink-0 w-40">
+                  <ProductCard product={p} free={freeIds.has(p.id)} />
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -333,14 +344,28 @@ export default function HomePage() {
             {(filterCat && activeCategory ? [activeCategory] : categories).map((c) => {
               const items = grid.filter((p) => p.category_id === c.id);
               if (items.length === 0) return null;
+              const expanded = expandedCats.has(c.id);
+              const shown = expanded ? items : items.slice(0, 6);
               return (
                 <div key={c.id}>
                   <h3 className="text-base font-black mb-2 text-brand-900">{c.name_ar}</h3>
                   <div className="grid grid-cols-2 gap-3">
-                    {items.map((p) => (
+                    {shown.map((p) => (
                       <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
                     ))}
                   </div>
+                  {items.length > 6 && (
+                    <button
+                      onClick={() => setExpandedCats((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(c.id)) next.delete(c.id); else next.add(c.id);
+                        return next;
+                      })}
+                      className="mt-2 w-full text-sm font-bold text-brand-700 bg-brand-900/5 border border-brand-200/70 rounded-full py-1.5"
+                    >
+                      {expanded ? "عرض أقل" : `عرض المزيد (${items.length - 6})`}
+                    </button>
+                  )}
                 </div>
               );
             })}
