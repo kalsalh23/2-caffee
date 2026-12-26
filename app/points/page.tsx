@@ -21,6 +21,8 @@ export default function PointsPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [lockedReward, setLockedReward] = useState<Reward | null>(null);
+  const [showLocked, setShowLocked] = useState(false);
 
   type Level = { name: string; points: number; rewards: string[] };
   const [levels, setLevels] = useState<Level[]>([]);
@@ -39,8 +41,8 @@ export default function PointsPage() {
   async function handleRedeem(r: Reward) {
     if (!user) return;
     if (user.points < r.points) {
-      setMsg("نقاطك غير كافية للاستبدال");
-      window.setTimeout(() => setMsg(null), 2200);
+      setLockedReward(r);
+      setShowLocked(true);
       return;
     }
     setSelectedReward(r);
@@ -225,10 +227,9 @@ export default function PointsPage() {
                 </div>
                 <button
                   onClick={() => handleRedeem(r)}
-                  disabled={!can}
-                  className={`shrink-0 rounded-xl font-extrabold text-xs px-4 py-2.5 active:scale-95 transition-transform ${can ? "bg-[#3b2a20] text-brand-50 hover:bg-[#5a4030]" : "bg-brand-100 text-brand-400 cursor-not-allowed"}`}
+                  className={`shrink-0 rounded-xl font-extrabold text-xs px-4 py-2.5 active:scale-95 transition-transform ${can ? "bg-[#3b2a20] text-brand-50 hover:bg-[#5a4030]" : "bg-amber-50 text-amber-700 border border-amber-200"}`}
                 >
-                  {can ? "استبدال" : "مغلق"}
+                  {can ? "استبدال" : "ترقية"}
                 </button>
               </div>
             </div>
@@ -256,6 +257,23 @@ export default function PointsPage() {
           ))}
         </div>
       </section>
+
+      {showLocked && lockedReward && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/60 backdrop-blur-sm" onClick={() => { setShowLocked(false); setLockedReward(null); }}>
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 animate-pop text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 flex items-center justify-center mb-3">
+              <LockIcon className="w-8 h-8 text-amber-600" />
+            </div>
+            <h3 className="text-lg font-extrabold text-brand-900">رسالة مستوى الحساب</h3>
+            <p className="mt-2 text-sm text-brand-800/70">لشراء هذا المنتج تحتاج ترقية حسابك إلى المستوى التالي</p>
+            <p className="mt-1 text-xs font-bold text-amber-700">{lockedReward.title}</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button onClick={() => { setShowLocked(false); setLockedReward(null); }} className="rounded-2xl bg-brand-100 text-brand-900 font-extrabold text-sm py-3 active:scale-95 transition-transform">إغلاق</button>
+              <button onClick={() => { setShowLocked(false); setLockedReward(null); router.push("/profile"); }} className="rounded-2xl bg-[#3b2a20] text-brand-50 font-extrabold text-sm py-3 active:scale-95 transition-transform">ترقية</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {msg && (
         <div className="fixed top-20 inset-x-4 max-w-lg mx-auto z-50 rounded-2xl bg-[#3b2a20] text-brand-50 text-sm font-bold py-3 text-center shadow-xl animate-pop">
