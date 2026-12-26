@@ -231,27 +231,7 @@ export default function HomePage() {
                 </div>
               ))}
               {bestSellers.map((p) => (
-                <div key={"d1-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d2-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d3-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d4-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d5-" + p.id} className="shrink-0 w-40">
+                <div key={"d-" + p.id} className="shrink-0 w-40">
                   <ProductCard product={p} free={freeIds.has(p.id)} />
                 </div>
               ))}
