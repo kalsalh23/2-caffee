@@ -192,7 +192,7 @@ export default function PointsPage() {
                   ) : (
                     <span className="text-3xl">🎁</span>
                   )}
-                  <span className="absolute -top-1.5 -start-1.5 bg-gradient-to-br from-amber-300 to-yellow-500 text-amber-950 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow ring-1 ring-amber-200">VIP</span>
+                  <span className="absolute top-1 start-1 bg-gradient-to-br from-amber-300 to-yellow-500 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full shadow ring-1 ring-amber-200 z-10">VIP</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
