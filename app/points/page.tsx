@@ -186,12 +186,13 @@ export default function PointsPage() {
           return (
             <div key={r.id} className={`mt-3 bg-white border border-brand-100 rounded-2xl p-4 shadow-sm shadow-brand-950/5 transition-all ${!can ? "opacity-70" : ""}`}>
               <div className="flex items-center gap-3">
-                <div className="w-16 h-16 rounded-xl bg-brand-100 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="relative w-16 h-16 rounded-xl bg-brand-100 flex items-center justify-center overflow-hidden shrink-0">
                   {p?.image_url ? (
                     <img src={p.image_url} alt="" className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-3xl">🎁</span>
                   )}
+                  <span className="absolute -top-1.5 -start-1.5 bg-gradient-to-br from-amber-300 to-yellow-500 text-amber-950 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow ring-1 ring-amber-200">VIP</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
