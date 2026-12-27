@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { formatPrice, orderCardClass } from "@/lib/menu-config";
 import { OrderItemRecord, OrderRecord } from "@/lib/types";
 import StatusChip from "@/components/StatusChip";
+import Logo from "@/components/Logo";
 import { LogOutIcon, UserIcon, StarIcon, BagIcon, HistoryIcon, ArrowLeftIcon, BellIcon, PhoneIcon, InfoIcon, HeartIcon, GiftIcon } from "@/components/icons";
 
 type OrderRow = { order: OrderRecord; items: OrderItemRecord[] };
@@ -119,7 +120,7 @@ export default function ProfilePage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt="" className="w-full h-full object-cover" />
             ) : (
-              user.name.charAt(0)
+              <Logo size={32} />
             )}
           </div>
           <div className="flex-1 min-w-0">
