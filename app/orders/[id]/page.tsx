@@ -73,8 +73,8 @@ export default function OrderDetailPage() {
   const cancelled = order.status === "cancelled";
   const steps =
     order.order_type === "delivery"
-      ? ["تم الطلب", "قيد التحضير", "في الطريق", "تم التسليم"]
-      : ["تم الطلب", "قيد التحضير", "جاهز للاستلام", "تم التسليم"];
+      ? ["جاري المعالجة", "الطلب جاهز"]
+      : ["جاري المعالجة", "الطلب جاهز"];
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-4">
