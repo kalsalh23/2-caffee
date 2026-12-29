@@ -55,9 +55,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       <h1 className="mt-8 text-4xl md:text-5xl font-extrabold text-white font-display tracking-tight animate-fade-up">{TITLE}</h1>
       <p className="mt-2 text-sm font-bold text-white/60 animate-fade-up" style={{ animationDelay: "0.15s" }}>{SUB}</p>
 
-      <div className="mt-10 w-40 h-1 bg-white/10 rounded-full overflow-hidden">
-        <div className="h-full bg-amber-500/80 rounded-full animate-pulse w-[75%]" />
-      </div>
+      <div className="absolute bottom-16 w-8 h-8 rounded-full border-[3px] border-white/10 border-t-amber-500/80 animate-spin" />
 
       <style>{`
         @keyframes snowfall {
@@ -66,6 +64,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
           90% { opacity: 1; }
           100% { transform: translateY(100vh) translateX(-5px); opacity: 0; }
         }
+        @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
     </div>
   );
