@@ -214,7 +214,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {bestSellers.length > 0 && (
+       {bestSellers.length > 0 && (
         <section className="mt-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="flex items-center gap-1.5 text-lg font-black">
@@ -222,29 +222,12 @@ export default function HomePage() {
               الأكثر طلباً
             </h2>
           </div>
-          <div className="marquee-container relative overflow-hidden h-64">
-            <div className="marquee-track inline-flex animate-marquee gap-6 px-4">
-              {bestSellers.map((p) => (
-                <div key={p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d1-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d2-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-              {bestSellers.map((p) => (
-                <div key={"d3-" + p.id} className="shrink-0 w-40">
-                  <ProductCard product={p} free={freeIds.has(p.id)} />
-                </div>
-              ))}
-            </div>
+          <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
+            {bestSellers.map((p) => (
+              <div key={p.id} className="shrink-0 w-40 snap-start">
+                <ProductCard product={p} free={freeIds.has(p.id)} />
+              </div>
+            ))}
           </div>
         </section>
       )}
