@@ -127,7 +127,9 @@ export default function ProductPage() {
     window.setTimeout(() => setAdded(false), 2500);
   }
 
-  function handleOrderNow() {
+  async function handleOrderNow() {
+    const status = await getOpeningStatus();
+    if (status.closed) { setToast(status.message); window.setTimeout(() => setToast(null), 5000); return; }
     if (authLoading) return;
     if (!user) {
       setShowAuthPrompt(true);
