@@ -28,7 +28,6 @@ export default function HomePage() {
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("");
-  const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -352,37 +351,27 @@ export default function HomePage() {
             {(filterCat && activeCategory ? [activeCategory] : categories).map((c) => {
               const items = grid.filter((p) => p.category_id === c.id);
               if (items.length === 0) return null;
-              const expanded = expandedCats.has(c.id);
-              const shown = expanded ? items : items.slice(0, 6);
               return (
                 <div key={c.id}>
-                  <h3 className="text-base font-black mb-2 text-brand-900">{c.name_ar}</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    {shown.map((p) => (
-                      <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
+                  <h3 className="text-base font-black mb-2 text-brand-900 px-4">{c.name_ar}</h3>
+                  <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
+                    {items.map((p) => (
+                      <div key={p.id} className="w-40 shrink-0">
+                        <ProductCard product={p} free={freeIds.has(p.id)} />
+                      </div>
                     ))}
                   </div>
-                  {items.length > 6 && (
-                    <button
-                      onClick={() => setExpandedCats((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(c.id)) next.delete(c.id); else next.add(c.id);
-                        return next;
-                      })}
-                      className="mt-2 w-full text-sm font-bold text-brand-700 bg-brand-900/5 border border-brand-200/70 rounded-full py-1.5"
-                    >
-                      {expanded ? "عرض أقل" : `عرض المزيد (${items.length - 6})`}
-                    </button>
-                  )}
                 </div>
               );
             })}
             {(!filterCat && grid.filter((p) => !p.category_id).length > 0) && (
               <div>
-                <h3 className="text-base font-black mb-2 text-brand-900">أخرى</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <h3 className="text-base font-black mb-2 text-brand-900 px-4">أخرى</h3>
+                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
                   {grid.filter((p) => !p.category_id).map((p) => (
-                    <ProductCard key={p.id} product={p} free={freeIds.has(p.id)} />
+                    <div key={p.id} className="w-40 shrink-0">
+                      <ProductCard product={p} free={freeIds.has(p.id)} />
+                    </div>
                   ))}
                 </div>
               </div>
