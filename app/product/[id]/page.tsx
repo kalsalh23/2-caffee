@@ -56,25 +56,43 @@ export default function ProductPage() {
 
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
+    setError(null);
     (async () => {
-      const res = await supabase
-        .from("products")
-        .select("*, categories(slug)")
-        .eq("id", id)
-        .maybeSingle();
-      if (!active) return;
-      if (res.error || !res.data) {
-        setError("لم نجد هذا المنتج");
-      } else {
-        setProduct(res.data as Product);
-        const first = sizesFor(res.data.price_mode)[0];
-        setSizeId(first ? first.id : "");
+      try {
+        if (!id || typeof id !== "string") {
+          setError("معرف المنتج غير صالح");
+          setLoading(false);
+          return;
+        }
+        const controller = new AbortController();
+        timer = setTimeout(() => controller.abort(), 15000);
+        const res = await supabase
+          .from("products")
+          .select("*, categories(slug)")
+          .eq("id", id)
+          .maybeSingle();
+        if (!active) return;
+        if (timer) clearTimeout(timer);
+        if (res.error || !res.data) {
+          setError("لم نجد هذا المنتج");
+        } else {
+          setProduct(res.data as Product);
+          const first = sizesFor(res.data.price_mode)[0];
+          setSizeId(first ? first.id : "");
+        }
+      } catch {
+        if (!active) return;
+        if (timer) clearTimeout(timer);
+        setError("تعذر تحميل المنتج، تحقق من اتصالك بالإنترنت");
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     })();
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
     };
   }, [id]);
 
