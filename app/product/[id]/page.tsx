@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { getOpeningStatus } from "@/lib/opening-hours";
 import { CartItem, Product } from "@/lib/types";
 import { extrasFor, formatPrice, sizesFor } from "@/lib/menu-config";
 import { useCart } from "@/context/CartContext";
@@ -160,6 +161,8 @@ export default function ProductPage() {
 
   async function placeOrder() {
     if (!user || !product || placing) return;
+    const status = await getOpeningStatus();
+    if (status.closed) { showToast(status.message); return; }
     if (wizardType === "delivery" && !deliveryAddress.trim()) { showToast("فعّل موقعك أولاً"); return; }
     setPlacing(true);
     const orderId = crypto.randomUUID();

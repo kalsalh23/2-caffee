@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { getOpeningStatus } from "@/lib/opening-hours";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { formatPrice, DELIVERY_FEE } from "@/lib/menu-config";
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
   const [locError, setLocError] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [closedPopup, setClosedPopup] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const deliveryFee = orderType === "delivery" ? DELIVERY_FEE : 0;
@@ -129,6 +131,12 @@ export default function CheckoutPage() {
 
   async function submit() {
     setError(null);
+    const status = await getOpeningStatus();
+    if (status.closed) {
+      setClosedPopup(status.message);
+      window.setTimeout(() => setClosedPopup(null), 5000);
+      return;
+    }
     if (!name.trim()) return setError("اكتب اسمك أولاً");
     if (!/^[\d+\s-]{9,15}$/.test(phone.trim())) return setError("أدخل رقم جوال صحيح");
     if (orderType === "delivery" && !address.trim())
@@ -201,6 +209,14 @@ export default function CheckoutPage() {
     "w-full rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm font-semibold placeholder:text-brand-800/40 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100";
 
   return (
+    <>
+    {closedPopup && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="bg-white rounded-2xl px-6 py-4 text-center font-bold text-brand-900 shadow-xl">
+          {closedPopup}
+        </div>
+      </div>
+    )}
     <main className="mx-auto max-w-lg px-4 pb-24">
       <PageHeader title="إتمام الطلب" />
 
@@ -371,5 +387,6 @@ export default function CheckoutPage() {
         </div>
       </div>
     </main>
+    </>
   );
 }

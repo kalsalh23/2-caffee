@@ -13,7 +13,7 @@ const DEFAULT_PASS = "2coffee";
 
 type Tab =
   | "orders" | "products" | "rewards" | "customers" | "points"
-  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs" | "subreq" | "levels";
+  | "notifications" | "ads" | "hero" | "settings" | "security" | "stats" | "sales" | "discounts" | "subs" | "subreq" | "levels" | "hours";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "الطلبات" },
@@ -30,6 +30,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "subs", label: "باقات الاشتراك" },
   { key: "subreq", label: "طلبات اشتراك" },
   { key: "hero", label: "الهيرو" },
+  { key: "hours", label: "أوقات دوام" },
   { key: "settings", label: "الإعدادات" },
   { key: "security", label: "الأمان" },
 ];
@@ -109,8 +110,9 @@ export default function AdminPage() {
           {tab === "discounts" && <Discounts notify={notify} />}
           {tab === "subs" && <Subscriptions notify={notify} />}
           {tab === "subreq" && <SubscriptionRequests notify={notify} />}
-          {tab === "hero" && <Hero notify={notify} />}
-          {tab === "settings" && <Settings notify={notify} />}
+           {tab === "hero" && <Hero notify={notify} />}
+           {tab === "hours" && <OpeningHours notify={notify} />}
+           {tab === "settings" && <Settings notify={notify} />}
           {tab === "security" && <Security notify={notify} />}
         </div>
       </div>
@@ -1184,6 +1186,29 @@ function Settings({ notify }: { notify: (m: string) => void }) {
             <input className={inputCls} placeholder={f.label} value={value[f.k] ?? ""} onChange={(e) => setValue({ ...value, [f.k]: e.target.value })} />
           </Field>
         ))}
+        <button className={btnPrimary} onClick={submit}>حفظ</button>
+      </div>
+    </Card>
+  );
+}
+
+function OpeningHours({ notify }: { notify: (m: string) => void }) {
+  const { value, setValue, save } = useSetting("hours");
+  async function submit() {
+    if (await save(value)) notify("تم الحفظ"); else notify("تعذر الحفظ");
+  }
+  return (
+    <Card title="أوقات دوام المحل">
+      <div className="space-y-2">
+        <Field label="وقت الافتتاح">
+          <input className={inputCls} type="time" value={value.open ?? ""} onChange={(e) => setValue({ ...value, open: e.target.value })} />
+        </Field>
+        <Field label="وقت الإغلاق">
+          <input className={inputCls} type="time" value={value.close ?? ""} onChange={(e) => setValue({ ...value, close: e.target.value })} />
+        </Field>
+        <Field label="رسالة الإغلاق (تظهر للزبون)">
+          <input className={inputCls} placeholder="المحل مغلق" value={value.message ?? ""} onChange={(e) => setValue({ ...value, message: e.target.value })} />
+        </Field>
         <button className={btnPrimary} onClick={submit}>حفظ</button>
       </div>
     </Card>
