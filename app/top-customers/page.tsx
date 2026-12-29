@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { levelName } from "@/lib/subscription";
 import { ArrowLeftIcon, TrophyIcon } from "@/components/icons";
+import Logo from "@/components/Logo";
 
 type Cust = { name: string; phone: string; points: number };
 
@@ -66,7 +67,7 @@ export default function TopCustomersPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatars[c.phone]} alt="" className="w-full h-full object-cover" />
               ) : (
-                c.name.charAt(0)
+                <Logo size={20} />
               )}
             </div>
             <div className="flex-1 min-w-0">
