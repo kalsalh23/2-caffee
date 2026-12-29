@@ -47,8 +47,7 @@ export default function SubscriptionsPage() {
   const computed = () => {
     const sum = products.filter((x) => selected.includes(x.id)).reduce((s, x) => s + Number(x.base_price), 0);
     const d = open ? discountFor(open, period) : 0;
-    const days = period === "monthly" ? 30 : 7;
-    return Math.round(sum * (1 - d / 100) * days);
+    return Math.round(sum * (1 - d / 100));
   };
 
   function openPlan(p: Plan) {
