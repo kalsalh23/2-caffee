@@ -23,7 +23,6 @@ export default function HomePage() {
   const [dir, setDir] = useState(1);
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
-  const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
@@ -64,22 +63,6 @@ export default function HomePage() {
     const t = window.setInterval(() => { setDir(1); setSlide((s) => (s + 1) % slides.length); }, 10000);
     return () => window.clearInterval(t);
   }, [slides.length]);
-
-  useEffect(() => {
-    (async () => {
-      const { data: oi } = await supabase.from("order_items").select("product_id,quantity");
-      const agg = new Map<string, number>();
-      for (const r of (oi as Array<{ product_id: string; quantity: number }>) ?? []) {
-        agg.set(r.product_id, (agg.get(r.product_id) ?? 0) + Number(r.quantity));
-      }
-      const top = [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map((e) => e[0]);
-      if (top.length) {
-        const { data: prods } = await supabase.from("products").select("*, categories(slug)").in("id", top);
-        const map = new Map(((prods as Product[]) ?? []).map((p) => [p.id, p]));
-        setBestSellers(top.map((id) => map.get(id)).filter(Boolean) as Product[]);
-      }
-    })();
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -214,24 +197,6 @@ export default function HomePage() {
         </div>
       )}
 
-       {bestSellers.length > 0 && (
-        <section className="mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="flex items-center gap-1.5 text-lg font-black">
-              <StarIcon className="w-4 h-4 text-[#3b2a20]" />
-              الأكثر طلباً
-            </h2>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
-            {bestSellers.map((p) => (
-              <div key={p.id} className="shrink-0 w-40 snap-start">
-                <ProductCard product={p} free={freeIds.has(p.id)} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {discountProducts.length > 0 && (
         <section className="mt-6">
           <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
@@ -315,14 +280,17 @@ export default function HomePage() {
           </section>
 
           {featured.length > 0 && (
-            <section className="mt-8">
-              <h2 className="flex items-center gap-1.5 text-lg font-black mb-3">
-                <StarIcon className="w-4 h-4 text-brand-600" />
-                الأكثر طلباً
-              </h2>
-              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
+            <section className="mt-10">
+              <div className="flex items-end justify-between mb-6 px-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-8 rounded-full bg-brand-600" />
+                  <h2 className="text-xl font-black text-brand-900">الأكثر طلباً</h2>
+                </div>
+                <p className="text-sm text-brand-500 font-medium">الأصناف الأكثر شعبية بين الزبائن</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 px-4">
                 {featured.map((p) => (
-                  <div key={p.id} className="w-40 shrink-0">
+                  <div key={p.id} className="w-full">
                     <ProductCard product={p} free={freeIds.has(p.id)} />
                   </div>
                 ))}
