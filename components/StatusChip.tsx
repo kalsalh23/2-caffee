@@ -1,9 +1,9 @@
 import { OrderStatus } from "@/lib/types";
 
 const STATUS: Record<OrderStatus, { label: string; cls: string }> = {
-  new: { label: "قيد المراجعة", cls: "bg-amber-100 text-amber-800" },
-  ready: { label: "الطلب جاهز", cls: "bg-brand-100 text-brand-800" },
-  cancelled: { label: "الطلب ملغى", cls: "bg-red-100 text-red-700" },
+  new: { label: "قيد المراجعة", cls: "bg-amber-50 text-amber-900 border border-amber-200" },
+  ready: { label: "الطلب جاهز", cls: "bg-brand-100 text-brand-900 border border-brand-200" },
+  cancelled: { label: "الطلب ملغى", cls: "bg-red-50 text-red-800 border border-red-200" },
 };
 
 export default function StatusChip({ status }: { status: OrderStatus }) {
