@@ -219,7 +219,7 @@ function Orders({ notify }: { notify: (m: string) => void }) {
     notify("تم تحديث الحالة");
 
     // Add points when order is completed
-    if (status === "completed") {
+    if (status === "ready") {
       const order = orders?.find((o) => o.id === id);
       if (order) {
         // Fetch order items with product points
@@ -263,8 +263,8 @@ function Orders({ notify }: { notify: (m: string) => void }) {
     }
   }
 
-  const STATUSES: OrderRecord["status"][] = ["new", "preparing", "ready", "completed", "cancelled"];
-  const labels: Record<string, string> = { new: "تم الطلب", preparing: "قيد التحضير", ready: "جاهز", completed: "تم التسليم", cancelled: "ملغي" };
+  const STATUSES: OrderRecord["status"][] = ["new", "ready", "cancelled"];
+  const labels: Record<string, string> = { new: "قيد المراجعة", ready: "الطلب جاهز", cancelled: "الطلب ملغى" };
 
   return (
     <Card title="الطلبات">

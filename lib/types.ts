@@ -41,7 +41,7 @@ export type CartItem = {
   unitPrice: number;
 };
 
-export type OrderStatus = "new" | "preparing" | "ready" | "completed" | "cancelled";
+export type OrderStatus = "new" | "ready" | "cancelled";
 
 export type OrderRecord = {
   id: string;

@@ -25,7 +25,7 @@ export function extrasFor(categorySlug?: string | null): Extra[] {
 }
 
 export function orderCardClass(status: string): string {
-  if (status === "completed") return "bg-green-50 text-green-800 border-green-200";
+  if (status === "ready") return "bg-green-50 text-green-800 border-green-200";
   if (status === "cancelled") return "bg-red-50 text-red-700 border-red-200";
   return "bg-brand-50 text-brand-800 border-brand-200";
 }

@@ -111,7 +111,7 @@ export default function OrderDetailPage() {
               <div className="absolute top-3.5 inset-x-4 h-0.5 bg-brand-100">
                 <div
                   className="h-full bg-brand-600 transition-all duration-500"
-                  style={{ width: `${((step - 1) / 3) * 100}%` }}
+                  style={{ width: `${((step - 1) / 1) * 100}%` }}
                 />
               </div>
               {steps.map((label, i) => {
@@ -143,11 +143,9 @@ export default function OrderDetailPage() {
                 ? "طلبك في الطريق إليك 🛵"
                 : order.status === "ready"
                   ? "طلبك جاهز للاستلام ☕"
-                  : order.status === "preparing"
-                    ? "نجهز طلبك الآن..."
-                    : order.status === "completed"
-                      ? "شكراً لك، نتشرف بخدمتك دايماً 🌿"
-                      : "استلمنا طلبك ووصلنا للباريستا"}
+                  : order.status === "cancelled"
+                    ? "تم إلغاء هذا الطلب"
+                    : "استلمنا طلبك، قيد المراجعة"}
             </p>
           </div>
         )}
