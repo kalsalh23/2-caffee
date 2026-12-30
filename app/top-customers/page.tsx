@@ -53,9 +53,9 @@ export default function TopCustomersPage() {
       {rows?.length === 0 && <p className="mt-6 text-sm text-brand-800/60 font-bold text-center">لا يوجد عملاء بعد</p>}
 
       {rows && rows.length > 0 && (
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 space-y-1">
           {/* 1st place - centered circle */}
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-1">
             <div className="w-24 h-24 rounded-full bg-cyan-50 border-4 border-cyan-300 flex items-center justify-center overflow-hidden shadow-lg">
               {avatars[rows[0].phone] ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -71,9 +71,9 @@ export default function TopCustomersPage() {
 
           {/* 2nd and 3rd place - same row */}
           {rows.length >= 2 && (
-            <div className="flex justify-center gap-16">
+            <div className="flex justify-center gap-8 -mt-1">
               {[rows[1], rows[2]].filter(Boolean).map((c, idx) => (
-                <div key={c.phone} className="flex flex-col items-center gap-1.5">
+                <div key={c.phone} className="flex flex-col items-center gap-1">
                   <div className="rounded-full bg-amber-50 border-4 border-amber-300 flex items-center justify-center overflow-hidden shadow-md" style={{ width: "80px", height: "80px" }}>
                     {avatars[c.phone] ? (
                       // eslint-disable-next-line @next/next/no-img-element
