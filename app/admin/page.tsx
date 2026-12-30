@@ -1173,6 +1173,10 @@ function Hero({ notify }: { notify: (m: string) => void }) {
             <ImageUpload value={value.image} onChange={(u) => setValue({ ...value, image: u })} />
           )}
         </div>
+        <label className="flex items-center gap-2 text-sm font-bold text-brand-800/70">
+          <input type="checkbox" checked={value.hideText === "true"} onChange={(e) => setValue({ ...value, hideText: e.target.checked ? "true" : "false" })} />
+          إخفاء النص عن الشاشة الرئيسية
+        </label>
         <button className={btnPrimary} onClick={submit}>حفظ</button>
       </div>
     </Card>

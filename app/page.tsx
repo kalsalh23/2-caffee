@@ -13,7 +13,7 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string; image: string; media_type?: "image" | "video"; video?: string }>({
+  const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string; image: string; media_type?: string; video?: string; hideText?: boolean }>({
     title: "أهلاً بيكم في 2 قهوة",
     subtitle: "قهوة مختصة في حماة",
     cta: "اطلب الآن",
@@ -25,7 +25,7 @@ export default function HomePage() {
   const [dir, setDir] = useState(1);
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
-  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string; media_type?: "image" | "video"; video?: string }[]>([]);
+  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string; media_type?: string; video?: string; hideText?: boolean }[]>([]);
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("");
@@ -46,16 +46,19 @@ export default function HomePage() {
         }
       }
     });
-    supabase.from("ads").select("id,title,image_url,link").eq("active", true).order("sort_order").then(async ({ data }) => {
+    supabase.from("ads").select("id,title,image_url,link,media_type,video,hide_text").eq("active", true).order("sort_order").then(async ({ data }) => {
       const { data: at } = await supabase.from("settings").select("key,value").like("key", "ad_text_%");
       const map: Record<string, { desc?: string; details?: string }> = {};
       for (const r of (at as Array<{ key: string; value: { desc?: string; details?: string } }>) ?? []) map[r.key.replace("ad_text_", "")] = r.value ?? {};
-      setAds(((data as Array<{ id: string; title: string | null; image_url: string | null; link: string | null }>) ?? []).map((a) => ({
+      setAds(((data as Array<{ id: string; title: string | null; image_url: string | null; link: string | null; media_type?: string | null; video?: string | null; hide_text?: boolean | null }>) ?? []).map((a) => ({
         title: a.title ?? "إعلان",
         subtitle: map[a.id]?.desc ?? "",
         cta: "اكتشف المزيد",
         image: a.image_url ?? "",
         link: a.link ?? "/",
+        media_type: a.media_type ?? "image",
+        video: a.video ?? "",
+        hideText: a.hide_text ?? false,
       })));
     });
   }, []);
@@ -82,6 +85,7 @@ export default function HomePage() {
             image: data.value.image ?? "",
             media_type: data.value.media_type ?? "image",
             video: data.value.video ?? "",
+            hideText: data.value.hideText ?? false,
           });
         }
       });
@@ -154,7 +158,6 @@ export default function HomePage() {
                     loop
                     playsInline
                   />
-                  <div className="absolute inset-0 bg-gradient-to-bl from-brand-950/85 via-brand-900/70 to-brand-800/60" />
                 </>
               ) : s.image ? (
                 <>
@@ -170,18 +173,20 @@ export default function HomePage() {
                   className="absolute -bottom-14 -left-14 w-52 h-52 object-cover rounded-full opacity-20 rotate-12 ring-8 ring-white/5 animate-floaty"
                 />
               )}
-              <div className="relative h-full p-6 flex flex-col items-center justify-center text-center gap-3">
-                {i === 0 && <p className="text-brand-200 text-sm font-bold">قهوة مختصة في حماة</p>}
-                <h1 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line line-clamp-2">{s.title}</h1>
-                {s.subtitle && <p className="text-base text-brand-100/80 font-bold line-clamp-2 max-w-[90%]">{s.subtitle}</p>}
-                {discountCode && (
-                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1">
-                    <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>
-                    <span className="font-black text-[11px] text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
-                    <span className="text-[9px] font-black text-green-300">{discountCode.percent}%</span>
-                  </div>
-                )}
-              </div>
+              {!s.hideText && (
+                <div className="relative h-full p-6 flex flex-col items-center justify-center text-center gap-3">
+                  {i === 0 && <p className="text-brand-200 text-sm font-bold">قهوة مختصة في حماة</p>}
+                  {s.title && <h1 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line line-clamp-2">{s.title}</h1>}
+                  {s.subtitle && <p className="text-base text-brand-100/80 font-bold line-clamp-2 max-w-[90%]">{s.subtitle}</p>}
+                  {discountCode && (
+                    <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-lg px-2 py-1">
+                      <span className="text-[9px] font-bold text-brand-200">كود الخصم</span>
+                      <span className="font-black text-[11px] text-brand-50 tracking-widest" dir="ltr">{discountCode.code}</span>
+                      <span className="text-[9px] font-black text-green-300">{discountCode.percent}%</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
