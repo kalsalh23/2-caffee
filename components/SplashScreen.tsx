@@ -13,9 +13,9 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       <img
         src="/mm.png"
         alt="splash background"
-        className="fixed inset-0 h-full w-full object-cover -z-10"
+        className="fixed inset-0 h-full w-full object-cover"
       />
-      <div className="fixed inset-0 bg-black/30 -z-10" />
+      <div className="fixed inset-0 bg-black/30" />
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 w-10 h-10 rounded-full border-[4px] border-white/10 border-t-amber-500/90 animate-spin" />
     </div>
