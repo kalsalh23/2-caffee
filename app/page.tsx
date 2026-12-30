@@ -178,7 +178,36 @@ export default function HomePage() {
             />
           ))}
         </div>
+
+        {/* طاقية رأس السنة أعلى الهيرو بالركن الأيمن */}
+        <div className="absolute top-2 right-2 z-20 w-12 h-12 rotate-3 animate-[wiggle_2s_ease-in-out_infinite]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full text-red-500 drop-shadow">
+            <path d="M12 2L8 16H16Z" />
+            <circle cx="12" cy="2" r="1.5" fill="currentColor" />
+            <path d="M10 6L12 4L14 6" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M9 7L12 5L15 7" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M8.5 8L12 6L15.5 8" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </div>
       </section>
+
+      {/* أشرطة رأس السنة المتساقطة أسفل الهيرو */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {[...Array(10)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-3 h-1 bg-red-500 rounded-full opacity-80 animate-fall"
+            style={{
+              left: `${10 + i * 10}%`,
+              animationDuration: `${3 + i * 0.8}s`,
+              animationDelay: `${i * 0.4}s`,
+              width: `${6 + i % 5}px`,
+              height: `${3 + i % 3}px`,
+              backgroundColor: i % 2 === 0 ? "#ef4444" : "#f59e0b",
+            }}
+          />
+        ))}
+      </div>
 
       {/* Search Bar */}
       {!loading && !error && products.length > 0 && (
@@ -368,6 +397,17 @@ export default function HomePage() {
           )}
         </>
       )}
+      <style>{`
+        @keyframes fall {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+          10% { opacity: 1; }
+          100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes wiggle {
+          0%, 100% { transform: rotate(-3deg); }
+          50% { transform: rotate(3deg); }
+        }
+      `}</style>
     </main>
   );
 }
