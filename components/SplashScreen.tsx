@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
-    const t1 = window.setTimeout(() => onComplete(), 2600);
+    const t1 = window.setTimeout(() => onComplete(), 5000);
     return () => window.clearTimeout(t1);
   }, [onComplete]);
 
