@@ -53,7 +53,7 @@ export default function TopCustomersPage() {
       {rows?.length === 0 && <p className="mt-6 text-sm text-brand-800/60 font-bold text-center">لا يوجد عملاء بعد</p>}
 
       {rows && rows.length > 0 && (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-2">
           {/* 1st place - centered circle */}
           <div className="flex flex-col items-center gap-1.5">
             <div className="w-20 h-20 rounded-full bg-cyan-50 border-4 border-cyan-300 flex items-center justify-center overflow-hidden shadow-lg">
