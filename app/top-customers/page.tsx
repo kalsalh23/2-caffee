@@ -55,18 +55,18 @@ export default function TopCustomersPage() {
       {rows && rows.length > 0 && (
         <div className="mt-4 space-y-2">
           {/* 1st place - centered circle */}
-          <div className="flex flex-col items-center gap-1.5">
-            <div className="w-20 h-20 rounded-full bg-cyan-50 border-4 border-cyan-300 flex items-center justify-center overflow-hidden shadow-lg">
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-24 h-24 rounded-full bg-cyan-50 border-4 border-cyan-300 flex items-center justify-center overflow-hidden shadow-lg">
               {avatars[rows[0].phone] ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatars[rows[0].phone]} alt="" className="w-full h-full object-cover" />
               ) : (
-                <Logo size={32} />
+                <Logo size={40} />
               )}
             </div>
-            <p className="font-extrabold text-sm text-center">{rows[0].name}</p>
+            <p className="font-extrabold text-base text-center">{rows[0].name}</p>
             <p className="text-xs font-semibold text-cyan-700">{rows[0].points.toLocaleString("en-US")} نقطة</p>
-            <span className="text-xs font-black text-cyan-700 bg-cyan-100 rounded-full px-2.5 py-0.5">1</span>
+            <span className="text-xs font-black text-cyan-700 bg-cyan-100 rounded-full px-3 py-1">1</span>
           </div>
 
           {/* 2nd and 3rd place - same row */}
@@ -74,12 +74,12 @@ export default function TopCustomersPage() {
             <div className="flex justify-center gap-16">
               {[rows[1], rows[2]].filter(Boolean).map((c, idx) => (
                 <div key={c.phone} className="flex flex-col items-center gap-1.5">
-                  <div className="rounded-full bg-amber-50 border-4 border-amber-300 flex items-center justify-center overflow-hidden shadow-md" style={{ width: "60px", height: "60px" }}>
+                  <div className="rounded-full bg-amber-50 border-4 border-amber-300 flex items-center justify-center overflow-hidden shadow-md" style={{ width: "80px", height: "80px" }}>
                     {avatars[c.phone] ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={avatars[c.phone]} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <Logo size={22} />
+                      <Logo size={32} />
                     )}
                   </div>
                   <p className="font-extrabold text-xs text-center">{c.name}</p>
@@ -94,12 +94,12 @@ export default function TopCustomersPage() {
           {rows.slice(3).map((c, i) => (
             <div key={c.phone} className="flex items-center gap-2 rounded-xl border p-2 bg-brand-50 border-brand-200 text-brand-700">
               <span className="w-6 text-center font-black text-xs">{i + 4}</span>
-              <div className="w-9 h-9 rounded-xl bg-white/70 backdrop-blur flex items-center justify-center font-extrabold text-base shrink-0 overflow-hidden">
+              <div className="w-11 h-11 rounded-2xl bg-white/70 backdrop-blur flex items-center justify-center font-extrabold text-lg shrink-0 overflow-hidden">
                 {avatars[c.phone] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={avatars[c.phone]} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <Logo size={16} />
+                  <Logo size={20} />
                 )}
               </div>
               <div className="flex-1 min-w-0">
