@@ -11,7 +11,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-brand-900" role="img" aria-label="شاشة ترحيب قهوة 2">
       <img
-        src="/ma.png"
+        src="/mm.png"
         alt="splash background"
         className="fixed inset-0 h-full w-full object-cover -z-10"
       />
