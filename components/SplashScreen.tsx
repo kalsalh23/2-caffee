@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -24,7 +24,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
         loop
         playsInline
         preload="auto"
-        poster="/logo.png"
+        onLoadedData={() => {}}
       >
         <source src="/fed.mp4" type="video/mp4" />
       </video>
