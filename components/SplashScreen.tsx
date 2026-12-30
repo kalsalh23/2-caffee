@@ -1,24 +1,38 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Logo from "@/components/Logo";
 
 const TITLE = "قهوة 2";
 const SUB = "أهلاً بك في 2026";
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(() => {});
+    }
     const t1 = window.setTimeout(() => onComplete(), 2600);
     return () => window.clearTimeout(t1);
   }, [onComplete]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #1a120e 0%, #2a1d16 50%, #1a120e 100%)" }}
-      role="img"
-      aria-label="شاشة ترحيب قهوة 2"
-    >
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-brand-900" role="img" aria-label="شاشة ترحيب قهوة 2">
+      {/* Video background */}
+      <video
+        ref={videoRef}
+        className="absolute inset-0 h-full w-full object-cover -z-10"
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster="/logo.png"
+      >
+        <source src="/splash.mp4" type="video/mp4" />
+      </video>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm -z-10" />
+
       {/* Subtle snow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {Array.from({ length: 30 }).map((_, i) => (
