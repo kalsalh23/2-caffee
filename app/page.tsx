@@ -20,7 +20,7 @@ export default function HomePage() {
     image: "",
   });
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoMuted, setVideoMuted] = useState(false);
   const [slide, setSlide] = useState(0);
   const [dir, setDir] = useState(1);
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
