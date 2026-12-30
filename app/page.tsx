@@ -13,7 +13,7 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string; image: string }>({
+  const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string; image: string; media_type?: "image" | "video"; video?: string }>({
     title: "أهلاً بيكم في 2 قهوة",
     subtitle: "قهوة مختصة في حماة",
     cta: "اطلب الآن",
@@ -23,7 +23,7 @@ export default function HomePage() {
   const [dir, setDir] = useState(1);
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
   const [discountProducts, setDiscountProducts] = useState<{ product: Product; percent: number }[]>([]);
-  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string }[]>([]);
+  const [ads, setAds] = useState<{ title: string; subtitle: string; cta: string; image: string; link: string; media_type?: "image" | "video"; video?: string }[]>([]);
   const freeIds = useFreeProductIds();
   const [showDevs, setShowDevs] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("");
@@ -78,6 +78,8 @@ export default function HomePage() {
             subtitle: data.value.subtitle ?? "",
             cta: data.value.cta ?? "اطلب الآن",
             image: data.value.image ?? "",
+            media_type: data.value.media_type ?? "image",
+            video: data.value.video ?? "",
           });
         }
       });
@@ -139,7 +141,19 @@ export default function HomePage() {
                       : "translateX(70%) rotateY(-35deg) scale(0.9)",
               }}
             >
-              {s.image ? (
+              {s.media_type === "video" && s.video ? (
+                <>
+                  <video
+                    src={s.video}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-bl from-brand-950/85 via-brand-900/70 to-brand-800/60" />
+                </>
+              ) : s.image ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" />

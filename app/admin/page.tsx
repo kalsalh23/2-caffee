@@ -1141,6 +1141,7 @@ function useSetting(key: string) {
 
 function Hero({ notify }: { notify: (m: string) => void }) {
   const { value, setValue, save } = useSetting("hero");
+  const mediaType = value.media_type ?? "image";
   async function submit() {
     if (await save(value)) notify("تم الحفظ"); else notify("تعذر الحفظ");
   }
@@ -1156,9 +1157,21 @@ function Hero({ notify }: { notify: (m: string) => void }) {
         <Field label="نص الزر">
           <input className={inputCls} placeholder="اطلب الآن" value={value.cta ?? ""} onChange={(e) => setValue({ ...value, cta: e.target.value })} />
         </Field>
+        <Field label="نوع الوسيلة">
+          <select className={inputCls} value={mediaType} onChange={(e) => setValue({ ...value, media_type: e.target.value as "image" | "video" })}>
+            <option value="image">صورة</option>
+            <option value="video">فيديو</option>
+          </select>
+        </Field>
         <div>
-          <label className="block text-xs font-bold text-brand-800/70 mb-1">صورة الخلفية (اختياري)</label>
-          <ImageUpload value={value.image} onChange={(u) => setValue({ ...value, image: u })} />
+          <label className="block text-xs font-bold text-brand-800/70 mb-1">
+            {mediaType === "video" ? "فيديو الخلفية (اختياري)" : "صورة الخلفية (اختيارية)"}
+          </label>
+          {mediaType === "video" ? (
+            <ImageUpload accept="video/mp4,video/webm,video/ogg,video/quicktime" label="اختر فيديو من جهازك" value={value.video ?? ""} onChange={(u) => setValue({ ...value, video: u })} />
+          ) : (
+            <ImageUpload value={value.image} onChange={(u) => setValue({ ...value, image: u })} />
+          )}
         </div>
         <button className={btnPrimary} onClick={submit}>حفظ</button>
       </div>
