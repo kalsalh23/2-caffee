@@ -17,12 +17,16 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-brand-900" role="img" aria-label="شاشة ترحيب قهوة 2">
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover -z-10"
+        className="absolute inset-0 h-full w-full object-cover -z-10 bg-brand-900"
         autoPlay
         muted
         loop
         playsInline
+        preload="auto"
         poster="/logo.png"
+        onError={(e) => {
+          console.warn("Splash video failed to load:", e);
+        }}
       >
         <source src="/fed.mp4" type="video/mp4" />
       </video>
