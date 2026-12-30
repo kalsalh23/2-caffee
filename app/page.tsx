@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Category, Product } from "@/lib/types";
 import { categoryImage, storageImage } from "@/lib/menu-config";
@@ -19,6 +19,8 @@ export default function HomePage() {
     cta: "اطلب الآن",
     image: "",
   });
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoMuted, setVideoMuted] = useState(true);
   const [slide, setSlide] = useState(0);
   const [dir, setDir] = useState(1);
   const [discountCode, setDiscountCode] = useState<{ code: string; percent: number } | null>(null);
@@ -144,10 +146,11 @@ export default function HomePage() {
               {s.media_type === "video" && s.video ? (
                 <>
                   <video
+                    ref={videoRef}
                     src={s.video}
                     className="absolute inset-0 h-full w-full object-cover"
                     autoPlay
-                    muted
+                    muted={videoMuted}
                     loop
                     playsInline
                   />
@@ -192,6 +195,38 @@ export default function HomePage() {
             />
           ))}
         </div>
+
+        {/* زر كتم/تشغيل صوت الفيديو أسفل الهيرو بالركن الأيمن */}
+        {slides[slide]?.media_type === "video" && slides[slide]?.video && (
+          <button
+            onClick={() => {
+              setVideoMuted((prev) => {
+                const next = !prev;
+                if (videoRef.current) videoRef.current.muted = next;
+                return next;
+              });
+            }}
+            className="absolute bottom-4 right-4 z-20 w-10 h-10 rounded-full bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center text-white active:scale-95 transition-all hover:bg-white/30"
+            aria-label={videoMuted ? "تشغيل الصوت" : "كتم الصوت"}
+          >
+            {videoMuted ? (
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" x2="17" y1="9" y2="9" />
+                <line x1="23" x2="17" y1="15" y2="15" />
+                <line x1="16" x2="22" y1="12" y2="12" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" x2="17" y1="9" y2="9" />
+                <line x1="23" x2="17" y1="15" y2="15" />
+                <line x1="16" x2="22" y1="12" y2="12" />
+                <line x1="8" x2="15" y1="3" y2="21" />
+              </svg>
+            )}
+          </button>
+        )}
 
         {/* طاقية رأس السنة أعلى الهيرو بالركن الأيمن */}
         <div className="absolute top-2 right-2 z-20 w-12 h-12 rotate-3 animate-[wiggle_2s_ease-in-out_infinite]">
