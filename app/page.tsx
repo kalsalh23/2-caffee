@@ -286,18 +286,22 @@ export default function HomePage() {
                   <button
                     key={c.id}
                     onClick={() => setFilterCat(c.slug)}
-                    className={`shrink-0 flex flex-col items-center gap-1.5 rounded-xl border p-1.5 text-sm font-bold transition-colors min-w-[92px] ${
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-1.5 pe-4 py-1.5 text-sm font-bold border transition-colors ${
                       on ? "bg-[#3b2a20] text-brand-50 border-[#3b2a20]" : "bg-white border-brand-100 text-brand-900 hover:bg-brand-50 shadow-sm shadow-brand-950/5"
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-brand-50">
-                      {img ? (
-                        <img src={img} alt="" className="w-full h-full object-cover rounded-full" />
-                      ) : (
-                        <span className="text-xs">{c.emoji}</span>
-                      )}
-                    </div>
-                    <span className="line-clamp-1 text-center leading-tight">{c.name_ar}</span>
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={img}
+                        alt=""
+                        loading="lazy"
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-base">{c.emoji}</span>
+                    )}
+                    {c.name_ar}
                   </button>
                 );
               })}
