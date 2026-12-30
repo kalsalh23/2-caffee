@@ -14,9 +14,9 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hero, setHero] = useState<{ title: string; subtitle: string; cta: string; image: string; media_type?: string; video?: string; hideText?: boolean }>({
-    title: "أهلاً بيكم في 2 قهوة",
-    subtitle: "قهوة مختصة في حماة",
-    cta: "اطلب الآن",
+    title: "",
+    subtitle: "",
+    cta: "",
     image: "",
   });
   const videoRef = useRef<HTMLVideoElement>(null);
